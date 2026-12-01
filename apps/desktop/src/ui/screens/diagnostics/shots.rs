@@ -76,6 +76,12 @@ fn guest_event(app: &mut App, event: SessionEvent) {
     app.update(Message::Event(Event::Guest(event)));
 }
 
+fn open_settled(app: &mut App) {
+    app.update(Message::Diagnostics(Msg::Open));
+    app.overlay_since = app.now.checked_sub(Duration::from_secs(1));
+    app.toasts.clear();
+}
+
 fn back_in_time(app: &mut App, secs: u64) {
     if let Some(at) = app.now.checked_sub(Duration::from_secs(secs)) {
         app.diagnostics.guest.route.tried_at = Some(at);

@@ -151,7 +151,7 @@ re-exports; child modules use `super::*`.
 | `doctor_labels.rs` | `doctor_labels`, `translated` |
 | `scrub.rs` | `private_names`, `scrub`, `scrub_addresses` |
 | `view.rs`, `view/*.rs` | `view`: shared parts, route, stages, guest and host bodies |
-| `shots.rs`, `shots/scenes.rs` | Screenshot scenes (`24-diagnostics-*`) and their sample data |
+| `shots.rs`, `shots/scenes.rs` | Screenshot scenes (`24-diagnostics-*`) and their sample data; each opens the dialog with its entry already past, so the scrim and the settled position are captured |
 | `tests.rs`, `tests/*.rs` | Unit tests of private items |
 
 ## tests

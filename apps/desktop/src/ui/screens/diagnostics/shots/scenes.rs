@@ -47,8 +47,7 @@ pub(crate) fn guest_relay(app: &mut App) {
     )))));
     app.update(Message::Event(Event::Doctor(sample_doctor())));
     back_in_time(app, 12);
-    app.update(Message::Diagnostics(Msg::Open));
-    app.toasts.clear();
+    open_settled(app);
 }
 
 pub(crate) fn guest_direct(app: &mut App) {
@@ -93,8 +92,7 @@ pub(crate) fn guest_direct(app: &mut App) {
     )))));
     app.update(Message::Event(Event::Doctor(sample_doctor())));
     back_in_time(app, 4);
-    app.update(Message::Diagnostics(Msg::Open));
-    app.toasts.clear();
+    open_settled(app);
 }
 
 pub(crate) fn lobby(app: &mut App) {
@@ -104,8 +102,7 @@ pub(crate) fn lobby(app: &mut App) {
         online: true,
     }));
     app.update(Message::Event(Event::Doctor(sample_doctor())));
-    app.update(Message::Diagnostics(Msg::Open));
-    app.toasts.clear();
+    open_settled(app);
 }
 
 pub(crate) fn host(app: &mut App) {
@@ -170,6 +167,5 @@ pub(crate) fn host(app: &mut App) {
         };
     }
     app.update(Message::Event(Event::Doctor(sample_doctor())));
-    app.update(Message::Diagnostics(Msg::Open));
-    app.toasts.clear();
+    open_settled(app);
 }

@@ -112,3 +112,13 @@ fn raw_errors_stay_out_of_the_lines_and_go_to_the_report() {
     assert!(!why.contains("handshake"), "{why}");
     assert_eq!(relay_detail(&route).as_deref(), Some("handshake timed out"));
 }
+
+#[test]
+fn the_scenes_show_the_dialog_settled() {
+    for (name, build) in shots::BUILDERS {
+        let mut app = base(Mode::Light, Fonts::default());
+        build(&mut app);
+        assert!(app.diagnostics.open, "{name}");
+        assert_eq!(app.overlay_shown(), 1.0, "{name}: past its entry");
+    }
+}
