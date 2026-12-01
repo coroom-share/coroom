@@ -99,7 +99,7 @@ pub enum Msg {
     Leave,
     DeclineHandoff,
     Cancel,
-    Reconnect,
+    JoinAgain,
     Safety,
     Continue,
     ImmersiveChanged(bool),

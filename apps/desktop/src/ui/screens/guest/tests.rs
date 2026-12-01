@@ -49,10 +49,11 @@ fn set_added(app: &mut App, added_ms: u64, loss: f64, rtt: f64) {
 
 fn pill_label(app: &App) -> (String, Option<Tone>) {
     let state = app.guest.as_ref().expect("invitado");
-    let pill = pill(state, app.now);
+    let pill = pill(state);
     (pill.label(), pill.tone)
 }
 
+mod beside;
 mod connecting;
 mod hints;
 mod input;

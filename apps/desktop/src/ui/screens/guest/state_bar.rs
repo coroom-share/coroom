@@ -32,6 +32,7 @@ impl State {
                 || self.panel.is_some()
                 || self.sound_menu
                 || self.reconnecting.is_some()
+                || self.unreachable
                 || self.video_off)
     }
 

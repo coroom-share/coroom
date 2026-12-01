@@ -29,11 +29,11 @@ pub fn rail_footer<'a>(app: &'a App, state: &'a State, wide: bool) -> Element<'a
     let away = app.away_from_room();
     let back = || Message::Navigate(Page::Host);
     let title = room_title(state);
-    let room_tip = format!("{title} · {}", pill(state, app.now).label());
+    let room_tip = format!("{title} · {}", pill(state).label());
     let room_mark = || -> Element<'a, Message> {
         match state.host_name.as_deref() {
             Some(host) => {
-                let tone = pill(state, app.now).tone.unwrap_or(Tone::Neutral);
+                let tone = pill(state).tone.unwrap_or(Tone::Neutral);
                 let lamp_box = seat::lamp(RAIL_SEAT) + 2.0 * seat::LAMP_GAP;
                 let lamp = coroom_ui::animate::ToneFade::new(
                     container(iced_widget::Space::new())

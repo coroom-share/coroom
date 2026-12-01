@@ -31,35 +31,29 @@ pub(super) fn loss(summary: &LatencySummary) -> Option<String> {
     })
 }
 
-pub fn pill(state: &State, now: Instant) -> Pill {
-    if let Some(reconnecting) = &state.reconnecting {
-        let wait = reconnecting.at.saturating_duration_since(now);
+pub fn pill(state: &State) -> Pill {
+    if state.unreachable {
+        return Pill {
+            tone: Some(Tone::Error),
+            reconnecting: false,
+            lead: t!("notice-offline").to_owned(),
+            route: None,
+            relayed: false,
+            reason: None,
+        };
+    }
+    if state.reconnecting.is_some() {
         return Pill {
             tone: None,
             reconnecting: true,
             lead: t!("room-reconnecting").to_owned(),
             route: None,
             relayed: false,
-            reason: (!wait.is_zero()).then(|| {
-                t!(
-                    "room-seconds",
-                    secs = format!("{:.0}", wait.as_secs_f64().ceil())
-                )
-            }),
+            reason: None,
         };
     }
     let route = state.path.map(|path| route_label(path).to_owned());
     let relayed = state.path == Some(Path::Relayed);
-    if state.video_stalled {
-        return Pill {
-            tone: Some(Tone::Warning),
-            reconnecting: true,
-            lead: t!("room-video-stalled").to_owned(),
-            route,
-            relayed,
-            reason: Some(t!("room-video-recovering").to_owned()),
-        };
-    }
     let relay_reason = || {
         relayed.then(|| {
             state

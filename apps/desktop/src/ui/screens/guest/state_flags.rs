@@ -44,7 +44,7 @@ impl State {
             .talk_since
             .values()
             .any(|at| entered(motion, Token::Panel, *at, now) < 1.0);
-        bar || panel || rows || self.cover(now, motion).is_some() || self.stall_leaving(now)
+        bar || panel || rows || self.cover(now, motion).is_some()
     }
 
     pub fn next_tick(&self) -> Option<Instant> {
@@ -68,14 +68,8 @@ impl State {
         {
             consider(estimate.at + ESTIMATE_DWELL);
         }
-        for at in self.stall_deadlines().into_iter().flatten() {
+        if let Some(at) = self.stall_deadline() {
             consider(at);
-        }
-        if let Some(reconnecting) = &self.reconnecting {
-            let wait = reconnecting.at.saturating_duration_since(now);
-            if !wait.is_zero() {
-                consider(reconnecting.at - Duration::from_secs(wait.as_secs()));
-            }
         }
         next
     }

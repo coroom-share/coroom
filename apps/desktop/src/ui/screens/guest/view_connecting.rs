@@ -100,8 +100,11 @@ pub(super) fn connecting<'a>(app: &'a App, state: &'a State) -> Element<'a, Mess
         .max_width(WAITING_WIDTH)
         .push(header)
         .push(above(space::M, steps))
-        .push(ui::slot(state.reconnecting.as_ref().map(|reconnecting| {
-            above(space::M, reconnect_banner(app, reconnecting))
+        .push(ui::slot(state.reconnecting.as_ref().map(|_| {
+            above(
+                space::M,
+                ui::banner::<Message>(Tone::Warning, t!("notice-connection-lost"), None),
+            )
         })))
         .push(ui::slot(
             state

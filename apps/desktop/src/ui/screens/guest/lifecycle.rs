@@ -34,7 +34,7 @@ pub fn pointer_over_ui(app: &App, position: iced_core::Point, size: iced_core::S
     };
     if state.phase != Phase::Video
         || !app.toasts.is_empty()
-        || state.reconnecting.is_some()
+        || state.alert().is_some_and(|alert| alert.action().is_some())
         || state.video_off_shown()
     {
         return true;
@@ -64,6 +64,7 @@ pub fn pointer_over_ui(app: &App, position: iced_core::Point, size: iced_core::S
 
 pub fn leave(app: &mut App) -> Vec<Effect> {
     match app.guest.as_mut() {
+        Some(state) if state.unreachable => close(app),
         Some(state) if !state.leaving => {
             state.leaving = true;
             vec![Effect::SetImmersive(false), Effect::Leave]

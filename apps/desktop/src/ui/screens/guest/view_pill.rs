@@ -1,7 +1,7 @@
 use super::*;
 
-pub(super) fn pill_view<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> {
-    let pill = pill(state, app.now);
+pub(super) fn pill_view<'a>(state: &'a State) -> Element<'a, Message> {
+    let pill = pill(state);
     let sep = || {
         text("·")
             .size(type_size::SECONDARY)

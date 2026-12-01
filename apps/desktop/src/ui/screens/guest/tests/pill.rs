@@ -82,7 +82,7 @@ fn the_pill_follows_route_level_and_reconnection() {
         retry_in: Duration::from_millis(2_400),
         reason: "red".into(),
     })));
-    assert_eq!(pill_label(&app), ("Reconnecting · 3 s".to_owned(), None));
+    assert_eq!(pill_label(&app), ("Reconnecting".to_owned(), None));
     let mut app = watching();
     let mut stats = shots::sample_stats();
     stats.summary.link = None;
@@ -110,24 +110,11 @@ fn the_pill_hides_with_the_bar_only_in_fullscreen() {
 }
 
 #[test]
-fn a_stalled_video_says_so_until_it_is_back() {
+fn the_connection_lamp_stays_truthful_while_the_video_is_stalled() {
     let mut app = watching();
     let normal = pill_label(&app);
     app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
         true,
-    ))));
-    assert_eq!(
-        pill_label(&app),
-        (
-            "Video stalled · Direct · recovering…".to_owned(),
-            Some(Tone::Warning)
-        )
-    );
-    let pill = pill(app.guest.as_ref().expect("guest"), app.now);
-    assert!(pill.reconnecting);
-    assert_eq!(pill.reason.as_deref(), Some("recovering…"));
-    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        false,
     ))));
     assert_eq!(pill_label(&app), normal);
 }

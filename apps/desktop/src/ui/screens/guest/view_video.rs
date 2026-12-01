@@ -5,6 +5,7 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
     let now = app.now;
     let motion = state.motion(app.motion());
     let immersive = state.immersive;
+    let reserve = video_reserve(app, state);
     let base = if state.nothing_shared() {
         container(nothing_shared_view(app, state))
             .width(Length::Fill)
@@ -16,7 +17,7 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
             .height(Length::Fill)
             .class(ContainerClass::Video)
     } else {
-        container(video_view(&state.feed))
+        container(inset(video_view(&state.feed), reserve))
             .width(Length::Fill)
             .height(Length::Fill)
             .class(if state.feed.is_composited() {
@@ -28,36 +29,21 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
 
     let cover = state
         .cover(now, motion)
-        .map(|left| veil(ContainerClass::VideoCover(left)));
+        .map(|left| inset(veil(ContainerClass::VideoCover(left)), reserve));
     let focus = (state.forwarding && !immersive && !app.fullscreen)
-        .then(|| veil(ContainerClass::VideoFocus));
+        .then(|| inset(veil(ContainerClass::VideoFocus), reserve));
     let bar_hidden = state.bar_hidden(now, motion).filter(|_| !immersive);
     let lift = |hidden: f32| Vector::new(0.0, -(space::S + size::VIDEO_BAR) * hidden);
     let bar = bar_hidden.map(|hidden| {
-        let reconnect = state.reconnecting.as_ref().map(|reconnecting| {
-            container(
-                container(reconnect_banner(app, reconnecting))
-                    .center_x(Length::Fill)
-                    .max_width(640),
-            )
+        container(Shift::new(top_bar(app, state), lift(hidden)))
+            .width(Length::Fill)
             .padding(Padding {
                 top: space::S,
-                ..Padding::ZERO
+                right: space::S,
+                bottom: 0.0,
+                left: space::S,
             })
             .into()
-        });
-        container(Shift::new(
-            column![top_bar(app, state), ui::slot(reconnect)],
-            lift(hidden),
-        ))
-        .width(Length::Fill)
-        .padding(Padding {
-            top: space::S,
-            right: space::S,
-            bottom: 0.0,
-            left: space::S,
-        })
-        .into()
     });
     let pill_shift = if immersive {
         None
@@ -67,7 +53,7 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
         bar_hidden
     };
     let pill = pill_shift.map(|hidden| {
-        container(Shift::new(pill_view(app, state), lift(hidden)))
+        container(Shift::new(pill_view(state), lift(hidden)))
             .padding(Padding {
                 top: space::S + (size::VIDEO_BAR - PILL_HEIGHT) / 2.0,
                 left: 2.0 * space::S,
@@ -75,7 +61,10 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
             })
             .into()
     });
-    let stall = stall_layer(app, state, motion);
+    let dim = state
+        .dimmed()
+        .then(|| inset(veil(ContainerClass::VideoCover(DIMMED)), reserve));
+    let alert = alert_layer(state).map(|alert| inset(alert, reserve));
     let talking = (!immersive && app.settings.room.talking_overlay && !state.voice_only())
         .then(|| talking_view(app, state, motion))
         .flatten()
@@ -85,7 +74,7 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
                 .height(Length::Fill)
                 .padding(Padding {
                     top: BELOW_BAR,
-                    right: space::S,
+                    right: space::S + reserve,
                     bottom: space::S,
                     left: space::S,
                 })
@@ -182,10 +171,11 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
         base,
         ui::slot(cover),
         ui::slot(focus),
+        ui::slot(dim),
         ui::slot(talking),
         ui::slot(bar),
         ui::slot(pill),
-        ui::slot(stall),
+        ui::slot(alert),
         ui::slot(panel),
         ui::slot(bottom),
         ui::slot(bubbles),

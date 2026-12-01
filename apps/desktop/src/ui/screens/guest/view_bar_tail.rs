@@ -111,7 +111,7 @@ pub(super) fn top_bar<'a>(app: &'a App, state: &'a State) -> Element<'a, Message
     .width(Length::Fill);
     container(
         row![
-            ui::reserve([pill_view(app, state)], None),
+            ui::reserve([pill_view(state)], None),
             container(title)
                 .width(Length::Fill)
                 .padding(Padding {

@@ -84,8 +84,11 @@ fn nothing_animates_while_connecting_and_the_next_tick_is_a_deadline() {
     })));
     let state = app.guest.as_ref().expect("invitado");
     assert!(!state.animating(Motion::FULL));
-    let next = state.next_tick().expect("plazo");
-    assert_eq!(next, app.now + Duration::from_millis(400));
+    assert_eq!(
+        state.next_tick(),
+        Some(estimate_at + ESTIMATE_DWELL),
+        "no countdown: the message has no seconds"
+    );
 }
 
 #[test]
@@ -124,10 +127,6 @@ fn reconnection_and_endings_are_explained() {
         reason: "error de red".into(),
     })));
     assert!(app.guest.as_ref().is_some_and(|g| g.reconnecting.is_some()));
-    assert_eq!(
-        app.update(Message::Guest(Msg::Reconnect)),
-        [Effect::Reconnect]
-    );
     app.update(Message::Event(Event::Guest(SessionEvent::Reconnected {
         path: Path::Relayed,
     })));

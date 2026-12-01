@@ -93,6 +93,22 @@ pub(crate) fn guest_reconnecting(app: &mut App) {
     app.toasts.clear();
 }
 
+pub(crate) fn stalled(app: &mut App) {
+    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
+        true,
+    ))));
+    app.now += super::super::STALL_CUE;
+    app.update(Message::Tick);
+}
+
+pub(crate) fn guest_unreachable(app: &mut App) {
+    guest_reconnecting(app);
+    app.update(Message::Event(Event::GuestEnded(Some(
+        crate::ui::app::GuestEnd::from(coroom_session::SessionError::Network(String::new())),
+    ))));
+    app.toasts.clear();
+}
+
 pub(crate) fn guest_relay_cgnat(app: &mut App) {
     video(app);
     app.update(Message::Event(Event::Guest(SessionEvent::Candidates {

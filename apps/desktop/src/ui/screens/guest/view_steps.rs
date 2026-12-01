@@ -130,32 +130,3 @@ pub(super) fn capitalize(text: &str) -> String {
         None => String::new(),
     }
 }
-
-pub(super) fn reconnect_text(app: &App, reconnecting: &Reconnecting) -> String {
-    let wait = reconnecting.at.saturating_duration_since(app.now);
-    if wait.is_zero() {
-        t!(
-            "room-lost-connection-reconnecting-attempt",
-            attempt = reconnecting.attempt,
-            of = reconnecting.of
-        )
-    } else {
-        t!(
-            "room-lost-connection-reconnecting-in",
-            valor = format!("{:.0}", wait.as_secs_f64().ceil()),
-            attempt = reconnecting.attempt,
-            of = reconnecting.of
-        )
-    }
-}
-
-pub(super) fn reconnect_banner<'a>(
-    app: &'a App,
-    reconnecting: &'a Reconnecting,
-) -> Element<'a, Message> {
-    ui::banner(
-        Tone::Warning,
-        reconnect_text(app, reconnecting),
-        Some((t!("room-retry-already"), on(Msg::Reconnect))),
-    )
-}

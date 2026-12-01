@@ -25,7 +25,7 @@ fn render(language: &str, id: &str, values: &[(&str, String)]) -> Option<String>
 fn every_catalog_parses_and_builds() {
     assert_eq!(l10n::SOURCE_LANGUAGE, "en");
     for (language, sources) in l10n::CATALOGS {
-        assert_eq!(sources.len(), 14, "{language}");
+        assert_eq!(sources.len(), 15, "{language}");
         for (n, source) in sources.iter().enumerate() {
             assert!(
                 FluentResource::try_new((*source).to_owned()).is_ok(),

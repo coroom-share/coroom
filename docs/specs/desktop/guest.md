@@ -18,7 +18,7 @@ the keys arrive. "See it already" skips the wait.
 Then the **video** (it fades in over the last frame; with the rail to the left in a window):
 
 - The **latency pill**, always visible at the top left ("14 ms · Direct", "61 ms · Relay ·
-  CGNAT", "Reconnecting · 3 s"): the RTT of the link with the scale used by the host screen and
+  CGNAT", "Reconnecting", "Offline"): the RTT of the link with the scale used by the host screen and
   Diagnostics. In full screen it shows with the bar, and for `PILL_FLASH` when the level changes.
   Its two segments keep the widest width they showed so the bar and the overlay copies match.
 - The **top bar**, sliding down when the pointer moves and leaving after `motion::BAR_HIDE`: the
@@ -29,8 +29,9 @@ Then the **video** (it fades in over the last frame; with the rail to the left i
   open, while reconnecting or with the video off, and never shows in immersive mode.
 - **Who is talking**: one row per person with the green ring, entering from the left in the order
   they started.
-- The **side panel** with the tabs Chat, People, Connection, entering from the right over the
-  video (it does not hide by itself). People opens with the seat row of the room and one row per
+- The **side panel** with the tabs Chat, People, Connection, entering from the right (it does
+  not hide by itself). It sits beside the video, which fits the remaining width, and slides over
+  the video only when the video would get narrower than 640 px (`beside.rs`). People opens with the seat row of the room and one row per
   person (volume, local mute remembered by name, safety number button for the host); your row
   says what the host lets you do and how your controller is doing.
 - With no image (nobody shares, or the video is off), the **dimmed room**: the seat row with
@@ -72,23 +73,28 @@ its slot. Permission changes arrive as non-blocking toasts; the end of the sessi
   `MoveToRoom` moves this guest to the new host's room without going through Home, keeping its
   mute.
 - **Ending**: from the command line (`probe`, `join`) the session closes and prints its summary.
-  Otherwise a clear dialog says why it ended (kicked, room closed, lost connection) and
-  immersive mode is released. Leaving asks first, as `Esc` and the window close do.
+  Otherwise a clear dialog says why it ended (kicked, room closed) and immersive mode is
+  released. A network ending in the video phase is not a dialog: it is the final room message
+  (below). Leaving asks first, as `Esc` and the window close do.
 - **Corrupt video**: decoder errors are counted in windows of `DECODE_WINDOW`; `DECODE_ERRORS_NOTICE`
   or more in a window raise one warning, at most once per `CORRUPT_NOTICE_PERIOD`.
 - **Time**: `next_tick` is the next moment something changes without events (bar hides, pill
-  stops showing, notice leaves, estimate dwell ends, reconnection countdown drops a second;
-  the text shows seconds rounded up, so it changes on each integer).
+  stops showing, notice leaves, estimate dwell ends, a stall reaches `STALL_CUE`).
 - **Pointer over UI** (`pointer_over_ui`): with the video in front, the interface only cares
-  about the pointer over the rail, the top strip (pill, bar, its menu and the reconnect banner),
+  about the pointer over the rail, the top strip (pill, bar and its menu),
   the side panel, the bottom notice and bubbles, or with toasts on screen. Elsewhere it is video.
 
-- **Stalled video**: `SessionEvent::VideoStalled(true)` turns the latency pill into "Video
-  stalled · <route> · recovering…" (warning tone, reconnecting arrow). When the pill is not drawn
-  (immersive play, or fullscreen with the bar hidden) the same look shows top centre over the
-  picture once the stall lasts `STALL_CUE` (0.5 s); after recovery it slides out in `STALL_EXIT`
-  (200 ms), or at once while the game has the input (no motion then). It never takes focus or
-  input, and makes no sound or toast (`stalled.rs`).
+- **Room messages** (`alert.rs`, texts in `room-notices.ftl`): one centred pill over the video
+  (`State::alert`, at most one; the first that applies wins). While one shows, the frame is
+  dimmed (`VideoCover(DIMMED)`) and the bar's bitrate reads "—". Each leaves by itself when its
+  failure ends; none makes a sound or toast.
+  - `Unreachable`: the session ended by the network in the video phase. "Couldn't reconnect to
+    the room." + "Join again" (`Msg::JoinAgain` starts a new join with the same code); the latency
+    pill reads "Offline" in the error tone, and leaving closes the room at once.
+  - `ConnectionLost`: while `SessionEvent::Reconnecting` lasts. "Connection lost.", no button;
+    the latency pill reads "Reconnecting". In the waiting room the same text is a banner.
+  - `NoVideo`: `SessionEvent::VideoStalled(true)` lasting `STALL_CUE` (0.5 s). "No video.
+    Retrying…", no button. The latency pill keeps telling the truth about the connection.
 
 ## files
 
@@ -108,6 +114,7 @@ child modules use `super::*`.
 | `pad.rs`, `pad_status.rs` | Controller link types, picker choice, notices; `pad_status` |
 | `events.rs`, `session.rs` | `on_event` (start, stats, end); `SessionEvent` handling |
 | `pill.rs` | `pill`, `short_relay_reason` |
+| `alert.rs`, `stalled.rs` | Room messages (`Alert`, `State::alert`, `alert_view`); stall timing |
 | `talking.rs` | Who is talking and in what order |
 | `view_connecting.rs`, `view_steps.rs`, `view_waiting.rs` | Waiting room: page, steps and estimate card, header and seats |
 | `view_video.rs`, `view_panel.rs` | `video` (stack of layers), `view`, `side_panel` |
@@ -122,6 +129,6 @@ child modules use `super::*`.
 ## tests
 
 - Unit (private items): `guest/tests/` — lifecycle, pill, connecting, pad, picker, offer,
-  offer_room, panel, voices, voices_own, talking, input, notices, hints.
+  offer_room, panel, voices, voices_own, talking, input, notices, hints, stalled.
 - `tests/l10n_loose.rs` skips `shots` and `tests` paths: they hold sample data, not UI text.
 - `tests/shots.rs` renders every scene of `shots/builders.rs`.

@@ -35,6 +35,8 @@ use crate::ui::settings::{DEFAULT_VOICE_VOLUME, KnownPeer, MAX_VOICE_VOLUME, voi
 use crate::ui::stats;
 use crate::ui::video::{VideoFeed, video_view};
 
+mod alert;
+mod beside;
 mod consts;
 mod events;
 mod lifecycle;
@@ -72,6 +74,8 @@ mod view_talking;
 mod view_video;
 mod view_waiting;
 
+pub use alert::*;
+pub use beside::*;
 pub use consts::*;
 pub use events::*;
 pub use lifecycle::*;

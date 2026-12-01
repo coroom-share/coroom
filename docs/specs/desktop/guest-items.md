@@ -9,15 +9,17 @@ relative to `apps/desktop/src/ui/screens/`.
 |---|---|---|
 | `State::nothing_shared` | The host said it shares nothing (`Sharing` false); unknown counts as sharing | `guest/tests/notices.rs::the_bar_says_voice_only_when_nothing_is_shared` |
 | `State::video_off_shown` | The guest turned the video off and there is a picture to turn off (not when nothing is shared) | `guest/tests/input.rs::turning_the_video_off_pauses_the_input_and_keeps_the_bar` |
+| `State::alert` | The room message to show over the video, if any: unreachable, connection lost, or a stall past `STALL_CUE` | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again`, `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
+| `State::dimmed` | A room message shows: the frame is dimmed and the bitrate reads "—" | `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
+| `State::stall_shown(now)` | The video has been stalled for `STALL_CUE` or longer | `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
 | `State::trying_paths` | Connecting and the connection step is active: the ring spins | `guest/tests/connecting.rs::the_ring_spins_only_while_trying_paths` |
 | `State::added_ms` | Median added delay of the pipeline in ms (`summary.total.p50_us`), `None` without samples | none: no caller anywhere (dead) |
-| `State::bar_visible(now)` | The top bar is up: video phase, not immersive, and pointer timer running, panel or sound menu open, reconnecting or video off | `guest/tests/input.rs::the_pointer_only_matters_to_the_interface_over_its_pieces` |
+| `State::bar_visible(now)` | The top bar is up: video phase, not immersive, and pointer timer running, panel or sound menu open, reconnecting, unreachable or video off | `guest/tests/input.rs::the_pointer_only_matters_to_the_interface_over_its_pieces` |
 | `State::bar_hidden(now, motion)` | How hidden the bar is (0 shown, 1 gone) while it enters or leaves; `None` when it is not drawn | `guest/tests/input.rs::nothing_animates_with_the_input_taken` |
 | `State::panel_drawn(now, motion)` | The side panel tab drawn and how hidden it is, also while it leaves after closing; `None` once gone | `guest/tests/notices.rs::the_panel_slides_and_the_picture_fades_in` |
 | `State::cover(now, motion)` | Opacity of the last-frame cover while the picture fades in after `enter_video`; `None` when done | `guest/tests/notices.rs::the_panel_slides_and_the_picture_fades_in` |
 | `State::pill_visible(now, fullscreen)` | The latency pill shows: video phase, not immersive; in full screen only with the bar or a flash | `guest/tests/pill.rs::the_pill_hides_with_the_bar_only_in_fullscreen` |
 | `State::pill_flash(now)` | The level changed less than `PILL_FLASH` ago | `guest/tests/input.rs::the_pointer_only_matters_to_the_interface_over_its_pieces` |
-| `State::stall_cue(now, fullscreen, motion)` | The stalled-video cue over the picture when the pill is not drawn: `Some(0.0)` once a stall lasts `STALL_CUE`, then how far it has slid out during `STALL_EXIT` after recovery (instantly gone with reduced motion); `None` otherwise | `guest/tests/stalled.rs::the_stalled_cue_shows_over_immersive_play_and_leaves_after_recovery`, `guest/tests/stalled.rs::a_short_hiccup_never_shows_the_cue` |
 | `State::pointer_moved(now)` | Pointer motion over the video: shows the bar for `motion::BAR_HIDE` (never in immersive mode) | `guest/tests/pill.rs::the_pill_hides_with_the_bar_only_in_fullscreen` |
 
 ## controller (`pad.rs`)
@@ -73,3 +75,21 @@ No use outside `ui::screens::guest` (left as is): `State::bar_hidden`, `State::p
 `State::video_off_shown`, `State::trying_paths`, `PadStatus`, `picker_visible`, `picker_choice`,
 `pad_problem_short`, `permissions_notice`, `input_hint`, `pad_hint`, `notice_text`, `pill_key`,
 `corrupt_video_notice`, `talk_order`, `talking_members`.
+
+## room messages (`alert.rs`)
+
+| Item | What it does | Test |
+|---|---|---|
+| `Alert` | The room messages of the guest: `Unreachable`, `ConnectionLost`, `NoVideo` | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again` |
+| `Alert::text`, `Alert::action` | The message (at most 8 words) and its only button, if any ("Join again" for `Unreachable`) | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again` |
+| `Alert::tone`, `Alert::retrying` | The lamp tone (error when final, warning while retrying) and whether the retry arrow shows | `tests/shots.rs` (scenes `13-video-stalled`, `15-reconnecting`, `15-unreachable`) |
+| `alert_view(alert)` | The centred overlay pill: lamp, retry arrow, text, button | `tests/shots.rs` (same scenes) |
+| `DIMMED` | How much the frame darkens while a message shows (0.5) | `tests/shots.rs` (same scenes) |
+
+## side panel placement (`beside.rs`)
+
+| Item | What it does | Test |
+|---|---|---|
+| `panel_beside(app, state)` | The open side panel sits beside the video: video phase, not immersive, and the video keeps at least `BESIDE_MIN_VIDEO` (640 px) next to `PANEL_SPAN`; otherwise it slides over the video | `guest/tests/beside.rs::the_side_panel_sits_beside_the_video_unless_the_video_gets_too_narrow` |
+| `video_reserve(app, state)` | Width taken from the right of the video, its veils, room message and talking rows while the panel is beside it; 0 otherwise | same test |
+| `BESIDE_MIN_VIDEO`, `PANEL_SPAN` | 640 px; the panel width with its gaps | same test |

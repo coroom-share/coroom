@@ -1,72 +1,73 @@
 use super::*;
 
-#[test]
-fn the_stalled_cue_shows_over_immersive_play_and_leaves_after_recovery() {
-    let mut app = watching();
-    let motion = Motion::FULL;
-    let start = app.now;
-    let cue = |app: &App, at: Instant| {
-        app.guest
-            .as_ref()
-            .expect("guest")
-            .stall_cue(at, app.fullscreen, motion)
-    };
+fn alert(app: &App) -> Option<Alert> {
+    app.guest.as_ref().and_then(State::alert)
+}
+
+fn facts(app: &App) -> String {
+    bar_facts(app.guest.as_ref().expect("guest"))
+}
+
+fn stall(app: &mut App, stalled: bool) {
     app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        true,
+        stalled,
     ))));
-    assert_eq!(
-        cue(&app, start),
-        None,
-        "the pill says it while the bar is shown"
-    );
-    app.guest.as_mut().expect("guest").immersive = true;
-    assert_eq!(cue(&app, start + Duration::from_millis(100)), None);
-    assert_eq!(cue(&app, start + STALL_CUE), Some(0.0));
-    app.now = start + Duration::from_secs(2);
-    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        false,
-    ))));
-    assert_eq!(
-        cue(&app, app.now),
-        None,
-        "while the game has the input there is no motion: it leaves at once"
-    );
-    let mut app = watching();
-    app.fullscreen = true;
-    let start = app.now + Duration::from_secs(30);
-    app.now = start;
-    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        true,
-    ))));
-    assert_eq!(
-        cue(&app, start + STALL_CUE),
-        Some(0.0),
-        "fullscreen, bar hidden"
-    );
-    app.now = start + Duration::from_secs(2);
-    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        false,
-    ))));
-    let leaving = cue(&app, app.now + Duration::from_millis(100)).expect("sliding out");
-    assert!(leaving > 0.0 && leaving < 1.0, "{leaving}");
-    assert_eq!(cue(&app, app.now + STALL_EXIT), None);
 }
 
 #[test]
-fn a_short_hiccup_never_shows_the_cue() {
+fn a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back() {
     let mut app = watching();
     let start = app.now;
-    app.guest.as_mut().expect("guest").immersive = true;
-    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        true,
-    ))));
-    app.now = start + Duration::from_millis(200);
-    app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-        false,
-    ))));
+    stall(&mut app, true);
+    assert_eq!(alert(&app), None, "a short hiccup says nothing");
+    app.now = start + STALL_CUE;
+    app.update(Message::Tick);
+    assert_eq!(alert(&app), Some(Alert::NoVideo));
+    assert_eq!(Alert::NoVideo.text(), "No video. Retrying…");
+    assert!(Alert::NoVideo.action().is_none());
+    assert!(facts(&app).ends_with("· —"), "{}", facts(&app));
+    stall(&mut app, false);
+    assert_eq!(alert(&app), None);
+    assert!(!facts(&app).ends_with("—"));
+}
+
+#[test]
+fn a_lost_connection_dims_the_frame_and_ends_in_join_again() {
+    let mut app = watching();
+    app.update(Message::Event(Event::Guest(SessionEvent::Reconnecting {
+        attempt: 1,
+        of: 5,
+        retry_in: Duration::from_secs(1),
+        reason: "red".into(),
+    })));
+    assert_eq!(alert(&app), Some(Alert::ConnectionLost));
+    assert_eq!(Alert::ConnectionLost.text(), "Connection lost.");
+    assert!(Alert::ConnectionLost.action().is_none());
+    assert!(facts(&app).ends_with("· —"));
+    app.update(Message::Event(Event::GuestEnded(Some(GuestEnd::from(
+        SessionError::Network("timeout".into()),
+    )))));
+    assert!(app.dialog.is_none(), "no dialog: the pill says it");
+    assert_eq!(app.screen, Screen::Guest);
+    assert_eq!(alert(&app), Some(Alert::Unreachable));
+    assert_eq!(pill_label(&app), ("Offline".to_owned(), Some(Tone::Error)));
+    let (label, _) = Alert::Unreachable.action().expect("button");
+    assert_eq!(label, "Join again");
+    let effects = app.update(Message::Guest(Msg::JoinAgain));
+    assert!(
+        effects.contains(&Effect::Join("K7Q2MZ".into())),
+        "{effects:?}"
+    );
     let state = app.guest.as_ref().expect("guest");
-    for after in [0, 100, 600] {
-        let at = app.now + Duration::from_millis(after);
-        assert_eq!(state.stall_cue(at, app.fullscreen, Motion::FULL), None);
-    }
+    assert!(state.alert().is_none() && state.phase == Phase::Connecting);
+}
+
+#[test]
+fn leaving_an_unreachable_room_closes_it_at_once() {
+    let mut app = watching();
+    app.update(Message::Event(Event::GuestEnded(Some(GuestEnd::from(
+        SessionError::Network("timeout".into()),
+    )))));
+    leave(&mut app);
+    assert!(app.guest.is_none());
 }

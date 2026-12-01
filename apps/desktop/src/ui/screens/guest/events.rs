@@ -154,6 +154,13 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                         text: t!("room-host-has-closed-room").to_owned(),
                     });
                 }
+                Some(end) if end.kind == EndKind::Network && state.phase == Phase::Video => {
+                    if let Some(state) = app.guest.as_mut() {
+                        state.reconnecting = None;
+                        state.unreachable = true;
+                    }
+                    return vec![Effect::SetImmersive(false)];
+                }
                 Some(end) => {
                     let title = match end.kind {
                         EndKind::Removed => t!("room-host-you-has-kicked"),

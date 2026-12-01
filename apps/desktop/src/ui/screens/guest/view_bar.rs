@@ -72,7 +72,9 @@ pub(super) fn bar_facts(state: &State) -> String {
             format!("{height}p")
         });
     }
-    if let Some(summary) = summary {
+    if state.dimmed() {
+        facts.push("—".to_owned());
+    } else if let Some(summary) = summary {
         facts.push(stats::kbps(summary.bitrate_recent_kbps));
     }
     facts.join(" · ")

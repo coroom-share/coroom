@@ -7,9 +7,7 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("13-video-still", guest_video_still),
     ("13-video-stalled", |app| {
         video(app);
-        app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-            true,
-        ))));
+        stalled(app);
     }),
     ("13-video-narrow", |app| {
         guest_people(app);
@@ -35,10 +33,7 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("13-immersive", guest_immersive),
     ("13-immersive-stalled", |app| {
         guest_immersive(app);
-        app.update(Message::Event(Event::Guest(SessionEvent::VideoStalled(
-            true,
-        ))));
-        app.now += super::super::STALL_CUE;
+        stalled(app);
     }),
     ("13-video-fullscreen-still", guest_fullscreen_still),
     ("14-connection", guest_connection),
@@ -81,5 +76,6 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("16-out-of-room", guest_away_home),
     ("16-out-of-room-pads", guest_away_pads),
     ("15-reconnecting", guest_reconnecting),
+    ("15-unreachable", guest_unreachable),
     ("15-relay-cgnat", guest_relay_cgnat),
 ];
