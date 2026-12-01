@@ -7,8 +7,8 @@
     <string name="friends_search_empty">Nadie se llama «%1$s» entre tus amigos.</string>
     <string name="friends_loading">Cargando tus amigos…</string>
     <string name="friends_error_title">No se pudo cargar la lista de amigos</string>
-    <string name="friends_empty_title">Todavía no agregaste a nadie</string>
-    <string name="friends_empty_body">Pide a tus amigos su nombre de usuario de Coroom y agrégalos con «Agregar amigo».</string>
+    <string name="friends_empty_title">Todavía no has añadido a nadie</string>
+    <string name="friends_empty_body">Pide a tus amigos su nombre de usuario de Coroom y añádelos con «Añadir amigo».</string>
     <string name="friends_requests">Solicitudes</string>
     <string name="friends_request_incoming">\@%1$s te envió una solicitud de amistad</string>
     <string name="friends_request_outgoing">\@%1$s · esperando respuesta</string>
@@ -22,10 +22,10 @@
     <string name="friends_more">Más opciones para %1$s</string>
     <string name="friends_remove">Quitar de amigos</string>
     <string name="friends_remove_title">¿Quitar a %1$s de tus amigos?</string>
-    <string name="friends_remove_body">Dejarás de ver cuándo se conecta y no podrá invitarte a su sala. Puedes volver a agregarlo cuando quieras.</string>
+    <string name="friends_remove_body">Dejarás de ver cuándo se conecta y no podrá invitarte a su sala. Puedes volver a añadirlo cuando quieras.</string>
     <string name="friends_remove_confirm">Quitar</string>
-    <string name="friends_add">Agregar amigo</string>
-    <string name="friends_add_title">Agregar amigo</string>
+    <string name="friends_add">Añadir amigo</string>
+    <string name="friends_add_title">Añadir amigo</string>
     <string name="friends_add_body">Escribe su nombre de usuario de Coroom. Le llegará una solicitud que tiene que aceptar.</string>
     <string name="friends_add_send">Enviar solicitud</string>
     <string name="friend_online">En línea</string>

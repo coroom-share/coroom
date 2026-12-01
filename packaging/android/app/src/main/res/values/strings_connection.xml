@@ -26,7 +26,7 @@
     <string name="pad_converted_because">“%1$s” goes as Xbox 360. %2$s</string>
     <string name="pad_notice_failed">Your controller does not reach the game: the host\'s computer could not create it.</string>
     <string name="pad_notice_paused">Your controller isn’t reaching the game.</string>
-    <string name="pad_notice_none">You have slot %1$d: connect a controller to the phone.</string>
+    <string name="pad_notice_none">Player %1$d: no controller connected.</string>
     <string name="connection_security">Security</string>
     <string name="connection_safety_number">Safety number (compare it with the host\'s)</string>
     <string name="connection_footer">End-to-end encrypted with MLS. Stage values are p50 / p95.</string>

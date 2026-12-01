@@ -42,13 +42,13 @@
     <string name="route_unknown">todavía no se sabe</string>
     <string name="permissions_watch">Solo mirar</string>
     <string name="permissions_keyboard">Teclado y ratón</string>
-    <string name="permissions_pad">Mando en ranura %1$d</string>
+    <string name="permissions_pad">Mando como jugador %1$d</string>
     <string name="permissions_all">Teclado, ratón y mando %1$d</string>
     <string name="permissions_watch_long">solo mirar</string>
     <string name="permissions_keyboard_long">teclado y ratón</string>
-    <string name="permissions_pad_long">mando, ranura %1$d</string>
-    <string name="permissions_all_long">teclado, ratón y mando en la ranura %1$d</string>
-    <string name="room_notice_pad_given">El anfitrión te dio el mando en la ranura %1$d</string>
+    <string name="permissions_pad_long">mando, jugador %1$d</string>
+    <string name="permissions_all_long">teclado, ratón y mando como jugador %1$d</string>
+    <string name="room_notice_pad_given">Eres el jugador %1$d</string>
     <string name="room_notice_pad_taken">El anfitrión te quitó el mando</string>
     <string name="room_notice_keyboard_given">El anfitrión te dio teclado y ratón</string>
     <string name="room_notice_keyboard_taken">El anfitrión te quitó teclado y ratón</string>

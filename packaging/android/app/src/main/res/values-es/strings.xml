@@ -28,7 +28,7 @@
     <string name="tab_friends">Amigos</string>
     <string name="tab_settings">Ajustes</string>
 
-    <string name="message_friend_requested">%1$s quiere agregarte como amigo</string>
+    <string name="message_friend_requested">%1$s quiere añadirte como amigo</string>
     <string name="message_join_declined">%1$s no puede recibirte ahora</string>
     <string name="message_join_request_offline">Sin conexión con el servidor.</string>
     <string name="message_asked_to_join">Le pediste entrar a %1$s.</string>

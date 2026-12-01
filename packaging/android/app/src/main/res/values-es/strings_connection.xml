@@ -26,7 +26,7 @@
     <string name="pad_converted_because">«%1$s» va como Xbox 360. %2$s</string>
     <string name="pad_notice_failed">Tu mando no llega al juego: el equipo del anfitrión no pudo crearlo.</string>
     <string name="pad_notice_paused">Tu mando no llega al juego.</string>
-    <string name="pad_notice_none">Tienes la ranura %1$d: conecta un mando al teléfono.</string>
+    <string name="pad_notice_none">Jugador %1$d: ningún mando conectado.</string>
     <string name="connection_security">Seguridad</string>
     <string name="connection_safety_number">Número de seguridad (compáralo con el del anfitrión)</string>
     <string name="connection_footer">Cifrado de extremo a extremo con MLS. Los valores de etapa son p50 / p95.</string>

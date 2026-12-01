@@ -16,7 +16,7 @@
     <string name="room_live">En vivo</string>
     <string name="home_friends_online">Amigos conectados</string>
     <string name="home_friends_online_empty">Ninguno de tus amigos está conectado ahora.</string>
-    <string name="home_friends_none_body">Agrega a tus amigos por su nombre de usuario de Coroom para ver aquí quién está conectado y entrar en sus salas.</string>
+    <string name="home_friends_none_body">Añade a tus amigos por su nombre de usuario de Coroom para ver aquí quién está conectado y entrar en sus salas.</string>
     <string name="home_offline_title">Sin conexión con el servidor</string>
     <string name="home_offline_body">No se puede saber quién está conectado. Coroom vuelve a intentarlo solo; mientras tanto puedes entrar con un código.</string>
     <string name="home_pad_hint">Mando conectado: %1$s. En la sala llega como mando de Xbox, con vibración.</string>

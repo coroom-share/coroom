@@ -42,13 +42,13 @@
     <string name="route_unknown">not known yet</string>
     <string name="permissions_watch">Watch only</string>
     <string name="permissions_keyboard">Keyboard and mouse</string>
-    <string name="permissions_pad">Controller in slot %1$d</string>
+    <string name="permissions_pad">Controller as player %1$d</string>
     <string name="permissions_all">Keyboard, mouse and controller %1$d</string>
     <string name="permissions_watch_long">watch only</string>
     <string name="permissions_keyboard_long">keyboard and mouse</string>
-    <string name="permissions_pad_long">controller, slot %1$d</string>
-    <string name="permissions_all_long">keyboard, mouse and controller in slot %1$d</string>
-    <string name="room_notice_pad_given">The host gave you the controller in slot %1$d</string>
+    <string name="permissions_pad_long">controller, player %1$d</string>
+    <string name="permissions_all_long">keyboard, mouse and controller as player %1$d</string>
+    <string name="room_notice_pad_given">You are player %1$d</string>
     <string name="room_notice_pad_taken">The host took your controller away</string>
     <string name="room_notice_keyboard_given">The host gave you keyboard and mouse</string>
     <string name="room_notice_keyboard_taken">The host took your keyboard and mouse away</string>
