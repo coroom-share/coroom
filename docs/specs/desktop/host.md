@@ -54,7 +54,8 @@ With the room open, on the same page:
   - Driven by `SessionEvent::Trouble` (`on_trouble`): an active trouble raises its notice; its
     end clears it only if it is still the one shown.
   - `ServerLost`: "Server lost. Retrying…" (the room stays open); final `ServerUnreachable`:
-    "Server unreachable." + "Close the room" (asks first, as the header button does).
+    "Server unreachable." + "Close the room" (asks first, as the header button does). While
+    either shows, the header's server pill and your own lamp read offline (`App::server_online`).
   - `EncoderStopped`: "Video encoder stopped. Restarting…"; while it or `EncoderFailed` lasts the
     live clock pauses (it resumes where it stopped) and the card border and "Streaming" badge go
     idle. Final `EncoderFailed`: "Video encoder failed." + "Choose automatic", which sets the

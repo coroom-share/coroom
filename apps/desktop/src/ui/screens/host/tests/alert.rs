@@ -111,3 +111,23 @@ fn the_notices_follow_the_session_troubles() {
     trouble(&mut app, Trouble::NoVideo, true);
     assert_eq!(app.host.alerting.alert, None, "not a host notice");
 }
+
+#[test]
+fn the_server_pill_agrees_with_a_server_notice() {
+    let mut app = live_room();
+    app.server_status.online = Some(true);
+    app.server_status.rtt_ms = Some(12.0);
+    assert_eq!(app.server_online(), Some(true));
+    raise(&mut app, HostAlert::ServerLost);
+    assert_eq!(app.server_online(), Some(false));
+    assert_eq!(app.server_tone(), Tone::Neutral);
+    assert_eq!(app.own_lamp(), Some(Tone::Neutral));
+    assert!(
+        !app.server_badge_text().contains("12"),
+        "no latency while lost"
+    );
+    clear(&mut app, false);
+    assert_eq!(app.server_online(), Some(true));
+    raise(&mut app, HostAlert::EncoderStopped);
+    assert_eq!(app.server_online(), Some(true), "only server notices count");
+}

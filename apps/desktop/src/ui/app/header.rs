@@ -11,10 +11,24 @@ impl App {
         if self.update.protocol.is_some() {
             return t!("app-host-incompatible", host = host);
         }
-        match (self.server_status.online, self.server_status.rtt_ms) {
+        match (self.server_online(), self.server_status.rtt_ms) {
             (Some(false), _) => t!("app-host-without-connection", host = host),
             (_, Some(rtt)) => t!("app-host-rtt-ms", host = host, rtt = rtt.round() as u64),
             _ => t!("app-host-checking", host = host),
+        }
+    }
+
+    pub fn server_online(&self) -> Option<bool> {
+        let lost = self.host.alerting.alert.is_some_and(|alert| {
+            matches!(
+                alert,
+                host::HostAlert::ServerLost | host::HostAlert::ServerUnreachable
+            )
+        });
+        if lost {
+            Some(false)
+        } else {
+            self.server_status.online
         }
     }
 
@@ -22,7 +36,7 @@ impl App {
         if self.update.protocol.is_some() {
             return Tone::Warning;
         }
-        match self.server_status.online {
+        match self.server_online() {
             Some(true) => Tone::Success,
             Some(false) | None => Tone::Neutral,
         }
@@ -30,7 +44,7 @@ impl App {
 
     pub fn server_badge<'a>(&self) -> Element<'a, Message> {
         let tone = self.server_tone();
-        let answering = self.server_status.online != Some(false) && self.update.protocol.is_none();
+        let answering = self.server_online() != Some(false) && self.update.protocol.is_none();
         match self.server_status.rtt_ms.filter(|_| answering) {
             None => ui::status_badge(tone, self.server_badge_text()),
             Some(rtt) => {
@@ -91,7 +105,7 @@ impl App {
     }
 
     pub fn own_lamp(&self) -> Option<Tone> {
-        match self.server_status.online {
+        match self.server_online() {
             Some(true) => Some(Tone::Success),
             Some(false) => Some(Tone::Neutral),
             None => None,

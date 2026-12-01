@@ -145,6 +145,7 @@ Tests are under `ui::app::tests` unless the path starts with `tests/` (integrati
 | `App::page_offset` | vertical offset of the entering page: positive from below, negative from above, 0 at rest | `items::pages_slide_in_from_their_side` |
 | `App::preview_visible` | the host preview is on screen (Room page, window shown) | `items::the_preview_visibility_is_only_said_with_the_room_open` |
 | `App::preview_visibility` | `Effect::PreviewVisible` with that state, only with a room open | same |
+| `App::server_online` | whether the server answers: `Some(false)` while the host shows a server notice (lost or unreachable), else the last status; the pill and your lamp read it | `host/tests/alert.rs::the_server_pill_agrees_with_a_server_notice` |
 | `App::own_lamp` | the account's lamp: success online, neutral offline, none unknown | `items::the_own_lamp_follows_the_server` |
 | `App::server_badge_text`, `App::server_badge`, `App::server_tone` | the header pill: host and its state in words, `· N ms`, "· checking…" before the first answer, "· offline" or, amber, "· incompatible version" when the server answered with another protocol; its lamp green while the server answers, neutral while checking or offline (as your seat) | `rest::the_server_badge_shows_host_and_rtt`; `tests/pills/main.rs::pill_content_is_centered_and_the_server_pill_keeps_its_width` |
 | `App::page_title`, `App::page_subtitle` | the header title ("Share" or "Room" by state); a subtitle only on Settings | `more::the_room_stays_open_across_destinations`; `items::only_settings_has_a_subtitle` |
