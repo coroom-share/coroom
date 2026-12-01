@@ -10,7 +10,10 @@ pub(super) fn code_input(app: &App, real: bool, enabled: bool) -> Element<'_, Me
         (type_size::BODY, coroom_ui::font::UI)
     };
     let mut input = text_input(t!("home-code-placeholder"), &shown)
-        .padding(Padding::from([(CODE_INPUT_HEIGHT - 28.0) / 2.0, 14.0]))
+        .padding(Padding::from([
+            (CODE_INPUT_HEIGHT - 28.0) / 2.0,
+            CODE_INPUT_PADDING,
+        ]))
         .size(size)
         .line_height(LineHeight::Absolute(ui::px(28.0)))
         .font(font)
@@ -33,15 +36,11 @@ pub(super) fn code_input(app: &App, real: bool, enabled: bool) -> Element<'_, Me
 }
 
 pub(crate) fn join_reason(app: &App) -> Option<String> {
-    Some(if app.host.is_open() {
-        t!("home-hosting-reason").to_owned()
-    } else if app.guest.is_some() {
-        t!("home-visiting-reason").to_owned()
-    } else if !is_valid_room_code(&app.home.code) && app.home.code_error.is_none() {
-        t!("home-code-reason", length = ROOM_CODE_LEN)
-    } else {
-        return None;
-    })
+    if let Some(busy) = busy_reason(app) {
+        return Some(busy.to_owned());
+    }
+    (!is_valid_room_code(&app.home.code) && app.home.code_error.is_none())
+        .then(|| t!("home-code-reason", length = ROOM_CODE_LEN))
 }
 
 pub(crate) fn join_advisory(app: &App) -> bool {

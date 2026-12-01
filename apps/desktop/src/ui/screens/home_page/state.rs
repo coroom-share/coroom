@@ -14,6 +14,10 @@ pub(super) const CODE_INPUT_ID: &str = "room-code";
 
 pub(super) const CODE_INPUT_MAX: f32 = 280.0;
 
+pub const CODE_INPUT_NARROWEST: f32 = 160.0;
+
+pub const CODE_INPUT_PADDING: f32 = 14.0;
+
 pub(super) const HERO_ROW_FROM: f32 = 840.0;
 
 pub(super) const BLOCK_PADDING: Padding = Padding {

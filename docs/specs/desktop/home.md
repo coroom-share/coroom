@@ -22,8 +22,10 @@ of inviting and of **asking to join** a friend's room (`Msg::AskToJoin`): the bu
 - `INVITATIONS_SHOWN` (3): invitations visible at once (the newest). `ONLINE_SHOWN` (12): connected
   friends in "Online" (the rest in Friends). `ROOM_SEATS` (5): people seats that fit in the
   "your room" row (more are counted). `ROOM_SEAT`: their size, the room row's with the name below.
-- `CODE_INPUT_ID` (`room-code`): the code field's id. Its placeholder says what goes there ("Code,
-  e.g. R4W 8TX") at body size, so it does not read as a code already typed; a typed code shows in
+- `CODE_INPUT_ID` (`room-code`): the code field's id. Its placeholder says what goes there ("e.g.
+  R4W 8TX", "p. ej. R4W 8TX") at body size and fits the narrowest field (`CODE_INPUT_NARROWEST`,
+  160 px at the two-card breakpoint, minus `CODE_INPUT_PADDING` each side; `tests/code_placeholder.rs`
+  measures it with the UI font), so it does not read as a code already typed; a typed code shows in
   semibold in groups of three as read elsewhere in the app (spaces are ignored when typing,
   `clean_code`), and each keystroke puts the cursor back at the end (`Effect::CursorToEnd`), past
   the gap between groups.

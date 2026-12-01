@@ -18,7 +18,7 @@ home-join-text = Te lo pasa el anfitrión.
 home-code-length = El código tiene { $length } caracteres
 home-code-invalid = Los códigos no llevan “0”, “1”, “I”, “O”.
 home-enter = Entrar
-home-code-placeholder = Código, p. ej. R4W 8TX
+home-code-placeholder = p. ej. R4W 8TX
 
 home-room-closed = Tu sala está cerrada
 home-room-opening = Abriendo tu sala…
