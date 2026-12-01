@@ -40,7 +40,17 @@ pub(crate) fn home(app: &mut App) {
     );
     app.update
         .updater
-        .found(Some(crate::update::Release::new("1.1.0")));
+        .found(Some(crate::update::Release::new(&next_minor())));
+}
+
+pub(crate) fn next_minor() -> String {
+    let current = env!("CARGO_PKG_VERSION");
+    let mut parts = current
+        .split('.')
+        .map(|part| part.parse::<u64>().unwrap_or(0));
+    let major = parts.next().unwrap_or(0);
+    let minor = parts.next().unwrap_or(0);
+    format!("{major}.{}.0", minor + 1)
 }
 
 pub(crate) fn home_asked(app: &mut App) {

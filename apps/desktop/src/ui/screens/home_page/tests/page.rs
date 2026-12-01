@@ -135,3 +135,11 @@ fn a_busy_inbox_join_says_why_in_words() {
     app.host.starting = true;
     assert_eq!(view::busy_reason(&app), Some(t!("home-hosting-reason")));
 }
+
+#[test]
+fn the_sample_update_is_always_newer_than_this_version() {
+    use coroom_session::update::Version;
+    let sample = Version::parse(&super::super::shots::next_minor()).expect("sample");
+    let current = Version::parse(env!("CARGO_PKG_VERSION")).expect("current");
+    assert!(sample > current, "{sample:?} vs {current:?}");
+}
