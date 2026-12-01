@@ -101,6 +101,7 @@ pub enum Msg {
     Cancel,
     JoinAgain,
     ToggleDevices,
+    PressAlert,
     PickDevice(bool, String),
     Safety,
     Continue,

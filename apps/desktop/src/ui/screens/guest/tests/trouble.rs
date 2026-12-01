@@ -71,3 +71,34 @@ fn no_video_waits_for_the_cue_like_a_stall() {
     trouble(&mut app, Trouble::NoVideo, false);
     assert_eq!(alert(&app), None);
 }
+
+#[test]
+fn the_release_shortcut_presses_the_button_of_the_pill() {
+    let mut app = watching();
+    assert!(app.update(Message::Guest(Msg::PressAlert)).is_empty());
+    trouble(&mut app, Trouble::ConnectionLost, true);
+    assert!(
+        app.update(Message::Guest(Msg::PressAlert)).is_empty(),
+        "no button, nothing to press"
+    );
+    trouble(&mut app, Trouble::ConnectionLost, false);
+    trouble(
+        &mut app,
+        Trouble::AudioDeviceLost {
+            output: true,
+            fell_back: true,
+        },
+        true,
+    );
+    assert_eq!(
+        app.update(Message::Guest(Msg::PressAlert)),
+        [Effect::LoadAudioDevices]
+    );
+    assert!(app.guest.as_ref().is_some_and(|state| state.device_menu));
+    trouble(&mut app, Trouble::ReconnectGaveUp, true);
+    let effects = app.update(Message::Guest(Msg::PressAlert));
+    assert!(
+        effects.contains(&Effect::Join("K7Q2MZ".into())),
+        "{effects:?}"
+    );
+}

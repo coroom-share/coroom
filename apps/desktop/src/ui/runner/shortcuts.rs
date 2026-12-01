@@ -44,6 +44,7 @@ impl Ready {
                 let actions = input.capture.release_forwarding();
                 self.apply(actions);
             }
+            self.dispatch(Message::Guest(guest::Msg::PressAlert));
         } else if let Some(input) = self.input.as_ref()
             && (code == keys.mic || code == keys.game)
         {

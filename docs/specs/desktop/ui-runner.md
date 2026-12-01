@@ -34,7 +34,8 @@ a code that does not explain it. A version that failed to install is reported on
 - **Raw events for `InputCapture`**: with the video in front the keyboard goes to the game when
   permitted (except `F11`) and the mouse too when the UI does not use it (a click on the bar never
   reaches the host; with the cursor captured nothing reaches the UI), from the guest's click on the
-  image (click to capture, like QEMU) until `Ctrl+Alt+R` or focus loss; released, `Esc` belongs to
+  image (click to capture, like QEMU) until `Ctrl+Alt+R` (which also presses the button of a guest
+  room pill, `guest::Msg::PressAlert`) or focus loss; released, `Esc` belongs to
   the app again. In desktop mode the cursor position goes to the host **before** the UI sees it.
   Without forwarding, the rail destinations (`Ctrl+1/2/3`, `Ctrl+,`) belong to the app. The mouse
   back button goes one level back (over the video it is the host's). The capture measures the video

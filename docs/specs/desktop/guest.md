@@ -100,6 +100,9 @@ its slot. Permission changes arrive as non-blocking toasts; the end of the sessi
     devices under the pill ("Play sound on", `devices.rs`) and reloads it; picking one switches to
     it as Settings does and the message leaves. The frame is not dimmed. A device missing from the
     start (`…Unavailable`) is still a toast.
+- **Release shortcut** (`Ctrl+Alt+R` by default): besides releasing the input, while a pill with
+  a button shows it presses that button (`Msg::PressAlert`: "Join again", "Choose"). Host notices
+  never answer a shortcut.
 - **Session troubles** (`trouble.rs`, `on_trouble`): `SessionEvent::Trouble { trouble, active }`
   drives the messages: `ConnectionLost` sets or ends "Connection lost.", `ReconnectGaveUp` is the
   final `Unreachable` (and the ending that follows is no dialog), `NoVideo` is the stall (same

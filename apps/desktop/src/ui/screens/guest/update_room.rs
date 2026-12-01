@@ -48,6 +48,11 @@ pub(super) fn update_room(app: &mut App, msg: Msg) -> Vec<Effect> {
             app.dialog = None;
             return vec![Effect::ReplyHandoff(None)];
         }
+        Msg::PressAlert => {
+            if let Some((_, Message::Guest(press))) = state.alert().and_then(Alert::action) {
+                return update(app, press);
+            }
+        }
         Msg::JoinAgain => {
             let code = state.code.clone();
             if let Some(old) = app.guest.take() {
