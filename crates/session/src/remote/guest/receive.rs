@@ -18,7 +18,7 @@ use super::cursor::control_datagrams;
 use super::media::{capabilities, media_loop};
 use super::{FrameQueue, network};
 use crate::loopback::DecodeControl;
-use crate::remote::SessionWarning;
+use crate::remote::{SessionWarning, Trouble};
 use crate::{SessionError, SessionState};
 
 pub(super) struct Dial {
@@ -65,6 +65,7 @@ pub(super) async fn receive(
         core.emit(SessionEvent::Reconnected {
             path: established.path,
         });
+        core.trouble(Trouble::ConnectionLost, false);
     }
     let caps = capabilities(&decode);
     let control_task = tokio::spawn(control_loop(

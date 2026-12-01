@@ -74,6 +74,10 @@ impl fmt::Display for SessionEvent {
                 f.write_str("The video stopped arriving: recovering it.")
             }
             SessionEvent::VideoStalled(false) => f.write_str("The video is back."),
+            SessionEvent::Trouble { trouble, active } => {
+                let state = if *active { "now" } else { "over" };
+                write!(f, "Trouble {state}: {trouble}")
+            }
             SessionEvent::Invited {
                 from_name, code, ..
             } => write!(f, "{from_name} invites you to their room {code}."),

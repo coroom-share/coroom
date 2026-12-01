@@ -1,3 +1,4 @@
+use crate::remote::Trouble;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
 
@@ -18,6 +19,7 @@ impl StallNotice<'_> {
         if self.shown != stalled {
             self.shown = stalled;
             self.core.emit(SessionEvent::VideoStalled(stalled));
+            self.core.trouble(Trouble::NoVideo, stalled);
         }
     }
 }

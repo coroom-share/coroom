@@ -23,7 +23,7 @@ pub use chat::{CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW, ChatAuthor, ChatError, Chat
 pub use config::RemoteConfig;
 pub use coroom_transport::proto::control::PadState as HostPadState;
 pub use coroom_transport::{CandidateClass, CandidateOutcome, CandidateReport};
-pub use event::{RelayProblem, SessionEvent, SessionWarning};
+pub use event::{RelayProblem, SessionEvent, SessionWarning, Trouble};
 pub use host_control::{HostControl, MoveWaiter};
 pub use input::{GuestInput, PadReport, eis_provider};
 pub use limits::{

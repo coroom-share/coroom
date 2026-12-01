@@ -104,6 +104,7 @@ Re-exports kept at `remote::*`: `AudioControl, GuestAudio, HostAudio, TalkMode, 
 | `OwnRooms(Vec<OwnRoom>)` | Rooms this account has open on its other devices (on connect and each open/close; empty when none left). |
 | `Presence { user, online }` | A friend connected/disconnected from signaling (also arrives with a room open or inside one, so the friends list does not freeze). |
 | `Avatar { user, avatar }` | A friend (or this account elsewhere) changed or removed (`None`) its avatar; new version. |
+| `Trouble { trouble, active }` | A failure the room shows while it lasts (`Trouble`, session/readiness.md). |
 | `RelayUnavailable(RelayProblem)` | Room has no relay, direct only. `RelayProblem::{Disabled, QuotaExceeded(message), Unusable(error), Stopped(code)}`: the server has no relay, the monthly quota is used up, the relay could not be bound, or it stopped forwarding the room. `Display` keeps the detail for the log; `Core::emit` logs it once as a warning. |
 | `Warning(SessionWarning)` | Something went wrong but the session continues; the kind and its data, the detail only in the log (see `SessionWarning` in remote-2.md). |
 | `Audio(AudioIssue)` | A mic or output failed; session continues and waits for another to be chosen. |

@@ -9,6 +9,7 @@ pub mod latency;
 pub mod lobby;
 pub mod loopback;
 pub mod preview;
+pub mod readiness;
 pub mod remote;
 pub mod stats;
 pub mod update;

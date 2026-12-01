@@ -6,7 +6,7 @@ use tracing::debug;
 
 use super::{Core, lock};
 use crate::latency::LinkSummary;
-use crate::remote::{SessionEvent, SessionWarning};
+use crate::remote::{SessionEvent, SessionWarning, Trouble};
 use crate::{GuestId, SessionError, SessionState};
 
 impl Core {
@@ -30,6 +30,10 @@ impl Core {
     pub(crate) fn warn_with(&self, warning: SessionWarning, detail: impl std::fmt::Display) {
         tracing::warn!(%warning, %detail, "session warning");
         self.emit(SessionEvent::Warning(warning));
+    }
+
+    pub(crate) fn trouble(&self, trouble: Trouble, active: bool) {
+        self.emit(SessionEvent::Trouble { trouble, active });
     }
 
     pub(crate) fn guest_name(&self, guest: GuestId) -> String {

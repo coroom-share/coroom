@@ -11,6 +11,7 @@ use super::FrameQueue;
 use super::run::run_guest;
 use crate::SessionError;
 use crate::loopback::DecodeControl;
+use crate::remote::Trouble;
 
 pub(super) enum Exit {
     Closed,
@@ -56,9 +57,13 @@ pub(super) async fn guest_main(
         clear_link(&core);
         let attempt = core.reconnect_attempts.fetch_add(1, Ordering::AcqRel) + 1;
         if attempt > MAX_RECONNECT_ATTEMPTS {
+            core.trouble(Trouble::ReconnectGaveUp, true);
             break Err(err);
         }
         let delay = reconnect_delay(attempt);
+        if attempt == 1 {
+            core.trouble(Trouble::ConnectionLost, true);
+        }
         core.emit(SessionEvent::Reconnecting {
             attempt,
             of: MAX_RECONNECT_ATTEMPTS,

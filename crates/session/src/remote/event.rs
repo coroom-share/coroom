@@ -1,8 +1,10 @@
 mod display;
 mod relay;
+mod trouble;
 mod warning;
 
 pub use relay::RelayProblem;
+pub use trouble::Trouble;
 pub use warning::SessionWarning;
 
 use std::net::SocketAddr;
@@ -123,6 +125,10 @@ pub enum SessionEvent {
     SourceLost,
     Sharing(bool),
     VideoStalled(bool),
+    Trouble {
+        trouble: Trouble,
+        active: bool,
+    },
     HandoffOffered,
     HandoffCancelled,
     HandoffReply {

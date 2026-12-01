@@ -14,6 +14,8 @@ coroom sessions: host and guest.
   `latency`.
 - `account` holds the account logic shared by the apps (per-server session and its API calls), with
   the credential store behind `account::AccountStorage`, implemented by each platform.
+- `readiness` checks, without a room, whether this computer can share and join
+  (session/readiness.md); `remote::Trouble` is what goes wrong inside a room.
 - `update` looks for new versions in the GitHub releases, downloads and verifies the packages and
   decides when to download and restart (never with a room open).
 - Re-exports `coroom_audio`, `coroom_capture`, `coroom_codec`, `coroom_input` and
