@@ -9,7 +9,7 @@ Operations: `resume`, `sign_in`, `logout`, `probe_server`; `friends`, `request_f
 `accept_request`, `decline_request`, `remove_friend`, `avatar`; `lobby_start`, `lobby_stop`,
 `ask_to_join`; `set_route`, `set_roots`, `set_decoders`, `set_touch_config`, `set_touch_mode` (`trackpad` or
 `direct`), `set_game_volume`, `set_join_muted`, `set_mic_muted`, `set_video_paused`,
-`pads`; `join`, `leave`, `send_chat`, `stats`, `log_files`; `update_configure`, `update_check`,
+`pads`, `guest_readiness`; `join`, `leave`, `send_chat`, `stats`, `log_files`; `update_configure`, `update_check`,
 `update_set_metered`, `update_set_check`, `update_set_auto`, `update_retry`, `update_now`,
 `update_install`, `update_state`.
 

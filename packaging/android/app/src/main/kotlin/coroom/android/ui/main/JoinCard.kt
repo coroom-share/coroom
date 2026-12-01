@@ -32,7 +32,14 @@ import coroom.android.ui.components.TonalCard
 import coroom.android.ui.theme.CoroomText
 
 @Composable
-internal fun JoinCard(code: String, onCode: (String) -> Unit, onJoin: () -> Unit, stacked: Boolean, error: String? = null) {
+internal fun JoinCard(
+    code: String,
+    onCode: (String) -> Unit,
+    onJoin: () -> Unit,
+    stacked: Boolean,
+    error: String? = null,
+    onOpenDiagnostics: (() -> Unit)? = null,
+) {
     val colors = MaterialTheme.colorScheme
     val valid = RoomCode.isValid(code)
     TonalCard(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
@@ -71,6 +78,7 @@ internal fun JoinCard(code: String, onCode: (String) -> Unit, onJoin: () -> Unit
         } else {
             Text(stringResource(R.string.home_join_hint), style = CoroomText.supporting, color = colors.onSurfaceVariant)
         }
+        onOpenDiagnostics?.let { PendingLine(onOpen = it) }
     }
 }
 

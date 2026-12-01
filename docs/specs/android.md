@@ -19,6 +19,7 @@ Everything else is tested on the development machine without Android.
 | `avatars` | The disk cache of avatars ([storage.md](android/storage.md)) |
 | `update` | The new version: find, download and verify the APK ([update.md](android/update.md)) |
 | `sentence` | What the interface says about an error, as a string resource and its arguments ([sentence.md](android/sentence.md)) |
+| `readiness` | The guest checks before a room: video can be decoded, controllers can be read ([readiness.md](android/readiness.md)) |
 | `log` | Logging to logcat and to `<filesDir>/logs/coroom.log` ([storage.md](android/storage.md)) |
 | `surface` | The video view's `Surface` for MediaCodec and the event clock |
 

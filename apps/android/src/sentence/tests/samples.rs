@@ -178,6 +178,7 @@ pub fn every() -> Vec<Sentence> {
     all.extend(
         [
             "error_no_decoder",
+            "readiness_controller_unreadable",
             "update_close_room",
             "error_update_network",
         ]

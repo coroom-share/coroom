@@ -72,6 +72,7 @@ class MainViewModel(internal val container: AppContainer) : ViewModel() {
                 if (account != null) {
                     container.settings.setHasSavedSession(true)
                     refreshFriends()
+                    checkReadiness()
                     pendingJoin?.let {
                         pendingJoin = null
                         _rooms.send(it)
@@ -98,6 +99,7 @@ class MainViewModel(internal val container: AppContainer) : ViewModel() {
             container.gamepads.pads.collect { pads ->
                 _state.update { it.copy(pads = pads) }
                 refreshBridgePads()
+                checkReadiness()
             }
         }
         viewModelScope.launch {

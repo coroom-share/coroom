@@ -16,6 +16,7 @@ data class Gamepad(
     val deviceId: Int,
     val name: String,
     val canVibrate: Boolean,
+    val readable: Boolean = true,
 )
 
 class Gamepads(context: Context) : InputManager.InputDeviceListener {
@@ -31,10 +32,10 @@ class Gamepads(context: Context) : InputManager.InputDeviceListener {
     override fun onInputDeviceAdded(deviceId: Int) {
         val device = inputManager.getInputDevice(deviceId) ?: return
         if (!isGamepad(device) || _pads.value.any { it.deviceId == deviceId }) return
-        runCatching {
+        val readable = runCatching {
             Native.padAdded(deviceId, device.vendorId, device.productId, device.name.orEmpty(), device.descriptor.orEmpty())
-        }
-        _pads.update { it + Gamepad(deviceId, device.name.orEmpty(), canVibrate(device)) }
+        }.isSuccess
+        _pads.update { it + Gamepad(deviceId, device.name.orEmpty(), canVibrate(device), readable) }
     }
 
     override fun onInputDeviceRemoved(deviceId: Int) {

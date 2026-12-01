@@ -13,4 +13,12 @@
     <string name="join_no_room">No hay ninguna sala con ese código.</string>
     <string name="join_full">Esa sala está llena.</string>
     <string name="join_identity_changed">La identidad del servidor cambió.</string>
+    <string name="readiness_controller_unreadable">No se puede leer un mando.</string>
+    <string name="readiness_join">Entrar</string>
+    <string name="readiness_video_decoder">Se puede decodificar el vídeo</string>
+    <string name="readiness_controllers_readable">Se pueden leer los mandos</string>
+    <string name="readiness_ready">Listo</string>
+    <string name="readiness_pending">Hay elementos pendientes.</string>
+    <string name="readiness_open">Abrir diagnóstico</string>
+    <string name="readiness_check_again">Comprobar de nuevo</string>
 </resources>

@@ -52,12 +52,14 @@ fun HomeScreen(
     onOpenAccount: () -> Unit,
     onOpenFriends: () -> Unit,
     updates: UpdateActions = UpdateActions.None,
+    onOpenDiagnostics: () -> Unit = {},
 ) {
     val account = state.account ?: return
     var code by rememberSaveable { mutableStateOf("") }
     val failure = state.joinFailure
     LaunchedEffect(failure) { if (failure != null) code = failure.code }
     val joinError = failure?.takeIf { it.code == code }?.message?.text()
+    val diagnostics = onOpenDiagnostics.takeIf { state.readiness.pending }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val twoPane = maxWidth >= TWO_PANE_MIN_WIDTH
@@ -85,6 +87,7 @@ fun HomeScreen(
                         stackJoin = stackJoin,
                         modifier = Modifier.weight(1f),
                         joinError = joinError,
+                        onOpenDiagnostics = diagnostics,
                     )
                     HomeFriends(state, onAskToJoin, onOpenFriends, modifier = Modifier.weight(1f))
                 }
@@ -99,6 +102,7 @@ fun HomeScreen(
                     stackJoin = stackJoin,
                     modifier = Modifier.fillMaxWidth(),
                     joinError = joinError,
+                    onOpenDiagnostics = diagnostics,
                 )
                 Spacer(Modifier.height(28.dp))
                 HomeFriends(state, onAskToJoin, onOpenFriends, modifier = Modifier.fillMaxWidth())
@@ -174,6 +178,7 @@ private fun HomeRooms(
     stackJoin: Boolean,
     modifier: Modifier = Modifier,
     joinError: String? = null,
+    onOpenDiagnostics: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         val mismatch = state.protocolMismatch
@@ -187,6 +192,7 @@ private fun HomeRooms(
             onJoin = { onJoin(code, null) },
             stacked = stackJoin,
             error = joinError,
+            onOpenDiagnostics = onOpenDiagnostics,
         )
         if (state.ownRooms.isNotEmpty()) OwnRooms(state.ownRooms, account, onJoin)
         Invitations(state.invitations, state.friends.list?.friends.orEmpty(), state.nowMs, onJoin)

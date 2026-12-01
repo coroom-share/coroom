@@ -20,6 +20,7 @@ import coroom.android.ui.main.LoginViewModel
 import coroom.android.ui.main.MainApp
 import coroom.android.ui.main.MainPhase
 import coroom.android.ui.main.MainViewModel
+import coroom.android.ui.main.checkReadiness
 import coroom.android.ui.main.join
 import coroom.android.ui.main.joinFailed
 import coroom.android.ui.main.markAskedNotifications
@@ -81,6 +82,11 @@ class MainActivity : ComponentActivity() {
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        main.checkReadiness()
     }
 
     override fun onNewIntent(intent: Intent) {

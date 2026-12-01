@@ -43,6 +43,7 @@ fun SettingsScreen(
     onLogout: () -> Unit,
     onShareLog: () -> Unit,
     updates: UpdateActions = UpdateActions.None,
+    checks: ChecksActions = ChecksActions(),
 ) {
     val colors = MaterialTheme.colorScheme
     val settings = state.settings
@@ -69,6 +70,8 @@ fun SettingsScreen(
                 color = colors.onSurface,
                 modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() },
             )
+            JoinChecksSection(state.readiness, state.focusDiagnostics, checks.onFocused, checks.onCheckAgain)
+
             TouchSection(settings.touchMode, onTouchMode)
 
             PadsSection(state)

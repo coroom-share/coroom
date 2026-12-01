@@ -6,6 +6,7 @@ import coroom.android.bridge.CoroomEvent
 import coroom.android.bridge.FriendsList
 import coroom.android.bridge.Invitation
 import coroom.android.bridge.OwnRoom
+import coroom.android.bridge.ReadinessRow
 import coroom.android.bridge.UpdateState
 import coroom.android.ui.UiText
 import coroom.android.platform.Gamepad
@@ -49,6 +50,8 @@ data class MainUiState(
     val protocolMismatch: CoroomEvent.ProtocolMismatch? = null,
     val pendingInstall: String? = null,
     val joinFailure: JoinFailure? = null,
+    val readiness: List<ReadinessRow>? = null,
+    val focusDiagnostics: Boolean = false,
 )
 
 data class JoinFailure(val code: String, val message: UiText)

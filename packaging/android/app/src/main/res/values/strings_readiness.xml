@@ -13,4 +13,12 @@
     <string name="join_no_room">No room with that code.</string>
     <string name="join_full">That room is full.</string>
     <string name="join_identity_changed">The server’s identity changed.</string>
+    <string name="readiness_controller_unreadable">A controller can’t be read.</string>
+    <string name="readiness_join">Join</string>
+    <string name="readiness_video_decoder">Video can be decoded</string>
+    <string name="readiness_controllers_readable">Controllers can be read</string>
+    <string name="readiness_ready">Ready</string>
+    <string name="readiness_pending">Pending items.</string>
+    <string name="readiness_open">Open diagnostics</string>
+    <string name="readiness_check_again">Check again</string>
 </resources>

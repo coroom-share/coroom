@@ -108,6 +108,10 @@ internal fun SignedInApp(main: MainViewModel, state: MainUiState, onEnableNotifi
                             onOpenAccount = { nav.selectTab(SettingsRoute) },
                             onOpenFriends = { nav.selectTab(FriendsRoute) },
                             updates = main.updateActions,
+                            onOpenDiagnostics = {
+                                main.openDiagnostics()
+                                nav.selectTab(SettingsRoute)
+                            },
                         )
                     }
                     composable<FriendsRoute> {
@@ -134,6 +138,7 @@ internal fun SignedInApp(main: MainViewModel, state: MainUiState, onEnableNotifi
                             onLogout = main::logout,
                             onShareLog = main::shareLog,
                             updates = main.updateActions,
+                            checks = ChecksActions(main::checkReadiness, main::diagnosticsFocused),
                         )
                     }
                 }

@@ -80,6 +80,13 @@ impl App {
                 Ok(Value::Null)
             }
             "pads" => Ok(guest::pad_list(&self.devices)),
+            "guest_readiness" => {
+                let facts: crate::readiness::GuestFacts = args(text)?;
+                let decoders = lock(&self.devices.decoders).clone();
+                Ok(crate::readiness::rows(&crate::readiness::guest_checks(
+                    &decoders, &facts,
+                )))
+            }
             "join" => {
                 let join: Join = args(text)?;
                 self.join(join)?;
