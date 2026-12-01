@@ -149,8 +149,9 @@ the server pill with its latency; below, the scrolling page.
 - **Equal rows**: cards in one row are as tall as the tallest.
 - **Nothing jumps**: what can appear or disappear (a lamp, a ring, a status icon) has its space
   reserved.
-- **Over the video**: a 52 px top bar that hides after 2.5 s without mouse movement; a 340 px
-  statistics panel.
+- **Over the video**: a 52 px top bar that hides after 2.5 s without mouse movement.
+- **Side panel**: 340 px, beside the video; over it only when the video would get narrower than
+  640 px.
 - **Android**: bottom navigation bar or rail by width, 48 dp touch targets; the seat row scrolls
   horizontally when it does not fit.
 

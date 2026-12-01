@@ -19,8 +19,8 @@ What Coroom does and how it looks and behaves. Code rules are in
 ## Principles
 1. The game comes first: in a room the interface steps aside and only interrupts for something the
    user must know.
-2. The connection state is never hidden: latency, path (direct or relay) and quality are always
-   visible and said in words.
+2. The connection is shown where it matters, in words: latency, path (direct or relay) and quality;
+   its failures always. In fullscreen or immersive play nothing is shown while it is fine.
 3. Who can do what is seen and changed in one place: per-person permissions, clear and reversible.
 4. Of its system: each platform with its conventions, its theme and its accent.
 5. Privacy can be checked, not only promised: safety number, certificate fingerprint, connection
@@ -50,16 +50,28 @@ What Coroom does and how it looks and behaves. Code rules are in
   (about RTT + 25 ms typical, RTT + 7 ms tuned at 60 Hz), with RTT up to about 50 ms; 1080p60 AV1
   at 8–13 Mbit/s; 4 players and 4 spectators per room, voice for up to 16.
 - The app measures the RTT and shows the expected quality before entering a room.
-- Latency and connection indicators (direct or relay, milliseconds) are always visible where
-  they matter.
+- Latency and connection indicators (direct or relay, milliseconds) are visible where they matter
+  (principle 2).
 
-## Errors
-- Raw error text goes to the log, never to the screen.
-- A known error shows a translated sentence saying what happened and what to do, naming where in
-  the UI to fix it ("The room could not be opened: the server does not answer; check the address
-  in Settings → Server and network"). An unknown one shows a generic sentence saying where the
-  log is.
-- Nothing blocks without saying why.
+## Messages and errors
+- **G1. A message only when something fails**, at most 8 words, in every language ("The server
+  isn't answering."). Nothing is said while things work; the only exception is the confirmation
+  of a pressed action ("Copied" after "Copy report").
+- **G2. Errors are caught as early as possible and where they belong**: the host's permission to
+  let others control this computer is checked before a room, in Settings → Help and diagnostics,
+  not when the room opens or when control is granted.
+- **G3. As few errors as possible**, preferably before entering a room.
+- **G5. Host errors on the host, guest errors on the guest**: each side sees its own failures;
+  nothing is reported to everyone.
+- **Nothing blocks.** Warnings are only warnings: Share and Join stay enabled when a check fails
+  (audio-only rooms exist). A user who ignores a warning gets almost silent failures, by choice.
+- **No external fix advice.** Coroom never explains how to fix things outside Coroom: no commands,
+  no system instructions, no other app or store named, in the UI, the catalogs, the docs or the
+  log lines shown to users. A message offers only Coroom's own actions ("Allow", "Choose",
+  "Check again").
+- Raw error text goes to the log, never to the screen; no message carries a path. The log is
+  reached from Settings → Help and diagnostics ("Copy report", "Open log folder"). An unknown
+  error says only what failed.
 
 ## Efficiency
 - Zero work when nothing changes; no memory allocation per frame or per hot iteration.
@@ -75,24 +87,26 @@ What Coroom does and how it looks and behaves. Code rules are in
   `coroom.example.com`).
 
 ## Controllers
+- **G4. Controllers are chosen outside a room**, in Settings → Controllers; a room does not ask.
 - A controller connected here is forwarded as if it were connected to the other PC: the guest sees
   every controller this computer has, whether it is being sent, and as which player.
-- When a controller is not seen or cannot be opened, the app says so and why, in generic terms
-  ("Another app has it open. Close it and press Detect again."; over Bluetooth, try a cable; a
-  driver may be missing), with "Detect again" at hand.
-- The app never names another app or store, in the UI, the catalogs, the docs or the log lines
-  shown to users.
+- When a controller is not seen or cannot be opened, its row says so within G1, with only
+  Coroom's own action at hand ("Detect again"); no reasons or fixes outside Coroom.
 
 ## UI
-- One primary button per view.
+- **D1. One primary button per view.**
+- **D2. The side panel sits beside the video**, over it only when the video would get narrower
+  than 640 px.
 - Confirm only what is irreversible; offer "Undo" for the rest.
 - State in words with an icon ("Direct", "Relay · 61 ms"), never color alone.
-- No ids, paths or hashes in the main view.
+- No ids, paths or hashes in the main view or in any message.
 - A guest's controller is a player ("player 2", "jugador 2"), never a slot: "slot" is the protocol's
   word, not the user's.
-- A disabled control shows its reason next to it.
+- A disabled control shows its reason next to it; Share and Join are never disabled.
+- Settings marks only the fields that take effect in the next room ("Next room"); fields that
+  apply at once carry no label.
 - Keyboard focus always visible and never covered.
-- Empty states and errors explained in the user's language.
+- Empty states and errors in the user's language, errors within G1.
 - Short animations, clear visual hierarchy, no unstyled default widgets.
 - Every new screen is designed before implementation (sketch approved by the owner) and every
   visual change is compared against a real screenshot.
