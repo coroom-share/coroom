@@ -25,7 +25,6 @@ pub(crate) fn read() -> SystemAppearance {
         font: Some("Segoe UI Variable Text".to_owned()),
         reduced_motion: client_area_animation().map(|enabled| !enabled),
         animation_factor: None,
-        source: t!("system-log-windows"),
     }
 }
 

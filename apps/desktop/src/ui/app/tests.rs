@@ -36,7 +36,6 @@ fn the_theme_follows_the_system_unless_chosen() {
         font: None,
         reduced_motion: Some(true),
         animation_factor: Some(0.5),
-        source: "test",
     }));
     assert!(app.motion().is_reduced(), "motion too");
     assert_eq!(app.motion().factor(), 0.5);

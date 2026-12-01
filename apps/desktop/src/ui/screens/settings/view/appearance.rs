@@ -48,18 +48,14 @@ pub(in crate::ui::screens::settings) fn appearance(app: &App) -> Element<'_, Mes
     for accent in Accent::NAMED {
         swatches = swatches.push(swatch(accent, accent.key(), chosen == Some(accent)));
     }
-    let system_accent = t!(
-        "settings-accent-system",
-        valor = app.system.accent.unwrap_or_default().label(),
-        source = app.system.source
-    );
+    let system_accent = system_accent(app);
     let accent_hint = if follows_system {
         system_accent.clone()
     } else {
-        app.accent().label()
+        accent_name(app.accent())
     };
     let mut accent_variants = vec![system_accent];
-    accent_variants.extend(Accent::NAMED.iter().map(|accent| accent.label()));
+    accent_variants.extend(Accent::NAMED.map(accent_name));
     let from_desktop = app.system.font.as_deref().is_some_and(|font| {
         coroom_ui::font::family_of(font).eq_ignore_ascii_case(app.fonts.family)
     });

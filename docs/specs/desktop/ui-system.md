@@ -18,8 +18,9 @@ lives in this spec.
   focus return (`reread_on_focus`), since that setting changes outside the app. Safety of the call:
   `docs/development/unsafe-desktop.md`.
 - What the system does not say counts as full motion with the usual durations
-  (`SystemAppearance::motion`). `SystemAppearance` also says where each value came from (Settings →
-  Appearance). `read` blocks briefly (one D-Bus or registry query).
+  (`SystemAppearance::motion`). Settings → Appearance says the system accent
+  by its translated name, "from your desktop", or "default" when the system gives none; never the
+  D-Bus interface or registry key it was read from. `read` blocks briefly (one D-Bus or registry query).
 - `APP_ID` (`io.github.coroom_share.coroom`): the Flatpak id and `.desktop` name, Flathub's
   `io.github.<user>.<repository>` convention with `_` before the user, since no component of a
   Flatpak id (or D-Bus name) may start with a digit. `window_attributes`: on Linux the Wayland

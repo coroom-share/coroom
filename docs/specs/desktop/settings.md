@@ -14,6 +14,8 @@ credentials go to the keyring (`crate::account`).
 ## appearance
 
 - `FILE_NAME` (`settings.toml`): the file name inside the data directory.
+- Accent names on screen come from the catalogs (`settings-accent-*`, `accent_name`), on each swatch's
+  tooltip and in the hint; `system_accent` is the hint of the System chip.
 - `ThemeChoice::{System, Light, Dark}`: the requested theme (System: the `Settings` portal or the
   Windows registry).
 - `MotionChoice::{System, Reduced, Full}`: the requested motion: what the system asks (reduced

@@ -8,7 +8,6 @@ pub struct SystemAppearance {
     pub font: Option<String>,
     pub reduced_motion: Option<bool>,
     pub animation_factor: Option<f32>,
-    pub source: &'static str,
 }
 
 impl SystemAppearance {
@@ -31,10 +30,7 @@ pub fn read() -> SystemAppearance {
     }
     #[cfg(not(any(target_os = "linux", target_os = "windows")))]
     {
-        SystemAppearance {
-            source: t!("system-without-data-system"),
-            ..SystemAppearance::default()
-        }
+        SystemAppearance::default()
     }
 }
 

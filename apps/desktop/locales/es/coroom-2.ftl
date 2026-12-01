@@ -77,8 +77,6 @@ settings-could-not-read-settings = No se pudieron leer tus ajustes.
 settings-could-not-prepare-settings = no se pudieron preparar los ajustes: { $err }
 settings-could-not-create-err = no se pudo crear { $display }: { $err }
 
-system-log-windows = registro de Windows
-system-without-data-system = sin datos del sistema
 app-host-without-connection = { $host } · sin conexión
 app-host-rtt-ms = { $host } · { $rtt } ms
 app-host-separator = { $host } ·

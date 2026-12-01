@@ -61,6 +61,32 @@ pub(in crate::ui::screens::settings) fn swatch<'a>(
         } else {
             ContainerClass::Transparent
         }),
-        accent.label(),
+        accent_name(accent),
     )
+}
+
+pub(in crate::ui::screens::settings) fn accent_name(accent: Accent) -> String {
+    match accent {
+        Accent::Blue => t!("settings-accent-blue").to_owned(),
+        Accent::Teal => t!("settings-accent-teal").to_owned(),
+        Accent::Green => t!("settings-accent-green").to_owned(),
+        Accent::Yellow => t!("settings-accent-yellow").to_owned(),
+        Accent::Orange => t!("settings-accent-orange").to_owned(),
+        Accent::Red => t!("settings-accent-red").to_owned(),
+        Accent::Pink => t!("settings-accent-pink").to_owned(),
+        Accent::Purple => t!("settings-accent-purple").to_owned(),
+        Accent::Slate => t!("settings-accent-slate").to_owned(),
+        Accent::Custom(rgb) => t!("settings-accent-custom", hex = rgb.to_hex()),
+    }
+}
+
+pub(in crate::ui::screens::settings) fn system_accent(app: &App) -> String {
+    let name = |accent: Accent| accent_name(accent).to_lowercase();
+    match app.system.accent {
+        Some(accent) => t!("settings-accent-system", valor = name(accent)),
+        None => t!(
+            "settings-accent-system-default",
+            valor = name(Accent::default())
+        ),
+    }
 }

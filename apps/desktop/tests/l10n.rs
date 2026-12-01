@@ -83,9 +83,9 @@ fn the_brand_is_written_coroom() {
             .flat_map(|source| source.lines())
             .filter_map(|line| line.split_once(" = ").map(|(_, value)| value))
             .filter(|value| {
-                value.split([' ', '(', '«', '“', '¿', '¡']).any(|word| {
-                    word.trim_end_matches(|c: char| !c.is_alphanumeric()) == "coroom"
-                })
+                value
+                    .split([' ', '(', '«', '“', '¿', '¡'])
+                    .any(|word| word.trim_end_matches(|c: char| !c.is_alphanumeric()) == "coroom")
             })
             .collect();
         assert!(lower.is_empty(), "{language}: {}", lower.join("\n"));
@@ -192,5 +192,18 @@ fn quality_words_are_translated() {
     assert_eq!(
         render("es", "quality-description-good", &[]).as_deref(),
         Some("Ideal para acción, plataformas y cooperativo.")
+    );
+}
+
+#[test]
+fn accent_names_are_translated_and_name_no_source() {
+    assert_eq!(
+        render("es", "settings-accent-green", &[]).as_deref(),
+        Some("Verde")
+    );
+    let valor = [("valor", "azul".to_owned())];
+    assert_eq!(
+        render("es", "settings-accent-system", &valor).as_deref(),
+        Some("Del sistema: azul (del escritorio)")
     );
 }

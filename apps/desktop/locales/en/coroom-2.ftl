@@ -77,8 +77,6 @@ settings-could-not-read-settings = Your settings couldn’t be read.
 settings-could-not-prepare-settings = couldn’t prepare the settings: { $err }
 settings-could-not-create-err = couldn’t create { $display }: { $err }
 
-system-log-windows = Windows registry
-system-without-data-system = no system data
 app-host-without-connection = { $host } · offline
 app-host-rtt-ms = { $host } · { $rtt } ms
 app-host-separator = { $host } ·

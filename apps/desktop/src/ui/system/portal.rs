@@ -50,7 +50,6 @@ async fn current(settings: &Settings) -> SystemAppearance {
         font,
         reduced_motion: reduced_motion(settings).await,
         animation_factor: animation_factor(settings).await,
-        source: "portal Settings",
     }
 }
 
@@ -102,10 +101,7 @@ fn kdeglobals_factor() -> Option<f32> {
 }
 
 pub(crate) fn read() -> SystemAppearance {
-    let unavailable = SystemAppearance {
-        source: "no Settings portal",
-        ..SystemAppearance::default()
-    };
+    let unavailable = SystemAppearance::default();
     let Some(runtime) = runtime() else {
         return unavailable;
     };

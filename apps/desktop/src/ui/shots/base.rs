@@ -35,7 +35,6 @@ pub(crate) fn base(mode: Mode, fonts: Fonts) -> App {
         font: Some("Inter 11".to_owned()),
         reduced_motion: None,
         animation_factor: None,
-        source: "portal Settings",
     };
     let now = Instant::now();
     let mut app = App::new(settings, system, fonts, now);

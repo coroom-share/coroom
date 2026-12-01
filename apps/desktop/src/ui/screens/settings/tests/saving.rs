@@ -105,3 +105,20 @@ fn every_change_is_saved_after_a_delay() {
         "{effects:?}"
     );
 }
+
+#[test]
+fn accent_names_come_from_the_catalog() {
+    let mut app = open(SettingsPage::Appearance);
+    app.system.accent = Some(Accent::Teal);
+    let teal = t!("settings-accent-teal").to_lowercase();
+    let hint = system_accent(&app);
+    assert_eq!(hint, t!("settings-accent-system", valor = teal));
+    assert!(!hint.contains("portal"), "{hint}");
+    app.system.accent = None;
+    let blue = t!("settings-accent-blue").to_lowercase();
+    assert_eq!(
+        system_accent(&app),
+        t!("settings-accent-system-default", valor = blue)
+    );
+    assert_eq!(accent_name(Accent::Green), t!("settings-accent-green"));
+}
