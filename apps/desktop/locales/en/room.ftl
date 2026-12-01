@@ -185,3 +185,7 @@ room-vsync-note = No tearing in the picture, at the cost of up to one more refre
 room-speaking-more = and { $n } more
 room-speaking = Speaking: { $names }
 room-controller-why = Why?
+quality-description-excellent = Ideal for shooters, fighting and rhythm games.
+quality-description-good = Ideal for action, platformers and co-op.
+quality-description-fair = Fine for strategy, turn-based and casual games.
+quality-description-poor = The delay will be noticeable: turn-based games work best.

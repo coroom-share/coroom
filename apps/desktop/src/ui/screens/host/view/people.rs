@@ -14,15 +14,6 @@ pub(super) fn relay_reason(status: &GuestStatus) -> Option<&'static str> {
     silent.then(|| t!("host-cgnat"))
 }
 
-pub(super) fn quality_label(level: QualityLevel) -> &'static str {
-    match level {
-        QualityLevel::Excellent => t!("host-quality-excellent"),
-        QualityLevel::Good => t!("host-quality-good"),
-        QualityLevel::Acceptable => t!("host-quality-fair"),
-        QualityLevel::Poor => t!("host-quality-poor"),
-    }
-}
-
 pub fn person_id(person: Person) -> iced_widget::Id {
     iced_widget::Id::from(match person {
         Person::Me => "person-me".to_owned(),

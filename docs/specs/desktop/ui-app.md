@@ -11,7 +11,7 @@ comments: documentation lives in this spec.
 
 | File | Holds |
 |---|---|
-| `app.rs` | `App` (settings, system appearance, fonts, theme and the dark palette for what floats over video, page and its history, window size, screens' states, chat, notifications, avatars, server status, pending settings save, dialog, full screen, occlusion, the clock, draw times, version notice, video support), ids and constants, `quality_tone` |
+| `app.rs` | `App` (settings, system appearance, fonts, theme and the dark palette for what floats over video, page and its history, window size, screens' states, chat, notifications, avatars, server status, pending settings save, dialog, full screen, occlusion, the clock, draw times, version notice, video support), ids and constants, `quality_tone`, `quality_label` and `quality_description` (a `QualityLevel` said from the catalogs: `host-quality-*`, `quality-description-*`; the session's English `label` and `description` stay for logs) |
 | `state.rs` | `VideoSupport` (4:4:4 and HDR codecs this computer encodes and decodes, whether the window presents HDR), `UpdateState`, `AccountInfo`, `host_of`, `Invitation`, `Load<T>` (idle, loading, loaded, failed with the cause), `Page`, `PageChange`, `ServerStatus`, `Screen`, `Shortcut` |
 | `event.rs` | `Event` (everything from the network or a session, sent by the backend), `AudioDevice`, `MicTest`, `MicTestError`, `HostVoice` |
 | `message.rs` | `Message`, `HostRequest`, `Toast`, `Dialog`, `GuestEnd` / `EndKind` (taken from the session error kind, never its text: kicked, closed by the host, network, other) |

@@ -92,7 +92,7 @@ pub(super) fn quality_card<'a>(estimate: &Estimate) -> Element<'a, Message> {
         column![
             row![
                 ui::strong(t!("room-quality-expected-with-this-host")).width(Length::Fill),
-                ui::status_badge(tone, estimate.level.label()),
+                ui::status_badge(tone, quality_label(estimate.level)),
             ]
             .spacing(space::S)
             .align_y(Alignment::Center),
@@ -107,7 +107,7 @@ pub(super) fn quality_card<'a>(estimate: &Estimate) -> Element<'a, Message> {
             .spacing(space::S)
             .align_y(Alignment::End),
             column![
-                ui::body(capitalize(estimate.level.description())).wrapping(Wrapping::WordOrGlyph),
+                ui::body(quality_description(estimate.level)).wrapping(Wrapping::WordOrGlyph),
                 ui::caption(t!(
                     "room-adding-pipeline-typical-25-ms",
                     valor = format!(

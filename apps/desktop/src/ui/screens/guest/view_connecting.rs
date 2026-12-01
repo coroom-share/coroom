@@ -33,7 +33,7 @@ pub(super) fn connecting<'a>(app: &'a App, state: &'a State) -> Element<'a, Mess
             t!("room-quality-connection"),
             state
                 .estimate
-                .map(|e| format!("{} · {}", stats::ms(e.rtt_ms), e.level.label())),
+                .map(|e| format!("{} · {}", stats::ms(e.rtt_ms), quality_label(e.level))),
             None,
         ),
         step(video, t!("room-video"), state.codec.clone(), None),

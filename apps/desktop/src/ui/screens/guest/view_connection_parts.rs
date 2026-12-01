@@ -14,7 +14,7 @@ pub(super) fn level_badge<'a>(level: QualityLevel) -> Element<'a, Message> {
         container(
             row![
                 ui::dot(tone),
-                text(level.label())
+                text(quality_label(level))
                     .size(type_size::CAPTION)
                     .font(coroom_ui::font::SEMIBOLD)
                     .class(TextClass::Overlay)

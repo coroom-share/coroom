@@ -28,7 +28,7 @@ use super::host::Takeover;
 use super::{diagnostics, settings};
 use crate::ui::app::{
     App, Dialog, Effect, EndKind, Event, HEADERBAR_HEIGHT, Message, Page, RAIL_MIC_ID, Screen,
-    quality_tone,
+    quality_description, quality_label, quality_tone,
 };
 use crate::ui::avatars;
 use crate::ui::settings::{DEFAULT_VOICE_VOLUME, KnownPeer, MAX_VOICE_VOLUME, voice_gain};

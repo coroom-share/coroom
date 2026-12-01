@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use coroom_session::audio::GameCapture;
 use coroom_session::audio::apps::{AppFilter, PlayingApp, normalize};
 use coroom_session::capture::{CaptureTarget, PickedShare, ShareChoice, ShareKind};
-use coroom_session::remote::{CandidateOutcome, GuestStatus, QualityLevel, SessionEvent};
+use coroom_session::remote::{CandidateOutcome, GuestStatus, SessionEvent};
 use coroom_session::{GuestId, Permissions};
 use coroom_ui::Element;
 use coroom_ui::animate::{Collapse, Shift};
@@ -29,7 +29,7 @@ use super::{chat, settings};
 use crate::portal::RestoreTokens;
 use crate::ui::app::{
     App, AudioDevice, Dialog, Effect, Event, HostRequest, HostVoice, JOIN_REQUEST_TTL, Load,
-    Message, Page, Screen, quality_tone,
+    Message, Page, Screen, quality_label, quality_tone,
 };
 use crate::ui::avatars;
 use crate::ui::settings::{

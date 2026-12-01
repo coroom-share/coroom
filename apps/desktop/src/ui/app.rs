@@ -26,6 +26,7 @@ use super::screens::{
 use super::settings::{ServerEntry, Settings, SoundEvent, ThemeChoice};
 use super::system::SystemAppearance;
 use super::video::VideoFeed;
+
 #[cfg(test)]
 use crate::update::ReportKind;
 use crate::update::{Command, ProtocolGap, Release, Report, Updater};
@@ -139,6 +140,24 @@ pub fn quality_tone(level: QualityLevel) -> Tone {
         QualityLevel::Excellent | QualityLevel::Good => Tone::Success,
         QualityLevel::Acceptable => Tone::Warning,
         QualityLevel::Poor => Tone::Error,
+    }
+}
+
+pub fn quality_label(level: QualityLevel) -> &'static str {
+    match level {
+        QualityLevel::Excellent => t!("host-quality-excellent"),
+        QualityLevel::Good => t!("host-quality-good"),
+        QualityLevel::Acceptable => t!("host-quality-fair"),
+        QualityLevel::Poor => t!("host-quality-poor"),
+    }
+}
+
+pub fn quality_description(level: QualityLevel) -> &'static str {
+    match level {
+        QualityLevel::Excellent => t!("quality-description-excellent"),
+        QualityLevel::Good => t!("quality-description-good"),
+        QualityLevel::Acceptable => t!("quality-description-fair"),
+        QualityLevel::Poor => t!("quality-description-poor"),
     }
 }
 

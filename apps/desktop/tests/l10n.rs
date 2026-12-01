@@ -163,3 +163,16 @@ fn the_system_locale_picks_spanish_and_anything_else_falls_back_to_english() {
         assert_eq!(l10n::language_of(locale), language, "{locale:?}");
     }
 }
+
+#[test]
+fn quality_words_are_translated() {
+    for (level, en, es) in [("good", "Good", "Buena"), ("fair", "Fair", "Aceptable")] {
+        let id = format!("host-quality-{level}");
+        assert_eq!(render("en", &id, &[]).as_deref(), Some(en));
+        assert_eq!(render("es", &id, &[]).as_deref(), Some(es));
+    }
+    assert_eq!(
+        render("es", "quality-description-good", &[]).as_deref(),
+        Some("Ideal para acción, plataformas y cooperativo.")
+    );
+}

@@ -185,3 +185,7 @@ room-vsync-note = Sin desgarros en la imagen, a cambio de hasta un refresco más
 room-speaking-more = y { $n } más
 room-speaking = Hablando: { $names }
 room-controller-why = ¿Por qué?
+quality-description-excellent = Ideal para shooters, lucha y juegos de ritmo.
+quality-description-good = Ideal para acción, plataformas y cooperativo.
+quality-description-fair = Bien para estrategia, juegos por turnos y casuales.
+quality-description-poor = El retardo se notará: los juegos por turnos van mejor.
