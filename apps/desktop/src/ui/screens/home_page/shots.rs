@@ -40,7 +40,7 @@ pub(crate) fn home(app: &mut App) {
     );
     app.update
         .updater
-        .found(Some(crate::update::Release::new("0.2.0")));
+        .found(Some(crate::update::Release::new("1.1.0")));
 }
 
 pub(crate) fn home_asked(app: &mut App) {

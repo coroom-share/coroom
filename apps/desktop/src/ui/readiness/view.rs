@@ -1,6 +1,6 @@
 use coroom_ui::Element;
 use coroom_ui::icon::{Icon, icon_with};
-use coroom_ui::style::{ContainerClass, SvgClass, TextClass};
+use coroom_ui::style::{ButtonClass, ContainerClass, SvgClass, TextClass};
 use coroom_ui::theme::Tone;
 use coroom_ui::tokens::{space, text as type_size};
 use coroom_ui::widget::{self as ui, Kind};
@@ -152,12 +152,14 @@ pub fn page(app: &App) -> Element<'_, Message> {
 }
 
 pub fn pending_line<'a>(side: Side) -> Element<'a, Message> {
-    let link = ui::button_with(
-        Kind::Link,
-        t!("readiness-open"),
-        None,
-        Some(on(Msg::Open(side))),
-    );
+    let link = iced_widget::button(
+        text(t!("readiness-open"))
+            .size(type_size::SECONDARY)
+            .font(coroom_ui::font::SEMIBOLD),
+    )
+    .padding(0)
+    .class(ButtonClass::Link)
+    .on_press(on(Msg::Open(side)));
     let note = row![
         ui::dot(Tone::Warning),
         text(t!("readiness-pending"))
@@ -167,7 +169,7 @@ pub fn pending_line<'a>(side: Side) -> Element<'a, Message> {
     .spacing(6)
     .align_y(Alignment::Center);
     row![note, link]
-        .spacing(space::XS)
+        .spacing(6)
         .align_y(Alignment::Center)
         .wrap()
         .into()
