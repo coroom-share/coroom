@@ -19,7 +19,6 @@
     <string name="step_keys">Room keys</string>
     <string name="step_keys_done">Room keys ready</string>
 
-    <string name="room_error_title">Could not join the room</string>
     <string name="room_error_title_ended">The room was cut off</string>
     <string name="room_error_home">Back to home</string>
     <string name="room_error_rejoin">Join again</string>
@@ -53,8 +52,6 @@
     <string name="room_notice_keyboard_given">The host gave you keyboard and mouse</string>
     <string name="room_notice_keyboard_taken">The host took your keyboard and mouse away</string>
     <string name="room_mic_denied">No microphone permission.</string>
-    <string name="room_reconnecting_in">Connection lost: reconnecting in %1$d s (attempt %2$d of %3$d)…</string>
-    <string name="room_reconnecting">Connection lost: reconnecting (attempt %1$d of %2$d)…</string>
     <string name="rail_paused_without_video">Paused while the video is off</string>
     <string name="room_voice_only">Voice only</string>
     <string name="room_video_off_title">You turned the video off</string>

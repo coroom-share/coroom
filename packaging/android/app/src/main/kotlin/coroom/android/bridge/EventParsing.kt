@@ -25,6 +25,7 @@ fun parseEvent(text: String, sentences: Sentences): CoroomEvent? = try {
         "reconnecting" -> json.decode(CoroomEvent.Reconnecting.serializer())
         "reconnected" -> json.decode(CoroomEvent.Reconnected.serializer())
         "video_codec" -> json.decode(CoroomEvent.VideoCodec.serializer())
+        "video_stalled" -> json.decode(CoroomEvent.VideoStalled.serializer())
         "members" -> json.decode(CoroomEvent.Members.serializer())
         "chat" -> json.decode(CoroomEvent.Chat.serializer())
         "chat_history" -> json.decode(CoroomEvent.ChatHistory.serializer())

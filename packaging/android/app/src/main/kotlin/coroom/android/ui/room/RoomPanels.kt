@@ -114,7 +114,8 @@ fun ConnectionPanel(state: RoomUiState, onClose: () -> Unit, onShareLog: () -> U
                 StatRow(stringResource(R.string.connection_fps), stats?.fps?.let { formatNumber(it, 0) } ?: none)
                 StatRow(
                     stringResource(R.string.connection_bitrate),
-                    stats?.kbps?.let { stringResource(R.string.unit_mbits, formatNumber(it / 1000.0, 1)) } ?: none,
+                    stats?.kbps?.takeIf { state.problem == null }
+                        ?.let { stringResource(R.string.unit_mbits, formatNumber(it / 1000.0, 1)) } ?: none,
                 )
                 stats?.targetKbps?.let {
                     StatRow(stringResource(R.string.connection_target), stringResource(R.string.unit_mbits, formatNumber(it / 1000.0, 1)))

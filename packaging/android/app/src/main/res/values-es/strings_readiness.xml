@@ -5,4 +5,8 @@
     <string name="rail_mic">Micrófono</string>
     <string name="rail_video">Vídeo</string>
     <string name="rail_keyboard">Teclado</string>
+    <string name="problem_connection_lost">Conexión perdida.</string>
+    <string name="problem_no_video">Sin vídeo. Reintentando…</string>
+    <string name="problem_reconnect_failed">No se pudo volver a conectar a la sala.</string>
+    <string name="problem_controller_lost">Mando desconectado.</string>
 </resources>

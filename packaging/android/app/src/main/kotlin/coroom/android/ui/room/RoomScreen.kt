@@ -55,7 +55,7 @@ fun RoomScreen(
                 RoomPhase.Joining::class -> JoiningScreen(state, onCancel = onCancelJoin)
                 RoomPhase.InRoom::class -> RoomOverlay(state, actions)
                 else -> (state.phase as? RoomPhase.Failed)?.let { failed ->
-                    RoomErrorScreen(failed.error, failed.wasInRoom, onHome = onClose, onRetry = onRetry)
+                    RoomErrorScreen(failed.error, failed.lostConnection, onHome = onClose, onRetry = onRetry)
                 }
             }
         }

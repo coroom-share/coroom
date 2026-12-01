@@ -5,4 +5,8 @@
     <string name="rail_mic">Microphone</string>
     <string name="rail_video">Video</string>
     <string name="rail_keyboard">Keyboard</string>
+    <string name="problem_connection_lost">Connection lost.</string>
+    <string name="problem_no_video">No video. Retrying…</string>
+    <string name="problem_reconnect_failed">Couldn’t reconnect to the room.</string>
+    <string name="problem_controller_lost">Controller disconnected.</string>
 </resources>

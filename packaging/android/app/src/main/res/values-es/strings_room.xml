@@ -19,7 +19,6 @@
     <string name="step_keys">Claves de la sala</string>
     <string name="step_keys_done">Claves de la sala listas</string>
 
-    <string name="room_error_title">No se pudo entrar en la sala</string>
     <string name="room_error_title_ended">Se cortó la sala</string>
     <string name="room_error_home">Volver al inicio</string>
     <string name="room_error_rejoin">Volver a entrar</string>
@@ -53,8 +52,6 @@
     <string name="room_notice_keyboard_given">El anfitrión te dio teclado y ratón</string>
     <string name="room_notice_keyboard_taken">El anfitrión te quitó teclado y ratón</string>
     <string name="room_mic_denied">Sin permiso de micrófono.</string>
-    <string name="room_reconnecting_in">Se perdió la conexión: reconectando en %1$d s (intento %2$d de %3$d)…</string>
-    <string name="room_reconnecting">Se perdió la conexión: reconectando (intento %1$d de %2$d)…</string>
     <string name="rail_paused_without_video">En pausa mientras el vídeo está apagado</string>
     <string name="room_voice_only">Solo voz</string>
     <string name="room_video_off_title">Apagaste el vídeo</string>

@@ -41,7 +41,7 @@ sealed interface RoomPhase {
     data object Joining : RoomPhase
     data object InRoom : RoomPhase
 
-    data class Failed(val error: String, val wasInRoom: Boolean) : RoomPhase
+    data class Failed(val error: String, val wasInRoom: Boolean, val lostConnection: Boolean = false) : RoomPhase
 }
 
 enum class Panel { None, Connection, Chat }
@@ -78,6 +78,8 @@ data class RoomUiState(
     val unreadChat: Boolean = false,
     val chatError: String? = null,
     val reconnecting: CoroomEvent.Reconnecting? = null,
+    val videoStalled: Boolean = false,
+    val padLostSeq: Int = 0,
     val notice: UiText? = null,
     val noticeSeq: Int = 0,
     val micMuted: Boolean = true,

@@ -70,7 +70,10 @@ fun RoomOverlay(state: RoomUiState, actions: RoomActions) {
             )
         }
 
+        ProblemDim(state)
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+            ProblemPill(state, Modifier.align(Alignment.Center))
+            ControllerLostNotice(state.padLostSeq, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp))
             Row(
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

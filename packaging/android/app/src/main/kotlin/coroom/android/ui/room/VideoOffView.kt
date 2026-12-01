@@ -105,7 +105,6 @@ internal fun VideoOffView(state: RoomUiState, onTurnOn: () -> Unit) {
 
 @Composable
 internal fun NoticeToast(state: RoomUiState, onClear: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val reconnecting = state.reconnecting
     val notice = state.notice
     LaunchedEffect(state.noticeSeq) {
         if (notice != null) {
@@ -113,17 +112,7 @@ internal fun NoticeToast(state: RoomUiState, onClear: (Int) -> Unit, modifier: M
             onClear(state.noticeSeq)
         }
     }
-    val text = when {
-        reconnecting != null && reconnecting.retryInMs > 0 -> stringResource(
-            R.string.room_reconnecting_in,
-            ((reconnecting.retryInMs + 999) / 1000).toInt(),
-            reconnecting.attempt,
-            reconnecting.of,
-        )
-        reconnecting != null -> stringResource(R.string.room_reconnecting, reconnecting.attempt, reconnecting.of)
-        notice != null -> notice.text()
-        else -> null
-    }
+    val text = notice?.text()
     AnimatedVisibility(
         visible = text != null,
         modifier = modifier,
@@ -140,19 +129,12 @@ internal fun NoticeToast(state: RoomUiState, onClear: (Int) -> Unit, modifier: M
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CoroomIcon(
-                    if (reconnecting != null) R.drawable.ic_wifi_off else R.drawable.ic_info,
+                    R.drawable.ic_info,
                     contentDescription = null,
-                    tint = if (reconnecting != null) CoroomTheme.colors.caution else CoroomTheme.colors.success,
+                    tint = CoroomTheme.colors.success,
                     size = 18.dp,
                 )
                 Text(text = text.orEmpty(), style = CoroomText.supporting, color = MaterialTheme.colorScheme.onSurface)
-            }
-            if (reconnecting != null && reconnecting.reason.isNotBlank()) {
-                Text(
-                    text = reconnecting.reason,
-                    style = CoroomText.label,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }

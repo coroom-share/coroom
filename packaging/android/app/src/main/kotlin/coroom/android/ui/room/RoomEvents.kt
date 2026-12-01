@@ -40,6 +40,7 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
             revealOverlay()
         }
         is CoroomEvent.VideoCodec -> _state.update { it.copy(codec = event.codec, codecDetail = event.detail) }
+        is CoroomEvent.VideoStalled -> _state.update { it.copy(videoStalled = event.stalled) }
         is CoroomEvent.Members -> _state.update { state ->
             val host = event.members.firstOrNull { it.guest == 0 }?.name
             state.copy(members = event.members, hostName = state.hostName ?: host)
@@ -87,7 +88,11 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
             } else {
                 _state.update {
                     it.copy(
-                        phase = RoomPhase.Failed(error, wasInRoom = it.phase == RoomPhase.InRoom),
+                        phase = RoomPhase.Failed(
+                            error,
+                            wasInRoom = it.phase == RoomPhase.InRoom,
+                            lostConnection = it.reconnecting != null,
+                        ),
                         panel = Panel.None,
                         reconnecting = null,
                         keyboardVisible = false,
@@ -123,10 +128,10 @@ internal fun RoomViewModel.onPadState(event: CoroomEvent.PadState) {
     val notice = when {
         now.host == "failed" -> UiText.res(R.string.pad_notice_failed)
         now.host == "paused" -> UiText.res(R.string.pad_notice_paused)
-        now.pad == null && now.connected == 0 -> UiText.res(R.string.pad_notice_none, now.slot)
         else -> null
     }
     notice?.let(::showNotice)
+    if (now.connected == 0 && (before?.connected ?: 0) > 0) _state.update { it.copy(padLostSeq = it.padLostSeq + 1) }
 }
 
 internal fun RoomViewModel.showNotice(text: UiText) {

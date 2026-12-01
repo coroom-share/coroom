@@ -33,7 +33,7 @@ import coroom.android.ui.theme.CoroomText
 import coroom.android.ui.theme.CoroomTheme
 
 @Composable
-fun RoomErrorScreen(error: String, wasInRoom: Boolean, onHome: () -> Unit, onRetry: () -> Unit) {
+fun RoomErrorScreen(error: String, lostConnection: Boolean, onHome: () -> Unit, onRetry: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
@@ -55,18 +55,18 @@ fun RoomErrorScreen(error: String, wasInRoom: Boolean, onHome: () -> Unit, onRet
                 CoroomIcon(R.drawable.ic_triangle_alert, contentDescription = null, tint = colors.onErrorContainer, size = 24.dp)
             }
             Text(
-                text = stringResource(if (wasInRoom) R.string.room_error_title_ended else R.string.room_error_title),
+                text = stringResource(if (lostConnection) R.string.problem_reconnect_failed else R.string.room_error_title_ended),
                 style = CoroomText.screenTitle,
                 color = colors.onSurface,
             )
-            Text(text = error, style = CoroomText.body, color = colors.onSurfaceVariant)
+            if (!lostConnection) Text(text = error, style = CoroomText.body, color = colors.onSurfaceVariant)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
                 SecondaryButton(text = stringResource(R.string.room_error_home), onClick = onHome)
                 PrimaryButton(
-                    text = stringResource(if (wasInRoom) R.string.room_error_rejoin else R.string.action_retry),
+                    text = stringResource(R.string.room_error_rejoin),
                     onClick = onRetry,
                     icon = R.drawable.ic_refresh_cw,
                 )
@@ -97,14 +97,13 @@ private fun JoiningPreview() {
     }
 }
 
-@Preview(name = "Could not join", widthDp = 844, heightDp = 390)
+@Preview(name = "Could not reconnect", widthDp = 844, heightDp = 390)
 @Composable
 private fun RoomErrorPreview() {
     CoroomTheme(darkTheme = true, dynamicColor = false) {
         RoomErrorScreen(
-            error = "There is no direct path to the host and the server has no relay enabled. " +
-                "Ask the server admin to enable it, or try from another network.",
-            wasInRoom = false,
+            error = "",
+            lostConnection = true,
             onHome = {},
             onRetry = {},
         )
