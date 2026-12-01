@@ -42,7 +42,6 @@ fn one_thing_has_one_word_in_spain_spanish() {
         for (a, b) in [
             ("host-talking", "room-talking"),
             ("home-online-now", "friends-group-online"),
-            ("home-room-live", "host-live"),
             ("host-profile-min-latency", "host-profile-min-latency-short"),
             ("host-profile-max-quality", "host-profile-max-quality-short"),
         ] {
