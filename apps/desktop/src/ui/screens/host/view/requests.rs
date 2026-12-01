@@ -66,7 +66,7 @@ pub(super) fn join_request_card<'a>(
         (!leaving).then(|| on(Msg::DeclineJoin(request.user))),
     );
     let allow = ui::button_with(
-        Kind::Primary,
+        request_kind(&app.host),
         t!("host-stop-join"),
         Some(Icon::LogIn),
         room.code
@@ -113,4 +113,11 @@ pub(super) fn join_request_card<'a>(
     ]
     .spacing(space::XS);
     ui::ticket_accent(body, stub)
+}
+
+pub(in crate::ui::screens::host) fn request_kind(state: &State) -> Kind {
+    match state.changing_source || voice_only(state) {
+        true => Kind::Normal,
+        false => Kind::Primary,
+    }
 }

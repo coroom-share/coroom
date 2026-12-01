@@ -87,6 +87,10 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     }),
     ("09-room-switch-source", host_room_switch),
     ("09-room-join-request", host_room_join_request),
+    ("09-room-join-request-switch", |app| {
+        host_room_switch(app);
+        join_request(app);
+    }),
     ("09-room-handing-over", |app| {
         host_room(app);
         let first = app.host.room.as_ref().and_then(|room| room.guests.first());

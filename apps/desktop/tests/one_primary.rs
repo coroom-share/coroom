@@ -59,7 +59,7 @@ fn each_view_has_at_most_one_primary_button() {
             return;
         }
     };
-    for unit in ["home", "friends", "login"] {
+    for unit in ["home", "friends", "login", "host"] {
         for scene in unit_scenes(unit).expect("the unit exists") {
             let accent = scene.app.theme.palette.accent_bg.color().into_rgba8();
             let (width, _, rgba) = renderer.render(&scene.app, 1.0);

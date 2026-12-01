@@ -36,6 +36,8 @@ use pad::*;
 pub use people::*;
 use people_list::*;
 use quality::*;
+#[cfg(test)]
+pub(super) use requests::request_kind;
 use requests::*;
 use room_page::*;
 use room_source::*;

@@ -30,7 +30,8 @@ With the room open, on the same page:
   relay"). Beside it the **ticket** with the room code in signage lettering (falling letter by
   letter when the room is created) and copy on the stub.
 - The **tray** of friends asking to join (`JoinRequest`): each request a highlighted ticket with
-  "Let in" on the stub; requests fall in when they arrive, show their remaining time and fold away
+  "Let in" on the stub (primary, or normal while the room shows "Share this" or "Share screen or
+  window": `request_kind`); requests fall in when they arrive, show their remaining time and fold away
   after `JOIN_REQUEST_TTL`.
 - **The stream**: what is shared in its frame, red while it leaves this computer, with the "Live"
   pilot and the time streaming since the room exists (they glow once when they start, then stay

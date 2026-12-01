@@ -102,6 +102,10 @@ pub(crate) fn host_stop_dialog(app: &mut App) {
 
 pub(crate) fn host_room_join_request(app: &mut App) {
     host_room(app);
+    join_request(app);
+}
+
+pub(crate) fn join_request(app: &mut App) {
     app.update(Message::Event(Event::Presence {
         user: 4,
         online: true,

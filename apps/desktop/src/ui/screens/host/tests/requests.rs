@@ -140,3 +140,12 @@ fn marked_friends_are_invited_once_the_room_exists() {
     assert!(app.toasts.iter().any(|t| t.text.contains("Bea")));
     assert!(app.host.invite.is_empty(), "una sola vez");
 }
+
+#[test]
+fn let_in_is_primary_only_when_nothing_else_is() {
+    let mut app = app();
+    open_room(&mut app);
+    assert_eq!(view::request_kind(&app.host), Kind::Primary);
+    app.host.changing_source = true;
+    assert_eq!(view::request_kind(&app.host), Kind::Normal);
+}
