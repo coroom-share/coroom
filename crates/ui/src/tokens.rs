@@ -102,6 +102,11 @@ pub mod ticket {
     pub const PITCH: f32 = 6.0;
 }
 
+pub mod beak {
+    pub const HEIGHT: f32 = 8.0;
+    pub const HALF_WIDTH: f32 = 8.0;
+}
+
 pub mod motion {
     use super::Duration;
 

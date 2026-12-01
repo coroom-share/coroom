@@ -26,7 +26,9 @@ Then the **video** (it fades in over the last frame; with the rail to the left i
   (yours: microphone, game sound with its volume menu, video; control: immersive mode, kept as a
   placeholder when the host did not give keyboard and mouse; panel: Chat, People, Connection),
   full screen, and, apart and destructive, leave. It stays while the panel or sound menu is
-  open, while reconnecting or with the video off, and never shows in immersive mode.
+  open, while reconnecting or with the video off, and never shows in immersive mode. The sound
+  menu hangs from its button with the beak (`coroom_ui::beak::with_beak`), the tip at the bar's
+  lower edge under the button's centre.
 - **Who is talking**: one row per person with the green ring, entering from the left in the order
   they started.
 - The **side panel** with the tabs Chat, People, Connection, entering from the right (it does

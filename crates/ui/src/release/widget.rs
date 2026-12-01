@@ -162,6 +162,11 @@ impl<Message> Widget<Message, Theme, Renderer> for ReleaseToPick<'_, Message> {
             state.opened_at = Some(state.now.unwrap_or_else(Instant::now));
             cue(Cue::Open);
         }
-        Some(overlay::Element::new(Box::new(Release { inner, state })))
+        let anchor = layout.bounds() + translation;
+        Some(overlay::Element::new(Box::new(Release {
+            inner,
+            state,
+            anchor,
+        })))
     }
 }

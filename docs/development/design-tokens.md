@@ -143,6 +143,7 @@ Sans: Adwaita Sans, Cantarell, Inter, Noto Sans, Segoe UI Variable Text, Segoe U
 - Seat (fractions of the side): back radius 0.42, base 0.18, initials 0.4, number 0.36, lamp 0.28 (min 8px, gap 2px); outline 1.5px; speaking ring 2px at 3px; sides 44px / 36px / 32px; label slot 68px.
 - Sign cells: large 40px × 52px, text 30px, gaps 4px / 16px, radius 8px; small 20px × 26px, text 15px, gaps 2px / 8px, radius 6px; groups of 3.
 - Ticket perforation: 2px dots every 6px.
+- Beak of an options panel: 8px high, 16px wide.
 
 ## Shadows and motion
 

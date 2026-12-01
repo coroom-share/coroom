@@ -1,3 +1,4 @@
+mod beak;
 mod support;
 
 use coroom_desktop::ui::shots::ShotRenderer;

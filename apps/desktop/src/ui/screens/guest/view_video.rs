@@ -149,7 +149,12 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
         container(Shift::new(
             row![
                 ui::fill(),
-                container(sound_menu(state)).padding(Padding {
+                container(coroom_ui::beak::with_beak(
+                    sound_menu(state),
+                    ContainerClass::Overlay,
+                    size::CONTROL / 2.0,
+                ))
+                .padding(Padding {
                     right: size::CONTROL + GROUP_SPACING,
                     ..Padding::ZERO
                 }),
@@ -160,7 +165,7 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
         ))
         .width(Length::Fill)
         .padding(Padding {
-            top: space::S + size::VIDEO_BAR + space::XS,
+            top: space::S + size::VIDEO_BAR + space::XS - coroom_ui::tokens::beak::HEIGHT,
             right: 2.0 * space::S,
             bottom: 0.0,
             left: space::S,

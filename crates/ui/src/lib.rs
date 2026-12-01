@@ -1,5 +1,6 @@
 pub mod animate;
 pub mod avatar;
+pub mod beak;
 pub mod editor;
 pub mod font;
 pub mod icon;

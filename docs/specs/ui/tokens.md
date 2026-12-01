@@ -1,4 +1,4 @@
-# coroom-ui: tokens, tokens::space, tokens::radius, tokens::text, tokens::size, tokens::seat, tokens::sign, tokens::ticket, tokens::motion
+# coroom-ui: tokens, tokens::space, tokens::radius, tokens::text, tokens::size, tokens::seat, tokens::sign, tokens::ticket, tokens::beak, tokens::motion
 
 ## tokens
 
@@ -59,6 +59,10 @@ six-character large code fits in NARROW minus 2 * L.
 ## tokens::ticket
 The ticket container: body and stub separated by a dotted rule. `DOT` 2 (dot diameter), `PITCH` 6
 (distance from one dot start to the next).
+
+## tokens::beak
+The pointer joining an option button to its panel (`crate::beak`). `HEIGHT` 8 (also the gap between
+button and panel), `HALF_WIDTH` 8 (a right-angled tip).
 
 ## tokens::motion
 Short animations that start fast and settle softly; none blocks input (nothing waits for an

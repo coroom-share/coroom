@@ -61,6 +61,11 @@ top centre, the button edge) and is revealed top to bottom, so its options appea
 and easing; no motion with reduced animations). It can be used from the first frame: the animation only changes how
 it looks. The reveal clip keeps a 16 px margin on the sides and bottom because the menu shadow sticks out.
 
+Every menu carries the beak (`crate::beak`): the panel moves `tokens::beak::HEIGHT` away from the button (down when
+it opens below, up when above, landing on whole pixels) and the beak fills the gap, its tip under the button's
+centre. The overlay's layout is a frame holding the panel and the beak (iced clips an overlay to its layout), with
+the panel as its only child; every call to iced's menu gets that child.
+
 - `ReleaseToPick<'a, Message>` / `release_to_pick(content)`: makes the menu opened by `content` (a `pick_list`) pick
   on left-button release over an option, not on press. Pressing over an option and releasing outside picks
   nothing. `From<ReleaseToPick> for Element`.

@@ -22,6 +22,7 @@ Modules:
 | module | purpose |
 |---|---|
 | `animate` | components with motion (buttons that change state with a transition, sliding content) |
+| `beak` | the pointer joining a button to the options panel it opens: geometry, drawing and a wrapper for hand-built panels |
 | `avatar` | seats with photo (or initials), status lamp and talking ring; a room's seat row; who-is-talking indicator |
 | `editor` | style of the multi-line text field |
 | `font` | desktop font or embedded Inter; monospace for codes and fingerprints |
@@ -41,6 +42,7 @@ Modules:
 ## Modules
 
 - [text](ui/text.md): `selectable`, `release`, `editor`
+- [beak](ui/beak.md): `beak`, `beak::widget`
 - [avatar](ui/avatar.md): `avatar`, `avatar::plan`, `avatar::row`, `avatar::speakers`
 - [assets](ui/assets.md): `icon`, `tag`, `sound`, `font`
 - [tests](ui/tests.md): `tests`
