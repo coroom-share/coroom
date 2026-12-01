@@ -73,7 +73,7 @@ pub(super) fn session_event(app: &mut App, event: SessionEvent) -> Vec<Effect> {
         SessionEvent::Warning(warning) => {
             app.toast(Tone::Warning, crate::remote::warning_text(&warning));
         }
-        SessionEvent::Audio(issue) => app.toast(Tone::Warning, settings::audio_issue_text(&issue)),
+        SessionEvent::Audio(issue) => return audio_issue(app, &issue),
         SessionEvent::HandoffOffered => {
             let host = state
                 .host_name

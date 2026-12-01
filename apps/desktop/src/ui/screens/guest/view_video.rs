@@ -64,7 +64,7 @@ pub(super) fn video<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> 
     let dim = state
         .dimmed()
         .then(|| inset(veil(ContainerClass::VideoCover(DIMMED)), reserve));
-    let alert = alert_layer(state).map(|alert| inset(alert, reserve));
+    let alert = alert_layer(app, state).map(|alert| inset(alert, reserve));
     let talking = (!immersive && app.settings.room.talking_overlay && !state.voice_only())
         .then(|| talking_view(app, state, motion))
         .flatten()

@@ -15,10 +15,19 @@ pub(super) fn update_pads(app: &mut App, msg: Msg) -> Vec<Effect> {
                 return Vec::new();
             };
             let slot = state.stats.as_ref().and_then(|s| s.allowed.gamepad_slot);
-            let notice = state
+            let own_lost = state
                 .pads
                 .as_ref()
-                .and_then(|before| pads_notice(before, &pads, slot.is_some()));
+                .and_then(|before| before.iter().find(|pad| pad.active))
+                .is_some_and(|own| !pads.iter().any(|pad| pad.key == own.key));
+            let notice = if own_lost {
+                None
+            } else {
+                state
+                    .pads
+                    .as_ref()
+                    .and_then(|before| pads_notice(before, &pads, slot.is_some()))
+            };
             let waiting = slot.is_some() && link.raw.is_none() && pads.iter().any(|pad| pad.active);
             state.pad_asked_at = match (waiting, state.pad_asked_at) {
                 (true, asked) => asked.or(Some(now)),
@@ -44,6 +53,7 @@ pub(super) fn update_pads(app: &mut App, msg: Msg) -> Vec<Effect> {
                 .and_then(|state| pad_status(app, state, now))
                 .filter(|after| after.problem.is_some());
             match after {
+                _ if own_lost => app.toast(Tone::Warning, t!("notice-controller-lost")),
                 Some(after) if before.as_ref() != Some(&after) => app.toast(after.tone, after.text),
                 Some(_) => {}
                 None => {

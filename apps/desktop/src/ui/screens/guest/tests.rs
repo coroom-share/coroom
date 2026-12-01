@@ -55,6 +55,7 @@ fn pill_label(app: &App) -> (String, Option<Tone>) {
 
 mod beside;
 mod connecting;
+mod devices;
 mod hints;
 mod input;
 mod lifecycle;

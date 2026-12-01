@@ -95,6 +95,13 @@ its slot. Permission changes arrive as non-blocking toasts; the end of the sessi
     the latency pill reads "Reconnecting". In the waiting room the same text is a banner.
   - `NoVideo`: `SessionEvent::VideoStalled(true)` lasting `STALL_CUE` (0.5 s). "No video.
     Retrying…", no button. The latency pill keeps telling the truth about the connection.
+  - `AudioLost`: `AudioIssue::SpeakerLost` or `MicLost` (the session already fell back to the
+    system default). "Audio device lost." + "Choose", which opens the list of output (or input)
+    devices under the pill ("Play sound on", `devices.rs`) and reloads it; picking one switches to
+    it as Settings does and the message leaves. The frame is not dimmed. A device missing from the
+    start (`…Unavailable`) is still a toast.
+- **Own controller lost** (B4): when the controller being sent disappears, a 4 s toast
+  "Controller disconnected." (bottom right, no button) replaces the usual controller notices.
 
 ## files
 
@@ -115,6 +122,7 @@ child modules use `super::*`.
 | `events.rs`, `session.rs` | `on_event` (start, stats, end); `SessionEvent` handling |
 | `pill.rs` | `pill`, `short_relay_reason` |
 | `alert.rs`, `stalled.rs` | Room messages (`Alert`, `State::alert`, `alert_view`); stall timing |
+| `devices.rs` | Audio device lost: `audio_issue`, the device list and its messages |
 | `talking.rs` | Who is talking and in what order |
 | `view_connecting.rs`, `view_steps.rs`, `view_waiting.rs` | Waiting room: page, steps and estimate card, header and seats |
 | `view_video.rs`, `view_panel.rs` | `video` (stack of layers), `view`, `side_panel` |

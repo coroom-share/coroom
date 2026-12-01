@@ -63,6 +63,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
         | Msg::SendPickedPad
         | Msg::OpenPadPicker
         | Msg::ClosePadPicker => update_pads(app, msg),
+        Msg::ToggleDevices | Msg::PickDevice(..) => update_devices(app, msg),
         _ => update_room(app, msg),
     }
 }

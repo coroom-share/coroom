@@ -109,6 +109,40 @@ pub(crate) fn guest_unreachable(app: &mut App) {
     app.toasts.clear();
 }
 
+pub(crate) fn guest_audio_lost(app: &mut App) {
+    video(app);
+    still(app);
+    app.update(Message::Event(Event::Guest(SessionEvent::Audio(
+        coroom_session::remote::audio::AudioIssue::SpeakerLost(
+            coroom_session::audio::AudioError::DeviceLost,
+        ),
+    ))));
+}
+
+pub(crate) fn guest_audio_choose(app: &mut App) {
+    guest_audio_lost(app);
+    app.update(Message::Guest(Msg::ToggleDevices));
+    let device = |name: &str, description: &str| crate::ui::app::AudioDevice {
+        name: name.to_owned(),
+        description: description.to_owned(),
+        input: false,
+        default: false,
+    };
+    app.settings_page.audio_devices = crate::ui::app::Load::Loaded(vec![
+        device("usb-headphones", "Sample headphones"),
+        device("speakers", "Sample speakers"),
+    ]);
+}
+
+pub(crate) fn guest_controller_lost(app: &mut App) {
+    video(app);
+    still(app);
+    let pad = sample_pad(0x1234, 0x5678, "Sample controller", PadKind::Hid, true);
+    app.update(Message::Guest(Msg::Pads(vec![pad], PadLink::default())));
+    app.toasts.clear();
+    app.update(Message::Guest(Msg::Pads(Vec::new(), PadLink::default())));
+}
+
 pub(crate) fn guest_relay_cgnat(app: &mut App) {
     video(app);
     app.update(Message::Event(Event::Guest(SessionEvent::Candidates {

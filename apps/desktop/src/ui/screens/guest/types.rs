@@ -100,6 +100,8 @@ pub enum Msg {
     DeclineHandoff,
     Cancel,
     JoinAgain,
+    ToggleDevices,
+    PickDevice(bool, String),
     Safety,
     Continue,
     ImmersiveChanged(bool),

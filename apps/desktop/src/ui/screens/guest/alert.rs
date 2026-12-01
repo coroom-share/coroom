@@ -7,6 +7,7 @@ pub enum Alert {
     Unreachable,
     ConnectionLost,
     NoVideo,
+    AudioLost { input: bool },
 }
 
 impl Alert {
@@ -15,12 +16,14 @@ impl Alert {
             Alert::Unreachable => t!("notice-reconnect-failed"),
             Alert::ConnectionLost => t!("notice-connection-lost"),
             Alert::NoVideo => t!("notice-no-video"),
+            Alert::AudioLost { .. } => t!("notice-audio-lost"),
         }
     }
 
     pub fn action(self) -> Option<(&'static str, Message)> {
         match self {
             Alert::Unreachable => Some((t!("notice-join-again"), on(Msg::JoinAgain))),
+            Alert::AudioLost { .. } => Some((t!("notice-choose"), on(Msg::ToggleDevices))),
             Alert::ConnectionLost | Alert::NoVideo => None,
         }
     }
@@ -28,7 +31,7 @@ impl Alert {
     pub fn tone(self) -> Tone {
         match self {
             Alert::Unreachable => Tone::Error,
-            Alert::ConnectionLost | Alert::NoVideo => Tone::Warning,
+            Alert::ConnectionLost | Alert::NoVideo | Alert::AudioLost { .. } => Tone::Warning,
         }
     }
 
@@ -46,28 +49,37 @@ impl State {
         } else if self.phase == Phase::Video && self.stall_shown(self.now) {
             Some(Alert::NoVideo)
         } else {
-            None
+            self.audio_lost.map(|input| Alert::AudioLost { input })
         }
     }
 
     pub fn dimmed(&self) -> bool {
-        self.alert().is_some()
+        self.alert()
+            .is_some_and(|alert| !matches!(alert, Alert::AudioLost { .. }))
     }
 }
 
-pub(super) fn alert_layer<'a>(state: &State) -> Option<Element<'a, Message>> {
+pub(super) fn alert_layer<'a>(app: &'a App, state: &'a State) -> Option<Element<'a, Message>> {
     let alert = state.alert()?;
+    let menu = match alert {
+        Alert::AudioLost { input } if state.device_menu => Some(device_menu(app, input)),
+        _ => None,
+    };
     Some(
-        container(alert_view(alert))
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .align_x(Horizontal::Center)
-            .align_y(Vertical::Center)
-            .padding(Padding {
-                top: BELOW_BAR,
-                ..Padding::new(space::S)
-            })
-            .into(),
+        container(
+            iced_widget::column![alert_view(alert), ui::slot(menu)]
+                .spacing(space::XS)
+                .align_x(Alignment::Center),
+        )
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .align_x(Horizontal::Center)
+        .align_y(Vertical::Center)
+        .padding(Padding {
+            top: BELOW_BAR,
+            ..Padding::new(space::S)
+        })
+        .into(),
     )
 }
 

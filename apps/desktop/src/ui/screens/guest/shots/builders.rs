@@ -77,5 +77,8 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("16-out-of-room-pads", guest_away_pads),
     ("15-reconnecting", guest_reconnecting),
     ("15-unreachable", guest_unreachable),
+    ("15-audio-lost", guest_audio_lost),
+    ("15-audio-choose", guest_audio_choose),
+    ("15-controller-lost", guest_controller_lost),
     ("15-relay-cgnat", guest_relay_cgnat),
 ];

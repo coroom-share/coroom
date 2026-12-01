@@ -10,7 +10,7 @@ relative to `apps/desktop/src/ui/screens/`.
 | `State::nothing_shared` | The host said it shares nothing (`Sharing` false); unknown counts as sharing | `guest/tests/notices.rs::the_bar_says_voice_only_when_nothing_is_shared` |
 | `State::video_off_shown` | The guest turned the video off and there is a picture to turn off (not when nothing is shared) | `guest/tests/input.rs::turning_the_video_off_pauses_the_input_and_keeps_the_bar` |
 | `State::alert` | The room message to show over the video, if any: unreachable, connection lost, or a stall past `STALL_CUE` | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again`, `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
-| `State::dimmed` | A room message shows: the frame is dimmed and the bitrate reads "—" | `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
+| `State::dimmed` | A room message other than `AudioLost` shows: the frame is dimmed and the bitrate reads "—" | `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
 | `State::stall_shown(now)` | The video has been stalled for `STALL_CUE` or longer | `guest/tests/stalled.rs::a_stalled_video_is_said_over_the_dimmed_frame_until_it_is_back` |
 | `State::trying_paths` | Connecting and the connection step is active: the ring spins | `guest/tests/connecting.rs::the_ring_spins_only_while_trying_paths` |
 | `State::added_ms` | Median added delay of the pipeline in ms (`summary.total.p50_us`), `None` without samples | none: no caller anywhere (dead) |
@@ -80,7 +80,7 @@ No use outside `ui::screens::guest` (left as is): `State::bar_hidden`, `State::p
 
 | Item | What it does | Test |
 |---|---|---|
-| `Alert` | The room messages of the guest: `Unreachable`, `ConnectionLost`, `NoVideo` | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again` |
+| `Alert` | The room messages of the guest: `Unreachable`, `ConnectionLost`, `NoVideo`, `AudioLost { input }` | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again` |
 | `Alert::text`, `Alert::action` | The message (at most 8 words) and its only button, if any ("Join again" for `Unreachable`) | `guest/tests/stalled.rs::a_lost_connection_dims_the_frame_and_ends_in_join_again` |
 | `Alert::tone`, `Alert::retrying` | The lamp tone (error when final, warning while retrying) and whether the retry arrow shows | `tests/shots.rs` (scenes `13-video-stalled`, `15-reconnecting`, `15-unreachable`) |
 | `alert_view(alert)` | The centred overlay pill: lamp, retry arrow, text, button | `tests/shots.rs` (same scenes) |
@@ -93,3 +93,11 @@ No use outside `ui::screens::guest` (left as is): `State::bar_hidden`, `State::p
 | `panel_beside(app, state)` | The open side panel sits beside the video: video phase, not immersive, and the video keeps at least `BESIDE_MIN_VIDEO` (640 px) next to `PANEL_SPAN`; otherwise it slides over the video | `guest/tests/beside.rs::the_side_panel_sits_beside_the_video_unless_the_video_gets_too_narrow` |
 | `video_reserve(app, state)` | Width taken from the right of the video, its veils, room message and talking rows while the panel is beside it; 0 otherwise | same test |
 | `BESIDE_MIN_VIDEO`, `PANEL_SPAN` | 640 px; the panel width with its gaps | same test |
+
+## audio device lost (`devices.rs`)
+
+| Item | What it does | Test |
+|---|---|---|
+| `device_choices(app, input)` | The listed audio devices of that direction, for the "Choose" list | `guest/tests/devices.rs::a_lost_speaker_is_said_over_the_video_and_offers_the_devices` |
+| `DEVICE_MENU_WIDTH` | Width of the list under the pill (300 px) | `tests/shots.rs` (scene `15-audio-choose`) |
+| `State::audio_lost`, `State::device_menu` | Which direction was lost (`Some(true)` input), and whether the list is open | `guest/tests/devices.rs::a_lost_speaker_is_said_over_the_video_and_offers_the_devices` |
