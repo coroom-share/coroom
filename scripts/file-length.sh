@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 max=200
 skip='(^|/)(LICENSE[^/]*|[^/]*\.lock|cargo-sources\.json)$'
 over=0

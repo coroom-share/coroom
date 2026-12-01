@@ -37,6 +37,7 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v7
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - id: version
         uses: ./.github/actions/version
       - name: Cargo sources current

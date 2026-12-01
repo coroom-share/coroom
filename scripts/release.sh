@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export LC_ALL=C
 semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 version() { awk '/^\[/ { p = ($0 == "[workspace.package]") } p && /^version *=/ { gsub(/.*= *"|"/, ""); print; exit }' Cargo.toml; }

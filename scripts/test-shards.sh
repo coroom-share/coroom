@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 declare -A shards=(
   [1]="coroom"
   [2]="coroom-transport coroom-audio coroom-input"

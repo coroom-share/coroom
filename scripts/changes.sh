@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 base=${1:-}
 declare -A areas=(
   [rust]='^(Cargo\.(toml|lock)|rust-toolchain\.toml|deny\.toml|clippy\.toml|rustfmt\.toml|\.config/|crates/|apps/|vendor/|fuzz/|tools/|scripts/test-shards\.sh|\.github/actions/rust/|\.github/workflows/checks\.yml)'
