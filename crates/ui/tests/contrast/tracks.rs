@@ -31,7 +31,14 @@ pub fn progress(failures: &mut Vec<String>, theme: &Theme) {
                 track
             };
             let what = format!("progress {class:?}/{name}");
-            check(failures, &p, &format!("track of {what}"), edge, plane, AA_LARGE);
+            check(
+                failures,
+                &p,
+                &format!("track of {what}"),
+                edge,
+                plane,
+                AA_LARGE,
+            );
             check(
                 failures,
                 &p,
@@ -53,7 +60,14 @@ pub fn free_seats(failures: &mut Vec<String>, theme: &Theme) {
     };
     for (name, plane) in planes(&p) {
         let line = flat(seat(Surface::Card), plane);
-        check(failures, &p, &format!("free seat/{name}"), line, plane, AA_LARGE);
+        check(
+            failures,
+            &p,
+            &format!("free seat/{name}"),
+            line,
+            plane,
+            AA_LARGE,
+        );
     }
     for (name, video) in videos(&p) {
         let panel = over(p.overlay, p.overlay_alpha, video);

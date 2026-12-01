@@ -72,6 +72,14 @@ fn the_pill_follows_route_level_and_reconnection() {
             Some(Tone::Warning)
         )
     );
+    set_added(&mut app, 20, 0.2, 14.0);
+    assert_eq!(
+        pill_label(&app),
+        (
+            "14 ms · Relay · provider network".to_owned(),
+            Some(Tone::Warning)
+        )
+    );
     set_added(&mut app, 131, 4.0, 95.0);
     assert_eq!(
         pill_label(&app),

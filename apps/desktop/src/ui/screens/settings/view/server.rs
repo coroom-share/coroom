@@ -21,7 +21,7 @@ pub(in crate::ui::screens::settings) fn server(app: &App) -> Element<'_, Message
         );
     };
     let (tone, status) = match (app.server_status.online, app.server_status.rtt_ms) {
-        (Some(false), _) => (Tone::Error, t!("settings-server-not-answers-short")),
+        (Some(false), _) => (Tone::Neutral, t!("settings-server-not-answers-short")),
         (_, Some(_)) => (Tone::Success, t!("settings-server-connected")),
         _ => (Tone::Neutral, t!("settings-server-checking")),
     };

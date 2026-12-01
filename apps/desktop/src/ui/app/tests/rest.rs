@@ -29,6 +29,11 @@ fn the_server_badge_shows_host_and_rtt() {
     }));
     assert_eq!(app.server_badge_text(), "coroom.example.com · offline");
     assert_eq!(
+        app.server_tone(),
+        Tone::Neutral,
+        "offline is neutral, never red"
+    );
+    assert_eq!(
         app.server_status.rtt_ms,
         Some(12.4),
         "the last RTT is remembered"

@@ -83,8 +83,12 @@ pub fn pill(state: &State) -> Pill {
     } else {
         relay_reason()
     };
+    let tone = match quality_tone(level) {
+        Tone::Success if relayed => Tone::Warning,
+        tone => tone,
+    };
     Pill {
-        tone: Some(quality_tone(level)),
+        tone: Some(tone),
         reconnecting: false,
         lead,
         route,

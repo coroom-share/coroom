@@ -14,12 +14,12 @@ Icons: the [Lucide](https://lucide.dev) ones (ISC licence) the app uses, as SVG,
 
 ## tag
 
-Tags telling when a setting takes effect: "Immediately" (green: applied now, also with the room open) and "In the
-next room" / "On join" (grey: saved for next time). In Settings rows they sit in a fixed-width column (`column`).
+Tags telling when a setting takes effect ("In the next room" / "On join", grey: saved for next time) and the
+facts of a room row ("Host", "Watching", grey; "Talking", the only green one, as the speaking ring). In Settings rows they sit in a fixed-width column (`column`).
 They are small pills without a dot, distinct from status badges (`widget::status_badge`): they do not say how
 something is, but when it changes. The text comes from the app (its catalogs); here only the look.
 
-- `When`: `Live` (immediately, green) and `Later` (next room, grey). `tone()`: `Tone::Success` / `Tone::Neutral`.
+- `When`: `Live` (green: only "Talking") and `Later` (grey: next room and every other fact). `tone()`: `Tone::Success` / `Tone::Neutral`.
 - `tag(when, label)`: one line; if it does not fit, shortened with "…" and full on hover. Size `CAPTION - 1`,
   semibold, line height 14 px, padding `[2, 8]`, `ContainerClass::Badge(tone)`, cap-height centred.
 - `live(label)`, `later(label)`: shorthands.

@@ -146,7 +146,7 @@ Tests are under `ui::app::tests` unless the path starts with `tests/` (integrati
 | `App::preview_visible` | the host preview is on screen (Room page, window shown) | `items::the_preview_visibility_is_only_said_with_the_room_open` |
 | `App::preview_visibility` | `Effect::PreviewVisible` with that state, only with a room open | same |
 | `App::own_lamp` | the account's lamp: success online, neutral offline, none unknown | `items::the_own_lamp_follows_the_server` |
-| `App::server_badge_text`, `App::server_badge` | the header pill: host, `· N ms` or "offline" | `rest::the_server_badge_shows_host_and_rtt`; `tests/pills/main.rs::pill_content_is_centered_and_the_server_pill_keeps_its_width` |
+| `App::server_badge_text`, `App::server_badge`, `App::server_tone` | the header pill: host, `· N ms` or "offline"; its lamp green while the server answers, neutral offline (as your seat) | `rest::the_server_badge_shows_host_and_rtt`; `tests/pills/main.rs::pill_content_is_centered_and_the_server_pill_keeps_its_width` |
 | `App::page_title`, `App::page_subtitle` | the header title ("Share" or "Room" by state); a subtitle only on Settings | `more::the_room_stays_open_across_destinations`; `items::only_settings_has_a_subtitle` |
 | `Load::loaded`, `Load::is_loading` | the loaded value, if any; whether a load is running | `items::loads_pages_and_ends_say_what_they_hold`; `tests/account_page.rs::opening_the_account_loads_the_devices_once` |
 | `Page::order` | the rail position (Home 0 … Account 4), which decides the slide direction | `items::loads_pages_and_ends_say_what_they_hold` |

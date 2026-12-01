@@ -12,7 +12,7 @@ pub(super) fn own_row<'a>(app: &'a App, room: &'a Room) -> Element<'a, Message> 
     } else {
         t!("app-microphone-open")
     };
-    let mut own_tags: Vec<Element<'a, Message>> = vec![coroom_ui::tag::live(t!("host-host"))];
+    let mut own_tags: Vec<Element<'a, Message>> = vec![coroom_ui::tag::later(t!("host-host"))];
     if talking {
         own_tags.push(speaking_tag());
     }
@@ -79,12 +79,12 @@ pub(super) fn video_tag<'a>(paused: bool, watching: bool) -> Option<Element<'a, 
     if paused {
         Some(voice_only_tag())
     } else {
-        watching.then(|| coroom_ui::tag::live(t!("host-watching")))
+        watching.then(|| coroom_ui::tag::later(t!("host-watching")))
     }
 }
 
 pub(super) fn state_slot<'a>(talking: bool, paused: bool, watching: bool) -> Element<'a, Message> {
-    let watching_tag = || coroom_ui::tag::live(t!("host-watching"));
+    let watching_tag = || coroom_ui::tag::later(t!("host-watching"));
     let current = if talking {
         Some(speaking_tag())
     } else {

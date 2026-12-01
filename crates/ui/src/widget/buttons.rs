@@ -57,10 +57,13 @@ pub fn button_with<'a, M: Clone + 'a>(
 ) -> Button<'a, M> {
     let label = text(label).size(type_size::BODY).font(SEMIBOLD);
     let content: Element<'a, M> = match leading {
-        Some(leading) => row![icon_with(leading, size::ICON, kind.glyph(on_press.is_some())), label]
-            .spacing(gap::XS)
-            .align_y(Alignment::Center)
-            .into(),
+        Some(leading) => row![
+            icon_with(leading, size::ICON, kind.glyph(on_press.is_some())),
+            label
+        ]
+        .spacing(gap::XS)
+        .align_y(Alignment::Center)
+        .into(),
         None => label.into(),
     };
     button(container(content).center_y(Length::Fixed(size::CONTROL - 16.0)))
@@ -107,12 +110,12 @@ pub fn icon_button<'a, M: Clone + 'a>(
         size::ICON,
         Kind::Flat.glyph(on_press.is_some()),
     )))
-        .width(Length::Fixed(size::CONTROL))
-        .height(Length::Fixed(size::CONTROL))
-        .padding(0)
-        .class(ButtonClass::Flat)
-        .press_scale(true)
-        .on_press_maybe(on_press);
+    .width(Length::Fixed(size::CONTROL))
+    .height(Length::Fixed(size::CONTROL))
+    .padding(0)
+    .class(ButtonClass::Flat)
+    .press_scale(true)
+    .on_press_maybe(on_press);
     with_tooltip(control, description)
 }
 

@@ -24,7 +24,9 @@ Before the room opens, one top-to-bottom flow, each group with its title:
 
 With the room open, on the same page:
 
-- The header says which room it is and how it is doing.
+- The header says which room it is and how it is doing, in a neutral badge ("Streaming",
+  "Waiting for guests"; amber while a codec is being chosen): the live red of the stream already
+  says that something is leaving, and green stays for links.
 - The **seat row**: your seat first, each guest with the lamp of its link and the green ring while
   speaking, free seats numbered up to the minimum; the same in words ("2 guests · direct and
   relay"). Beside it the **ticket** with the room code in signage lettering (falling letter by

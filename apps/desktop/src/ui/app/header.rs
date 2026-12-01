@@ -15,12 +15,15 @@ impl App {
         }
     }
 
-    pub fn server_badge<'a>(&self) -> Element<'a, Message> {
-        let tone = match self.server_status.online {
-            Some(false) => Tone::Error,
+    pub fn server_tone(&self) -> Tone {
+        match self.server_status.online {
             Some(true) => Tone::Success,
-            None => Tone::Neutral,
-        };
+            Some(false) | None => Tone::Neutral,
+        }
+    }
+
+    pub fn server_badge<'a>(&self) -> Element<'a, Message> {
+        let tone = self.server_tone();
         match (self.server_status.online, self.server_status.rtt_ms) {
             (Some(false), _) | (_, None) => ui::status_badge(tone, self.server_badge_text()),
             (_, Some(rtt)) => {
