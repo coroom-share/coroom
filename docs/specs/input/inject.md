@@ -90,5 +90,10 @@ Destination of input on the host. It is `Send` because it lives in the session's
   platform`.
 - `status()`: injection status of this machine for `coroom doctor` (no sessions opened, no
   permissions asked); without a backend, one line saying so.
+- `remote_control_ready()`, `virtual_pads_ready()` (`ready.rs`): the readiness checks, `Err` with
+  the reason for the log. Linux: the RemoteDesktop portal answers in 3 s with version 2 and offers
+  keyboard and pointer (`linux::remote_control`); `/dev/uinput` opens for writing
+  (`linux::virtual_pads`). Windows: remote control is always there (SendInput); the virtual pad
+  driver opens (`windows_vhid::ready`). Without a backend: `Err`.
 
 Shared host state and test sinks: [inject-2](inject-2.md).

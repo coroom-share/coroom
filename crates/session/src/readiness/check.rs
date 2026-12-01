@@ -53,6 +53,7 @@ impl Check {
 pub enum Failure {
     RemoteControlNotAllowed,
     RemoteControlRefused,
+    RemoteControlUnavailable,
     NoScreenCapture,
     NoVideoEncoder,
     NoVirtualControllers,

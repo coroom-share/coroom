@@ -33,6 +33,7 @@ mod ei_queue;
 mod ei_write;
 mod pointer;
 mod portal;
+mod ready;
 mod rumble;
 mod sink;
 mod sink_input;
@@ -91,27 +92,12 @@ fn all_or_nothing<D: PartialEq + Copy>(
     Ok(touched)
 }
 
-pub fn status() -> Vec<String> {
-    use ashpd::desktop::remote_desktop::{DeviceType, RemoteDesktop};
+pub use ready::{remote_control, virtual_pads};
 
-    let portal = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|err| err.to_string())
-        .and_then(|runtime| {
-            runtime.block_on(async {
-                let probe = async {
-                    let proxy = RemoteDesktop::new().await.map_err(portal_error)?;
-                    let devices = proxy.available_device_types().await.unwrap_or_default();
-                    Ok::<_, String>((proxy.version(), devices))
-                };
-                tokio::time::timeout(Duration::from_secs(3), probe)
-                    .await
-                    .unwrap_or_else(|_| {
-                        Err("the RemoteDesktop portal did not answer in time".into())
-                    })
-            })
-        });
+pub fn status() -> Vec<String> {
+    use ashpd::desktop::remote_desktop::DeviceType;
+
+    let portal = ready::portal();
     let keyboard = match portal {
         Ok((version, devices)) => {
             let mut kinds = Vec::new();

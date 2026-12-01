@@ -7,13 +7,14 @@ use coroom_transport::crypto::{SafetyNumber, sha256_fingerprint};
 use coroom_transport::nat::MappingReport;
 use coroom_transport::proto::signal::{HOST_PEER_ID, SignalMessage};
 use coroom_transport::signal::SignalClient;
-use coroom_transport::{Endpoint, PublicKey};
+use coroom_transport::{Endpoint, PublicKey, TransportError};
 use tokio::sync::oneshot;
 use tracing::debug;
 
 use super::super::host::signal_error;
 use super::super::{Core, REPLY_TIMEOUT, RemoteConfig, SessionEvent, advertised_candidates, lock};
-use super::network;
+use super::join_failure::{refused, unreachable};
+use super::{JoinFailure, network};
 use crate::SessionError;
 
 const SIGNAL_RETRIES: [Duration; 3] = [
@@ -33,17 +34,18 @@ pub(super) async fn connect_signal(
             SignalClient::connect(&config.server_url, &config.token, endpoint, &config.trust),
         )
         .await
-        .map_err(|_| SessionError::Network("the server does not respond".to_owned()))?
-        .map_err(signal_error);
+        .map_err(|_| SessionError::Join(JoinFailure::ServerSilent))?;
         match attempt {
-            Err(SessionError::Network(err)) => match retries.next() {
+            Err(err @ TransportError::Rejected { .. }) => return Err(signal_error(err)),
+            Err(err) if err.is_certificate_rejected() => return Err(unreachable(err)),
+            Err(err) => match retries.next() {
                 Some(wait) => {
                     debug!(error = %err, "signaling: retrying");
                     tokio::time::sleep(*wait).await;
                 }
-                None => return Err(SessionError::Network(err)),
+                None => return Err(unreachable(err)),
             },
-            other => return other,
+            Ok(client) => return Ok(client),
         }
     }
 }
@@ -67,7 +69,7 @@ pub(super) async fn join(
     let (host_pk, host_name, host_user, host_avatar) = loop {
         let message = tokio::time::timeout(REPLY_TIMEOUT, signal.next_event())
             .await
-            .map_err(|_| SessionError::Network("the server did not reply in time".into()))?
+            .map_err(|_| SessionError::Join(JoinFailure::ServerSilent))?
             .map_err(network("signaling"))?;
         match message {
             Some(SignalMessage::Joined {
@@ -82,8 +84,8 @@ pub(super) async fn join(
                 core.own_peer_id.store(your_peer_id, Ordering::Release);
                 break (host_pk, host_name, host_user, host_avatar);
             }
-            Some(SignalMessage::Error { message, .. }) => {
-                return Err(SessionError::Rejected(message));
+            Some(SignalMessage::Error { code, message }) => {
+                return Err(refused(code, message));
             }
             Some(other) => backlog.push_back(other),
             None => return Err(SessionError::Network("the server closed signaling".into())),

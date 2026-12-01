@@ -104,6 +104,8 @@ order of `GamepadAxis::ALL`.
   is the real gamepad or a copy is decided by its parent device (`hidwin`).
 - `report()`: for diagnostics, the gamepad HID interfaces connected, who publishes each and how the
   gamepad would go (only on Windows, where an XInput gamepad has a HID copy that is not itself).
+- `controllers_readable()` (`readable.rs`): on Linux, `Err` naming the event nodes udev marks as
+  joysticks (`ID_INPUT_JOYSTICK=1`) that cannot be opened; elsewhere `Ok`.
 - `usb_name(manufacturer, product)`: the name of a USB gamepad as Linux builds it (`usbhid_probe`):
   manufacturer and product separated by a space, or whichever exists. Windows gives them apart.
 

@@ -58,6 +58,7 @@ modules `state` (`Role`, `SessionState`, `Permissions`, `Session`), `error` (`Se
 | `RoomClosed` | The host closed the room | `the host closed the room` |
 | `InvalidPermissions(String)` | Permissions that cannot be granted (slot out of range or taken) | `invalid permissions: {what}` |
 | `Chat(ChatError)` | Chat message not sent; `ChatError` says why (session/guest.md, `remote::chat::error`) | the `ChatError` text |
+| `Join(JoinFailure)` | Joining failed: no room, full, server not answering, server identity changed; kind `Rejected` for the first two, `Network` for the rest | `could not join: {why}` |
 
 `kind()` → `ErrorKind`: what the UI matches to pick a translated sentence; `Display` stays for the
 log. `Network`, `Rejected`, `Media`, `Encryption` (`Crypto`), `Removed`, `RoomClosed`, `Chat`, and

@@ -22,12 +22,14 @@ mod choice;
 pub mod dualsense;
 mod filter;
 mod outputs;
+mod readable;
 mod rumble;
 mod seen;
 pub(crate) use choice::pick_index;
 pub use choice::{is_xinput_path, pick_or_ask, report};
 pub use filter::{AxisFilter, stick_value, trigger_value};
 pub use outputs::{OutputWriter, PadOutputs, usb_name};
+pub use readable::controllers_readable;
 pub use rumble::{Motors, PadRumble};
 pub use seen::{
     Assessed, HidController, Origin, PadBus, PadSource, RawAccess, Rejection, SeenPad, SeenState,

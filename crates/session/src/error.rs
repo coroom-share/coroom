@@ -1,5 +1,6 @@
 use std::fmt;
 
+use crate::remote::JoinFailure;
 use crate::remote::chat::ChatError;
 use crate::{GuestId, SessionState};
 
@@ -20,6 +21,7 @@ pub enum SessionError {
     RoomClosed,
     InvalidPermissions(String),
     Chat(ChatError),
+    Join(JoinFailure),
 }
 
 impl fmt::Display for SessionError {
@@ -39,6 +41,7 @@ impl fmt::Display for SessionError {
             SessionError::RoomClosed => f.write_str("the host closed the room"),
             SessionError::InvalidPermissions(what) => write!(f, "invalid permissions: {what}"),
             SessionError::Chat(why) => write!(f, "{why}"),
+            SessionError::Join(why) => write!(f, "could not join: {why}"),
         }
     }
 }
@@ -67,6 +70,10 @@ impl SessionError {
             SessionError::Removed => ErrorKind::Removed,
             SessionError::RoomClosed => ErrorKind::RoomClosed,
             SessionError::Chat(_) => ErrorKind::Chat,
+            SessionError::Join(JoinFailure::NoRoom | JoinFailure::Full) => ErrorKind::Rejected,
+            SessionError::Join(JoinFailure::ServerSilent | JoinFailure::IdentityChanged) => {
+                ErrorKind::Network
+            }
             SessionError::InvalidTransition { .. }
             | SessionError::HostOnly
             | SessionError::GuestOnly

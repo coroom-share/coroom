@@ -2,6 +2,7 @@ use super::usb_name;
 
 mod choice;
 mod outputs;
+mod readable;
 
 #[test]
 fn usb_names_are_formed_like_linux_does() {

@@ -128,7 +128,7 @@ pub fn driver_pad(slot: u8) -> Result<u8, InputError> {
 }
 
 #[cfg(target_os = "windows")]
-pub use driver::{DriverHandle, open, status};
+pub use driver::{DriverHandle, open, ready, status};
 
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]

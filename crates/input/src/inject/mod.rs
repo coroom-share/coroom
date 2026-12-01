@@ -26,6 +26,7 @@ mod keys;
 mod null;
 mod pad_tracker;
 mod pressed;
+mod ready;
 mod recording;
 mod recording_sink;
 mod repeat;
@@ -33,6 +34,7 @@ pub use keys::{GamepadToKeys, KEYS_THRESHOLD};
 pub use null::NullSink;
 pub use pad_tracker::PadTracker;
 pub use pressed::PressedKeys;
+pub use ready::{remote_control_ready, virtual_pads_ready};
 pub use recording::{Recorded, RecordingSink};
 pub use repeat::KeyRepeat;
 

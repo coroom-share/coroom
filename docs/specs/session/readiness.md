@@ -14,7 +14,8 @@ warning, and Share and Join stay enabled.
   `side()`, `of(side)`.
 - `CheckState::{Ready, Checking, Failed(Failure)}`; `is_failed()`.
 - `Failure`: why a row failed, as data; the apps give the sentence. `RemoteControlNotAllowed`,
-  `RemoteControlRefused` (after a refused system dialog: no action, no advice), `NoScreenCapture`,
+  `RemoteControlRefused` (after a refused system dialog: no action, no advice),
+  `RemoteControlUnavailable` (the system has no way to allow it), `NoScreenCapture`,
   `NoVideoEncoder`, `NoVirtualControllers`, `AudioUnavailable` (devices cannot be listed),
   `AudioDeviceMissing { output, name }` (a chosen device is gone; the system default never fails),
   `NoController`, `ChosenControllerMissing { name }`, `ControllersUnreadable`, `NoVideoDecoder`.
@@ -30,11 +31,12 @@ warning, and Share and Join stay enabled.
   devices (`None` = system default), the connected controllers and the chosen one.
 - `run(checks, input)` → `Readiness`; `run_one(check, input)` → `CheckState`. Blocking; the app runs
   them off the UI thread.
-- Real now: `VideoEncoder` and `VideoDecoder` (the codec capabilities, probed once per process),
-  `HostAudio` and `GuestAudio` (the chosen devices exist), `ControllerChosen` (the chosen one is
-  connected; with automatic choice, at least one is).
-- Still `Ready` without looking: `RemoteControl`, `ScreenCapture`, `VirtualControllers`,
-  `ControllersReadable` (their platform checks come next).
+- `RemoteControl`: `inject::remote_control_ready` (else `RemoteControlUnavailable`);
+  `ScreenCapture`: `capture::probe_screen_capture` (else `NoScreenCapture`); `VideoEncoder` and
+  `VideoDecoder`: the codec capabilities, probed once per process; `VirtualControllers`:
+  `inject::virtual_pads_ready`; `HostAudio`, `GuestAudio`: the chosen devices exist;
+  `ControllerChosen`: the chosen one is connected (with automatic choice, at least one is);
+  `ControllersReadable`: `gamepad::controllers_readable`. A failed probe logs its reason.
 
 ## allowing remote control (`readiness/allow.rs`)
 
@@ -44,11 +46,12 @@ warning, and Share and Join stay enabled.
 ## in-room trouble (`remote::Trouble`)
 
 `SessionEvent::Trouble { trouble, active }`: a failure the room's screens show while `active`, and
-remove when it arrives again with `active: false`. `Trouble` is one of `ConnectionLost`,
-`ReconnectGaveUp`, `ServerLost`, `ServerUnreachable`, `NoVideo`, `EncoderStopped`, `EncoderFailed`,
-`ControllerDisconnected` and `AudioDeviceLost { output, fell_back }`. `is_final()`:
-`ReconnectGaveUp`, `ServerUnreachable`, `EncoderFailed` (they stay, with their action); `replaces()`: the passing trouble a final one takes
-the place of. `Display` is English for the log. `Core::trouble(trouble, active)` emits it.
+remove when it arrives again with `active: false`. `Trouble`: `ConnectionLost`, `ReconnectGaveUp`,
+`ServerLost`, `ServerUnreachable`, `NoVideo`, `EncoderStopped`, `EncoderFailed`,
+`ControllerDisconnected`, `AudioDeviceLost { output, fell_back }`. `is_final()`: true for
+`ReconnectGaveUp`, `ServerUnreachable` and `EncoderFailed` (they stay, with their action);
+`replaces()`: the passing trouble a final one takes the place of. `Display` is English for the
+log. `Core::trouble(trouble, active)` emits it.
 
 Emitted now (guest): `ConnectionLost` on the first reconnect attempt and cleared on reconnecting;
 `ReconnectGaveUp` when the attempts run out; `NoVideo` with `VideoStalled`. The rest come with the

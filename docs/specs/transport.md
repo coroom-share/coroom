@@ -30,7 +30,7 @@ Root re-exports: `RecvStream` and `SendStream` from `quinn` are the halves of a 
 
 ## error
 
-`TransportError`: error of the QUIC transport, media, connection or signalling. Messages are in English.
+`TransportError`: error of the QUIC transport, media, connection or signalling. Messages are in English. `is_certificate_rejected()`: the server's certificate was refused (`Tls`, or a connection that failed with "invalid peer certificate"), so its identity changed.
 
 | Variant | Meaning | `Display` |
 |---|---|---|

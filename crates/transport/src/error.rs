@@ -32,6 +32,18 @@ pub enum TransportError {
     },
 }
 
+impl TransportError {
+    pub fn is_certificate_rejected(&self) -> bool {
+        match self {
+            TransportError::Tls(_) => true,
+            TransportError::Connection(_) | TransportError::Connect(_) => {
+                self.to_string().contains("invalid peer certificate")
+            }
+            _ => false,
+        }
+    }
+}
+
 impl fmt::Display for TransportError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

@@ -151,10 +151,13 @@ plays game audio and voices and talks when allowed.
 - `SIGNAL_RETRIES = [0.5 s, 1 s, 2 s]`: waits between signaling connection attempts when joining,
   so a cut right at connect time does not lock anyone out (when the room is handed over, the old
   host closes its room and joins the new one almost at once, and the server once cut that
-  connection). A server rejection is not retried, nor is a full `REPLY_TIMEOUT` with no answer.
-- `connect_signal(config, endpoint)`: the above.
+  connection). A server rejection is not retried, nor a rejected server certificate, nor a full
+  `REPLY_TIMEOUT` with no answer.
+- `connect_signal(config, endpoint)`: the above; a server that never answers is
+  `Join(ServerSilent)`, a rejected certificate `Join(IdentityChanged)`.
 - `join(core, signal, code, key_package)`: sends `JoinRoom`, waits for `Joined` (other messages
-  are kept as backlog; `Error` -> `Rejected`), records the own peer id (to recognise own chat
+  are kept as backlog; `Error` with `RoomNotFound`/`RoomClosed` -> `Join(NoRoom)`, `RoomFull` ->
+  `Join(Full)`, other codes -> `Rejected`; no reply in time -> `Join(ServerSilent)`), records the own peer id (to recognise own chat
   messages, new on every join, and to tag control datagrams), stores safety number, fingerprint,
   host name/user/avatar in the link and emits `Joined`.
 - `announce_candidates(config, endpoint, signal, mapping)`: sends local and reflexive candidates
@@ -171,3 +174,9 @@ plays game audio and voices and talks when allowed.
 - `event_loop`: signaling events, commands (close, reconnect; the rest are host-only), connection
   end (`Ok` closes; `Err` waits `DISCONNECT_GRACE` for the reason), 100 ms tick for stopping, stats
   lines (`coroom::stats`) and the grace deadline.
+
+## remote::guest::join_failure
+- `JoinFailure::{NoRoom, Full, ServerSilent, IdentityChanged}` (re-exported as
+  `remote::JoinFailure`), carried by `SessionError::Join`: why joining failed, for the line under
+  the code field. The server answers an expired code like an unknown one (`RoomNotFound`), so there
+  is no "expired" kind. `refused(code, message)`, `unreachable(err)` build it.

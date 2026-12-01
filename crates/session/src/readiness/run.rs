@@ -22,10 +22,23 @@ pub fn run(checks: &[Check], input: &ReadinessInput) -> Readiness {
 
 pub fn run_one(check: Check, input: &ReadinessInput) -> CheckState {
     let failure = match check {
-        Check::RemoteControl
-        | Check::ScreenCapture
-        | Check::VirtualControllers
-        | Check::ControllersReadable => None,
+        Check::RemoteControl => probe(
+            coroom_input::inject::remote_control_ready(),
+            Failure::RemoteControlUnavailable,
+        ),
+        Check::ScreenCapture => match coroom_capture::probe_screen_capture() {
+            Ok(Some(_)) => None,
+            Ok(None) => probe(Err("not compiled in".to_owned()), Failure::NoScreenCapture),
+            Err(err) => probe(Err(err.to_string()), Failure::NoScreenCapture),
+        },
+        Check::VirtualControllers => probe(
+            coroom_input::inject::virtual_pads_ready(),
+            Failure::NoVirtualControllers,
+        ),
+        Check::ControllersReadable => probe(
+            coroom_input::gamepad::controllers_readable(),
+            Failure::ControllersUnreadable,
+        ),
         Check::VideoEncoder => Capabilities::probe()
             .encoders
             .is_empty()
@@ -44,6 +57,13 @@ pub fn run_one(check: Check, input: &ReadinessInput) -> CheckState {
         Check::ControllerChosen => controller_failure(&input.controllers, &input.chosen),
     };
     failure.map_or(CheckState::Ready, CheckState::Failed)
+}
+
+fn probe(result: Result<(), String>, failure: Failure) -> Option<Failure> {
+    result
+        .inspect_err(|err| tracing::info!(error = %err, ?failure, "readiness check failed"))
+        .err()
+        .map(|_| failure)
 }
 
 pub(super) fn audio_failure(devices: &[DeviceInfo], input: &ReadinessInput) -> Option<Failure> {

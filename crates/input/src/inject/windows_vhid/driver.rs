@@ -77,6 +77,12 @@ pub fn open() -> Result<VhidGamepads<DriverHandle>, InputError> {
     VhidGamepads::with_device(device)
 }
 
+pub fn ready() -> Result<(), String> {
+    DriverHandle::open()
+        .map(drop)
+        .map_err(|err| err.to_string())
+}
+
 pub fn status() -> String {
     match DriverHandle::open() {
         Ok(device) => format!(

@@ -24,6 +24,7 @@ pub use config::RemoteConfig;
 pub use coroom_transport::proto::control::PadState as HostPadState;
 pub use coroom_transport::{CandidateClass, CandidateOutcome, CandidateReport};
 pub use event::{RelayProblem, SessionEvent, SessionWarning, Trouble};
+pub use guest::JoinFailure;
 pub use host_control::{HostControl, MoveWaiter};
 pub use input::{GuestInput, PadReport, eis_provider};
 pub use limits::{

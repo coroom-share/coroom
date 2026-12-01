@@ -2,6 +2,7 @@ mod audio;
 mod control;
 mod cursor;
 mod join;
+mod join_failure;
 mod lifecycle;
 mod media;
 mod receive;
@@ -20,6 +21,7 @@ use tokio::runtime::Handle;
 use tokio::sync::mpsc;
 
 pub(crate) use control::select_codec;
+pub use join_failure::JoinFailure;
 
 use super::audio::GuestAudio;
 use super::{Command, Core, RemoteConfig, Started, lock};
