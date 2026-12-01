@@ -43,7 +43,7 @@ impl App {
                 let server: Server = args(text)?;
                 account::logout(store, &server.options())
                     .map(Value::from)
-                    .map_err(|err| Failure::new(Sentence::logged("error_saved_account"), err))
+                    .map_err(|err| Failure::new(Sentence::new("error_saved_account"), err))
             }
             "probe_server" => {
                 let probe: Probe = args(text)?;

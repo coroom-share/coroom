@@ -10,9 +10,8 @@
     <string name="login_server_ok">Server checked</string>
     <string name="login_probing">Checking the server…</string>
     <string name="login_probe_ok">%1$s %2$s: direct connections and the relay will work from this network.</string>
-    <string name="login_probe_tcp_only">UDP does not get through from this network: signaling will use TCP and direct connections may not work.</string>
-    <string name="login_probe_no_udp_server">The server is not reachable over UDP from the internet: the relay may fail outside this network.</string>
-    <string name="login_probe_failed">Could not connect: %1$s.</string>
+    <string name="login_probe_tcp_only">Direct connections may fail on this network.</string>
+    <string name="login_probe_no_udp_server">The relay may fail outside this network.</string>
     <string name="login_error_url">Enter the server address, for example https://coroom.example.com</string>
     <string name="login_username">Username</string>
     <string name="login_password">Password</string>
@@ -37,7 +36,7 @@
     <string name="trust_title_rejected">Do not connect</string>
     <string name="trust_body">This is your first time connecting. Compare this fingerprint with the one the server admin gives you.</string>
     <string name="trust_body_trusted">Coroom will remember this fingerprint and warn you if the server changes its certificate.</string>
-    <string name="trust_body_rejected">If the fingerprint does not match, someone could be impersonating the server. Tell the server admin.</string>
+    <string name="trust_body_rejected">Someone could be impersonating the server.</string>
     <string name="trust_reason">Reason: %1$s</string>
     <string name="trust_reject">It does not match</string>
     <string name="trust_accept">It matches, trust it</string>

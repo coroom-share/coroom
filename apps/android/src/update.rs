@@ -125,7 +125,7 @@ impl Updates {
             Stage::InstallFailed(_) => (
                 "failed",
                 Progress::default(),
-                Some(Sentence::logged("error_update_install")),
+                Some(Sentence::new("error_update_install")),
             ),
             Stage::Unwritable(_) => (
                 "failed",

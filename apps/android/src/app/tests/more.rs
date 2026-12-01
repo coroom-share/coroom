@@ -22,11 +22,11 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
     );
     assert_eq!(
         call(&app, "set_mic_muted", r#"{"muted": true}"#),
-        json!({ "error": crate::sentence::Sentence::logged("error_unknown") })
+        json!({ "error": crate::sentence::Sentence::new("error_unknown") })
     );
     assert_eq!(
         call(&app, "set_video_paused", r#"{"paused": true}"#),
-        json!({ "error": crate::sentence::Sentence::logged("error_unknown") })
+        json!({ "error": crate::sentence::Sentence::new("error_unknown") })
     );
     assert_eq!(call(&app, "stats", ""), json!({ "ok": null }));
     assert!(

@@ -96,7 +96,7 @@ private fun StartupScreen(phase: MainPhase, onRetry: () -> Unit, onSignInAgain: 
                 )
                 is MainPhase.ResumeFailed -> Notice(
                     title = stringResource(R.string.resume_failed_title),
-                    body = stringResource(R.string.resume_failed_body, phase.message),
+                    body = phase.message,
                     icon = R.drawable.ic_wifi_off,
                     modifier = Modifier.widthIn(max = 480.dp),
                     actions = {

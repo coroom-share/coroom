@@ -35,7 +35,7 @@
     <string name="log_share_title">Share the Coroom log</string>
     <string name="log_share_subject">Coroom %1$s log</string>
     <string name="log_share_empty">There is no log yet: it is written while you use Coroom.</string>
-    <string name="log_share_failed">There is no app to share the log with.</string>
+    <string name="log_share_failed">No app can share the log.</string>
     <string name="logout_title">Sign out?</string>
     <string name="logout_body">This phone will stop receiving invitations. You will need your password to sign in again.</string>
     <string name="licenses_title">Licenses</string>

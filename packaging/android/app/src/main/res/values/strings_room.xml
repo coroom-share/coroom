@@ -52,7 +52,7 @@
     <string name="room_notice_pad_taken">The host took your controller away</string>
     <string name="room_notice_keyboard_given">The host gave you keyboard and mouse</string>
     <string name="room_notice_keyboard_taken">The host took your keyboard and mouse away</string>
-    <string name="room_mic_denied">Without microphone permission you cannot talk. You can grant it in the system settings.</string>
+    <string name="room_mic_denied">No microphone permission.</string>
     <string name="room_reconnecting_in">Connection lost: reconnecting in %1$d s (attempt %2$d of %3$d)…</string>
     <string name="room_reconnecting">Connection lost: reconnecting (attempt %1$d of %2$d)…</string>
     <string name="rail_mic_mute">Mute the microphone</string>

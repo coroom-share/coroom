@@ -1,4 +1,3 @@
-use coroom_session::audio::AudioError;
 use coroom_session::input::gamepad::PadNote;
 use coroom_session::remote::audio::AudioIssue;
 use coroom_session::remote::{ChatError, RelayProblem};
@@ -11,10 +10,10 @@ pub fn session(err: &SessionError) -> Sentence {
     match (err.kind(), err) {
         (ErrorKind::Network, _) => Sentence::new("error_server_unreachable"),
         (ErrorKind::Rejected, _) => Sentence::new("error_server_rejected"),
-        (ErrorKind::Media, _) => Sentence::logged("error_media"),
-        (ErrorKind::Encryption, _) => Sentence::logged("error_encryption"),
+        (ErrorKind::Media, _) => Sentence::new("error_media"),
+        (ErrorKind::Encryption, _) => Sentence::new("error_encryption"),
         (ErrorKind::Chat, SessionError::Chat(err)) => chat(err),
-        _ => Sentence::logged("error_unknown"),
+        _ => Sentence::new("error_unknown"),
     }
 }
 
@@ -30,42 +29,26 @@ pub fn chat(err: &ChatError) -> Sentence {
         ChatError::NoHost => Sentence::new("chat_error_no_host"),
         ChatError::NoKeys => Sentence::new("chat_still_not_available"),
         ChatError::Ended => Sentence::new("chat_error_ended"),
-        ChatError::Failed(_) => Sentence::logged("chat_error_failed"),
-    }
-}
-
-fn audio_error(err: &AudioError) -> Sentence {
-    match err {
-        AudioError::DeviceLost => Sentence::new("audio_error_disconnected"),
-        AudioError::NoSuchDevice(name) => {
-            Sentence::new("audio_error_not_exists").with(name.as_str())
-        }
-        AudioError::Stopped => Sentence::new("audio_error_stopped"),
-        AudioError::Unsupported(_) => Sentence::logged("audio_error_not_available"),
-        AudioError::Codec(_) => Sentence::logged("audio_error_codec"),
-        AudioError::Backend(_) => Sentence::logged("audio_error_system"),
-        AudioError::BufferTooSmall { .. } => Sentence::new("audio_error_internal"),
+        ChatError::Failed(_) => Sentence::new("chat_error_failed"),
     }
 }
 
 pub fn audio(issue: &AudioIssue) -> Sentence {
-    let (id, err) = match issue {
-        AudioIssue::MicUnavailable(err) => ("audio_microphone_not_opened", err),
-        AudioIssue::MicLost(err) => ("audio_microphone_stopped", err),
-        AudioIssue::SpeakerUnavailable(err) => ("audio_output_not_opened", err),
-        AudioIssue::SpeakerLost(err) => ("audio_output_stopped", err),
-    };
-    Sentence::new(id).with(audio_error(err))
+    Sentence::new(match issue {
+        AudioIssue::MicUnavailable(_) => "audio_microphone_not_opened",
+        AudioIssue::MicLost(_) => "audio_microphone_stopped",
+        AudioIssue::SpeakerUnavailable(_) => "audio_output_not_opened",
+        AudioIssue::SpeakerLost(_) => "audio_output_stopped",
+    })
 }
 
 pub fn relay(problem: &RelayProblem) -> Sentence {
-    let reason = match problem {
-        RelayProblem::Disabled => Sentence::new("error_relay_disabled"),
-        RelayProblem::QuotaExceeded(_) => Sentence::new("error_relay_quota"),
-        RelayProblem::Unusable(_) => Sentence::logged("error_relay_unusable"),
-        RelayProblem::Stopped(_) => Sentence::logged("error_relay_stopped"),
-    };
-    Sentence::new("room_without_relay").with(reason)
+    Sentence::new(match problem {
+        RelayProblem::Disabled => "error_relay_disabled",
+        RelayProblem::QuotaExceeded(_) => "error_relay_quota",
+        RelayProblem::Unusable(_) => "error_relay_unusable",
+        RelayProblem::Stopped(_) => "error_relay_stopped",
+    })
 }
 
 pub fn pad_note(note: PadNote) -> Option<Sentence> {

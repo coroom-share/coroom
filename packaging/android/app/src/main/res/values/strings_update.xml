@@ -17,7 +17,7 @@
     <string name="update_checking">Checking the GitHub releases…</string>
     <string name="update_checking_button">Checking…</string>
     <string name="update_check_now">Check now</string>
-    <string name="update_check_failed">The last check failed: %1$s.</string>
+    <string name="update_check_failed">The last check failed. %1$s</string>
     <string name="update_downloading">Downloading Coroom %1$s · %2$d%% of %3$d MB</string>
     <string name="update_downloading_no_size">Downloading Coroom %1$s · %2$d%%</string>
     <string name="update_paused">Download of Coroom %1$s paused while a room is open (%2$d%%).</string>
@@ -35,18 +35,18 @@
     <string name="update_unknown_sources_body">To install the new version, Android asks you to allow “Install unknown apps” for Coroom. You only turn it on once: Coroom only installs the APKs from its GitHub releases after checking their SHA-256, and Android asks you before each installation.</string>
     <string name="update_unknown_sources_open">Open settings</string>
     <string name="update_unknown_sources_later">Not now</string>
-    <string name="update_install_failed">Could not install the new version: %1$s</string>
+    <string name="update_install_failed">Couldn’t install it. %1$s</string>
     <string name="update_install_failed_unknown">Could not install the new version.</string>
-    <string name="update_other_signature">the release APK is signed with a different key than this app (a custom or debug build); install it by hand from the release page</string>
+    <string name="update_other_signature">This app uses a different signing key.</string>
     <string name="update_confirm_title">The new version of Coroom is ready</string>
     <string name="update_confirm_text">Tap to confirm the installation.</string>
-    <string name="update_confirm_later">Android needs you to confirm the installation while Coroom is open; tap “Install now” again</string>
+    <string name="update_confirm_later">Tap “Install now” again to confirm.</string>
     <string name="notification_channel_updates">New version</string>
 
     <string name="protocol_client_older_title">Your Coroom is older than the server</string>
     <string name="protocol_client_older_body">%1$s uses protocol %2$d; your app uses %3$d. Update to connect.</string>
     <string name="protocol_server_older_title">The server needs an update</string>
-    <string name="protocol_server_older_body">%1$s uses protocol %2$d; your app uses %3$d. Ask the server admin to update it; until then you cannot connect to it.</string>
+    <string name="protocol_server_older_body">%1$s uses protocol %2$d; your app, %3$d. The server must update first.</string>
     <string name="protocol_update_restart">Install now</string>
     <string name="protocol_download_update">Download and update</string>
     <string name="protocol_percent">%1$d%%</string>

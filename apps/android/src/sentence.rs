@@ -37,16 +37,6 @@ impl Sentence {
         self.args.push(arg.into());
         self
     }
-
-    pub fn logged(id: &'static str) -> Self {
-        Sentence::new(id).with(log_place())
-    }
-}
-
-fn log_place() -> Sentence {
-    Sentence::new("error_log_place")
-        .with(Sentence::new("settings_title"))
-        .with(Sentence::new("settings_log"))
 }
 
 impl From<String> for Arg {
@@ -88,7 +78,7 @@ impl Failure {
     }
 
     pub fn unknown(detail: impl Into<String>) -> Self {
-        Failure::new(Sentence::logged("error_unknown"), detail)
+        Failure::new(Sentence::new("error_unknown"), detail)
     }
 }
 

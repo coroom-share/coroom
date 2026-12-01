@@ -76,3 +76,24 @@ fn the_interface_resolves_every_sentence_it_can_receive() {
         .collect();
     assert!(missing.is_empty(), "not in SentenceIds.kt: {missing:?}");
 }
+
+fn longest_sentence(text: &str) -> usize {
+    text.split(['.', ';', ':', '?', '!'])
+        .map(|part| part.split_whitespace().count())
+        .max()
+        .unwrap_or(0)
+}
+
+#[test]
+fn every_sentence_it_can_send_has_at_most_eight_words() {
+    let mut seen = BTreeMap::new();
+    for sentence in samples::every() {
+        walk(&sentence, &mut seen);
+    }
+    for (lang, catalog) in [("en", strings("values")), ("es", strings("values-es"))] {
+        for id in seen.keys() {
+            let text = &catalog[*id];
+            assert!(longest_sentence(text) <= 8, "{lang} {id}: {text}");
+        }
+    }
+}

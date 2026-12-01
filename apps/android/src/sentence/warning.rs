@@ -12,14 +12,14 @@ fn who(name: &str) -> Arg {
 
 pub fn warning(warning: &SessionWarning) -> Sentence {
     match warning {
-        SessionWarning::NoVoice => Sentence::logged("warning_no_voice"),
-        SessionWarning::NoVoiceProcessing => Sentence::logged("warning_no_voice_processing"),
-        SessionWarning::NoGameAudio => Sentence::logged("warning_no_game_audio"),
+        SessionWarning::NoVoice => Sentence::new("warning_no_voice"),
+        SessionWarning::NoVoiceProcessing => Sentence::new("warning_no_voice_processing"),
+        SessionWarning::NoGameAudio => Sentence::new("warning_no_game_audio"),
         SessionWarning::GameAudioMixed => Sentence::new("warning_game_audio_mixed"),
-        SessionWarning::GameAudioStopped => Sentence::logged("warning_game_audio_stopped"),
-        SessionWarning::AudioFailed => Sentence::logged("warning_audio_failed"),
+        SessionWarning::GameAudioStopped => Sentence::new("warning_game_audio_stopped"),
+        SessionWarning::AudioFailed => Sentence::new("warning_audio_failed"),
         SessionWarning::InputDenied => Sentence::new("warning_input_denied"),
-        SessionWarning::InputFailed => Sentence::logged("warning_input_failed"),
+        SessionWarning::InputFailed => Sentence::new("warning_input_failed"),
         SessionWarning::PadNotCreated { who: name, slot } => {
             Sentence::new("warning_pad_not_created")
                 .with(who(name))
@@ -29,16 +29,16 @@ pub fn warning(warning: &SessionWarning) -> Sentence {
             Sentence::new("warning_guest_input_disabled").with(who(name))
         }
         SessionWarning::HostKeyUnverified => Sentence::new("warning_host_key_unverified"),
-        SessionWarning::InputKeyFailed => Sentence::logged("warning_input_key_failed"),
-        SessionWarning::Encryption => Sentence::logged("warning_encryption"),
-        SessionWarning::ChatSendFailed => Sentence::logged("warning_chat_send_failed"),
-        SessionWarning::ChatClearFailed => Sentence::logged("warning_chat_clear_failed"),
+        SessionWarning::InputKeyFailed => Sentence::new("warning_input_key_failed"),
+        SessionWarning::Encryption => Sentence::new("warning_encryption"),
+        SessionWarning::ChatSendFailed => Sentence::new("warning_chat_send_failed"),
+        SessionWarning::ChatClearFailed => Sentence::new("warning_chat_clear_failed"),
         SessionWarning::SameIdentity { who: name } => {
             Sentence::new("warning_same_identity").with(who(name))
         }
-        SessionWarning::GuestJoinFailed { who: name } => Sentence::new("warning_guest_join_failed")
-            .with(who(name))
-            .with(super::log_place()),
+        SessionWarning::GuestJoinFailed { who: name } => {
+            Sentence::new("warning_guest_join_failed").with(who(name))
+        }
         SessionWarning::GuestUnreachable { who: name, relay } => {
             let id = if *relay {
                 "warning_guest_unreachable_relay"
@@ -48,9 +48,7 @@ pub fn warning(warning: &SessionWarning) -> Sentence {
             Sentence::new(id).with(who(name))
         }
         SessionWarning::GuestConnectFailed { who: name } => {
-            Sentence::new("warning_guest_connect_failed")
-                .with(who(name))
-                .with(super::log_place())
+            Sentence::new("warning_guest_connect_failed").with(who(name))
         }
         SessionWarning::GuestVideoLimit {
             who: name,
@@ -64,14 +62,14 @@ pub fn warning(warning: &SessionWarning) -> Sentence {
             .with(u64::from(*fps)),
         SessionWarning::NoCommonCodec => Sentence::new("warning_no_common_codec"),
         SessionWarning::VideoFormatReduced => Sentence::new("warning_video_format_reduced"),
-        SessionWarning::EncoderFailed { codec } => Sentence::new("warning_encoder_failed")
-            .with(codec.as_str())
-            .with(super::log_place()),
+        SessionWarning::EncoderFailed { codec } => {
+            Sentence::new("warning_encoder_failed").with(codec.as_str())
+        }
         SessionWarning::CaptureStalled { secs } => {
             Sentence::new("warning_capture_stalled").with(*secs)
         }
-        SessionWarning::ServerNotice => Sentence::logged("warning_server_notice"),
-        SessionWarning::HandoffReplyFailed => Sentence::logged("warning_handoff_reply_failed"),
-        SessionWarning::Internal => Sentence::logged("warning_internal"),
+        SessionWarning::ServerNotice => Sentence::new("warning_server_notice"),
+        SessionWarning::HandoffReplyFailed => Sentence::new("warning_handoff_reply_failed"),
+        SessionWarning::Internal => Sentence::new("warning_internal"),
     }
 }

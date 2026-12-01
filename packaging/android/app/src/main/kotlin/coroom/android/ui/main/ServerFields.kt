@@ -49,7 +49,7 @@ internal fun LabeledFieldServer(state: LoginUiState, onUrl: (String) -> Unit, on
         onValueChange = onUrl,
         placeholder = stringResource(R.string.login_server_placeholder),
         supporting = supporting,
-        error = state.probeError?.let { stringResource(R.string.login_probe_failed, it) },
+        error = state.probeError,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
         onImeAction = onProbeNow,
         trailing = when {

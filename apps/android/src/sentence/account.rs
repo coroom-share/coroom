@@ -5,14 +5,14 @@ use super::{Failure, Sentence};
 pub fn account(err: &AccountError) -> Sentence {
     match err {
         AccountError::Unreachable(_) => Sentence::new("error_server_unreachable"),
-        AccountError::Certificate(_) => Sentence::logged("error_certificate"),
+        AccountError::Certificate(_) => Sentence::new("error_certificate"),
         AccountError::InvalidAddress(_) => Sentence::new("error_address"),
         AccountError::Credentials => Sentence::new("error_credentials"),
         AccountError::TooManyAttempts => Sentence::new("error_too_many_attempts"),
         AccountError::NameTaken => Sentence::new("error_name_taken"),
         AccountError::Invitation => Sentence::new("error_invitation"),
-        AccountError::Server(_) => Sentence::logged("error_server_failed"),
-        AccountError::Local(_) => Sentence::logged("error_saved_account"),
+        AccountError::Server(_) => Sentence::new("error_server_failed"),
+        AccountError::Local(_) => Sentence::new("error_saved_account"),
     }
 }
 

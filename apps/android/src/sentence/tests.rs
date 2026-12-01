@@ -53,10 +53,7 @@ fn failures_send_the_sentence_and_keep_the_detail_for_the_log() {
     assert!(failure.detail.contains("disk full"));
     assert_eq!(
         serde_json::to_value(&failure.sentence).expect("json"),
-        serde_json::json!({
-            "id": "error_server_failed",
-            "args": [{"id": "error_log_place", "args": [{"id": "settings_title"}, {"id": "settings_log"}]}]
-        })
+        serde_json::json!({"id": "error_server_failed"})
     );
     assert_eq!(
         Failure::from("bad args".to_owned()).sentence.id,
@@ -78,18 +75,14 @@ fn session_errors_follow_their_kind() {
 }
 
 #[test]
-fn nested_sentences_explain_audio_and_relay_problems() {
+fn audio_and_relay_problems_keep_their_reason_for_the_log() {
     let issue = audio(&AudioIssue::MicLost(AudioError::NoSuchDevice(
         "USB".to_owned(),
     )));
-    assert_eq!(
-        issue,
-        Sentence::new("audio_microphone_stopped")
-            .with(Sentence::new("audio_error_not_exists").with("USB"))
-    );
+    assert_eq!(issue, Sentence::new("audio_microphone_stopped"));
     assert_eq!(
         relay(&RelayProblem::Disabled),
-        Sentence::new("room_without_relay").with(Sentence::new("error_relay_disabled"))
+        Sentence::new("error_relay_disabled")
     );
 }
 

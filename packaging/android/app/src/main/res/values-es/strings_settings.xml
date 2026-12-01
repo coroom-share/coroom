@@ -35,7 +35,7 @@
     <string name="log_share_title">Compartir el registro de Coroom</string>
     <string name="log_share_subject">Registro de Coroom %1$s</string>
     <string name="log_share_empty">Todavía no hay registro: se escribe mientras usas Coroom.</string>
-    <string name="log_share_failed">No hay ninguna app con la que compartir el registro.</string>
+    <string name="log_share_failed">Ninguna app puede compartir el registro.</string>
     <string name="logout_title">¿Cerrar la sesión?</string>
     <string name="logout_body">Este teléfono dejará de recibir invitaciones. Para volver a entrar necesitarás tu contraseña.</string>
     <string name="licenses_title">Licencias</string>

@@ -19,13 +19,12 @@
     <string name="startup_resuming">Restoring your saved session…</string>
     <string name="startup_failed_title">Coroom could not start</string>
     <string name="resume_failed_title">Could not restore the session</string>
-    <string name="resume_failed_body">%1$s\n\nCheck that the server is running and that the phone has a network connection, then try again.</string>
     <string name="resume_other_account">Sign in again</string>
-    <string name="error_native_missing">The native part of Coroom (libcoroom_android.so) is missing for this phone. Install a complete package of the app.</string>
-    <string name="error_keystore">Could not open this device\'s keystore.</string>
-    <string name="error_bridge_not_ready">Coroom is still starting; try again in a moment.</string>
+    <string name="error_native_missing">Coroom’s native part is missing.</string>
+    <string name="error_keystore">Couldn’t open this device’s keystore.</string>
+    <string name="error_bridge_not_ready">Coroom is still starting.</string>
     <string name="error_bridge_call">The native part of Coroom failed.</string>
-    <string name="error_bridge_answer">The native part of Coroom sent an answer the app does not understand. Update the app.</string>
+    <string name="error_bridge_answer">Coroom’s native part answered unexpectedly.</string>
 
     <string name="tab_home">Home</string>
     <string name="tab_friends">Friends</string>
@@ -33,10 +32,10 @@
 
     <string name="message_friend_requested">%1$s wants to add you as a friend</string>
     <string name="message_join_declined">%1$s cannot let you in right now</string>
-    <string name="message_join_request_offline">No connection to the server to ask to join; try again in a moment.</string>
-    <string name="message_asked_to_join">You asked %1$s to join: you will get in as soon as they accept.</string>
-    <string name="message_invalid_code">A room code has 6 letters and numbers, like K7Q2MZ.</string>
-    <string name="message_notifications_denied">Without notification permission Coroom cannot alert you. You can grant it in the system settings.</string>
+    <string name="message_join_request_offline">No connection to the server.</string>
+    <string name="message_asked_to_join">You asked %1$s to join.</string>
+    <string name="message_invalid_code">A room code has 6 characters.</string>
+    <string name="message_notifications_denied">Coroom can’t send notifications.</string>
 
     <string name="notification_channel_invitations">Room invitations</string>
     <string name="notification_channel_invitations_description">When a friend invites you to their room</string>

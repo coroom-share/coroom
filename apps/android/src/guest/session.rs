@@ -10,7 +10,7 @@ impl Guest {
         let config = remote_config(store, request.server.clone())?;
         let (identity, _) = store
             .load_identity()
-            .map_err(|err| Failure::new(Sentence::logged("error_saved_account"), err))?;
+            .map_err(|err| Failure::new(Sentence::new("error_saved_account"), err))?;
         let phone_decoders = lock(&devices.decoders).clone();
         let choices = coroom_session::codec::mediacodec::info::choose(phone_decoders.clone());
         tracing::info!("hardware decoders: {}", decoders_line(&choices));

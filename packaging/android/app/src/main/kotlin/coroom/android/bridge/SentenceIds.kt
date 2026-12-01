@@ -3,7 +3,6 @@ package coroom.android.bridge
 import coroom.android.R
 
 internal val SENTENCE_IDS: Map<String, Int> = mapOf(
-    "error_log_place" to R.string.error_log_place,
     "error_no_decoder" to R.string.error_no_decoder,
     "error_server_unreachable" to R.string.error_server_unreachable,
     "error_certificate" to R.string.error_certificate,
@@ -34,18 +33,10 @@ internal val SENTENCE_IDS: Map<String, Int> = mapOf(
     "chat_still_not_available" to R.string.chat_still_not_available,
     "chat_error_ended" to R.string.chat_error_ended,
     "chat_error_failed" to R.string.chat_error_failed,
-    "audio_error_disconnected" to R.string.audio_error_disconnected,
-    "audio_error_not_exists" to R.string.audio_error_not_exists,
-    "audio_error_stopped" to R.string.audio_error_stopped,
-    "audio_error_not_available" to R.string.audio_error_not_available,
-    "audio_error_codec" to R.string.audio_error_codec,
-    "audio_error_system" to R.string.audio_error_system,
-    "audio_error_internal" to R.string.audio_error_internal,
     "audio_microphone_not_opened" to R.string.audio_microphone_not_opened,
     "audio_microphone_stopped" to R.string.audio_microphone_stopped,
     "audio_output_not_opened" to R.string.audio_output_not_opened,
     "audio_output_stopped" to R.string.audio_output_stopped,
-    "room_without_relay" to R.string.room_without_relay,
     "error_relay_disabled" to R.string.error_relay_disabled,
     "error_relay_quota" to R.string.error_relay_quota,
     "error_relay_unusable" to R.string.error_relay_unusable,

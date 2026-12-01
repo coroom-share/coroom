@@ -67,7 +67,7 @@ fun UpdateSettings(update: UpdateState?, intervalHours: Int, actions: UpdateActi
             state.stage == "failed" -> stringResource(R.string.update_failed_about, version, state.error.orEmpty().trimEnd('.'))
             state.stage == "notice" && state.version != null ->
                 stringResource(R.string.update_notice_about, version, state.current)
-            state.checkError != null -> stringResource(R.string.update_check_failed, state.checkError.trimEnd('.'))
+            state.checkError != null -> stringResource(R.string.update_check_failed, state.checkError)
             state.lastCheck != null -> stringResource(R.string.update_up_to_date, ago(state.lastCheck))
             else -> stringResource(R.string.update_never_checked)
         }
