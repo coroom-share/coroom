@@ -4,23 +4,7 @@ use iced_widget::column;
 pub(super) fn bar_tail<'a>(app: &'a App, state: &'a State) -> Element<'a, Message> {
     let keys = &app.settings.input.shortcuts;
     let allowed = state.stats.as_ref().map(|s| s.allowed).unwrap_or_default();
-    let control = allowed.keyboard_mouse.then(|| {
-        if state.video_off {
-            let paused = button(center(
-                iced_widget::svg::Svg::<'a, coroom_ui::Theme>::new(Icon::Pointer.handle())
-                    .width(Length::Fixed(18.0))
-                    .height(Length::Fixed(18.0))
-                    .class(SvgClass::OverlaySecondary),
-            ))
-            .width(Length::Fixed(size::CONTROL))
-            .height(Length::Fixed(size::CONTROL))
-            .padding(0)
-            .class(ButtonClass::Overlay { active: false });
-            return ui::with_tooltip(
-                bar_group(vec![paused.into()]),
-                t!("room-in-pause-without-video"),
-            );
-        }
+    let control = (allowed.keyboard_mouse && !state.video_off).then(|| {
         bar_group(vec![bar_button(
             Icon::Pointer,
             t!("room-mode-immersive", key = keys.immersive),

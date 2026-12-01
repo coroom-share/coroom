@@ -154,7 +154,6 @@ room-you-turned-off-video-detail = You can still hear the room and speak. Meanwh
 room-you-turned-off-video-detail-without-name = You can still hear the room and speak. Meanwhile you don’t receive the picture, and your keyboard, mouse and controllers don’t reach the host.
 room-turn-on-video = Turn on video
 room-voice-only = Voice only
-room-in-pause-without-video = Paused while video is off
 room-room-hands-over-a = The room is moving to { $name }: joining theirs…
 room-host-withdrew-room = The host is no longer handing the room over to you: you stay in yours.
 room-host-shares = The host started sharing.

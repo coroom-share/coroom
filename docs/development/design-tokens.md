@@ -174,7 +174,7 @@ Sans: Adwaita Sans, Cantarell, Inter, Noto Sans, Segoe UI Variable Text, Segoe U
 | `nav-item-selected` | backgroundColor `{colors.selected}`, textColor `{colors.text}`, rounded `{rounded.control}`, size `44px` |
 | `badge-success` | backgroundColor `{colors.success-soft}`, textColor `{colors.success-on-soft}`, typography `{typography.badge}`, rounded `{rounded.pill}`, padding `3px 10px` |
 | `badge-warning` | backgroundColor `{colors.warning-soft}`, textColor `{colors.warning-on-soft}`, typography `{typography.badge}`, rounded `{rounded.pill}`, padding `3px 10px` |
-| `badge-live` | backgroundColor `{colors.live-soft}`, textColor `{colors.live-on-soft}`, typography `{typography.badge}`, rounded `{rounded.pill}`, padding `3px 10px` |
+| `badge-live` | filled: backgroundColor `{colors.live-solid}` (darkened until white text reaches 4.5:1), textColor `{colors.on-destructive}`, typography `{typography.badge}`, rounded `{rounded.pill}`, padding `3px 10px`, shadow `live-glow` once when sharing starts |
 | `code-cell-large` | backgroundColor `{colors.highlight}`, textColor `{colors.text}`, typography `{typography.sign-large}`, rounded `{rounded.control}`, width `40px`, height `52px` |
 | `code-cell-small` | backgroundColor `{colors.highlight}`, textColor `{colors.text}`, typography `{typography.sign-small}`, rounded `{rounded.cell}`, width `20px`, height `26px` |
 | `seat-row` | backgroundColor `{colors.seat-1}`, textColor `{colors.on-seat}`, size `44px` |

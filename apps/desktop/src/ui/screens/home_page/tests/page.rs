@@ -127,3 +127,11 @@ fn a_typed_code_drops_the_group_gap_and_keeps_the_cursor_at_the_end() {
     assert_eq!(app.home.code, "W3RN7");
     assert_eq!(ui::code_groups(&app.home.code).join(" "), "W3R N7");
 }
+
+#[test]
+fn a_busy_inbox_join_says_why_in_words() {
+    let mut app = main_app();
+    assert_eq!(view::busy_reason(&app), None);
+    app.host.starting = true;
+    assert_eq!(view::busy_reason(&app), Some(t!("home-hosting-reason")));
+}

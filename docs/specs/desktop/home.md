@@ -142,7 +142,8 @@ groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on inp
 - `tray`, `tray_entry`, `enter_stub`, `ticket_body`, `invitation_ticket` (`view/tray.rs`): the tray is
   always there with its title. An entry grows and drops when arriving (`entered` 0 to 1) and folds
   when leaving (`left` 0 to 1); the space below is inside it, so folded it takes nothing. The stub's
-  "Join" is disabled with its reason on hover while the own room is open (or inside another). The
+  "Join" is disabled while the own room is open or inside another, and the ticket body says why in
+  words below its detail (`busy_reason`, `with_reason`). The
   ticket body: the inviter's seat, the text and the room code in small signage. An invitation shows
   the inviter, the code, the countdown in m:ss in a fixed-width slot (it changes every second without
   moving the text) and "Join"; a leaving one has no working buttons.

@@ -154,7 +154,6 @@ room-you-turned-off-video-detail = Sigues oyendo la sala y hablando. Mientras ta
 room-you-turned-off-video-detail-without-name = Sigues oyendo la sala y hablando. Mientras tanto no recibes la imagen, y tu teclado, ratón y mandos no le llegan al anfitrión.
 room-turn-on-video = Encender el vídeo
 room-voice-only = Solo voz
-room-in-pause-without-video = En pausa mientras el vídeo está apagado
 room-room-hands-over-a = La sala pasa a { $name }: entrando en la suya…
 room-host-withdrew-room = El anfitrión ya no te pasa la sala: sigues en la suya.
 room-host-shares = El anfitrión empezó a compartir.

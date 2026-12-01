@@ -11,6 +11,8 @@ pub(crate) use join::*;
 use online::*;
 pub(crate) use rooms::*;
 pub(crate) use share::*;
+#[cfg(test)]
+pub(crate) use tray::busy_reason;
 use tray::*;
 
 pub fn view<'a>(app: &'a App) -> Element<'a, Message> {

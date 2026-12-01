@@ -88,17 +88,32 @@ pub(super) fn tray_entry<'a>(
     .into()
 }
 
-pub(super) fn enter_stub<'a>(code: &str, blocked: bool, hosting: bool) -> Element<'a, Message> {
-    let button = ui::button_with(
+pub(super) fn enter_stub<'a>(code: &str, blocked: bool) -> Element<'a, Message> {
+    ui::button_with(
         Kind::Normal,
         t!("home-enter"),
         Some(Icon::LogIn),
         (!blocked).then(|| on(Msg::Accept(code.to_owned()))),
-    );
-    if hosting {
-        ui::with_tooltip(button, t!("home-hosting-reason"))
+    )
+    .into()
+}
+
+pub(crate) fn busy_reason(app: &App) -> Option<&'static str> {
+    if app.host.is_open() {
+        Some(t!("home-hosting-reason"))
+    } else if app.guest.is_some() {
+        Some(t!("home-visiting-reason"))
     } else {
-        button.into()
+        None
+    }
+}
+
+pub(super) fn with_reason<'a>(detail: Element<'a, Message>, app: &App) -> Element<'a, Message> {
+    match busy_reason(app) {
+        Some(why) => iced_widget::column![detail, reason(why)]
+            .spacing(space::XXS)
+            .into(),
+        None => detail,
     }
 }
 
@@ -146,12 +161,12 @@ pub(super) fn invitation_ticket<'a>(
             size::AVATAR,
         ),
         t!("home-invite-title", name = invitation.from_name),
-        countdown.into(),
+        with_reason(countdown.into(), app),
         &invitation.code,
     )
     .push(ui::flat(
         t!("home-ignore"),
         (!leaving).then(|| on(Msg::Ignore(invitation.from_user))),
     ));
-    ui::ticket(body, enter_stub(&invitation.code, blocked, hosting))
+    ui::ticket(body, enter_stub(&invitation.code, blocked))
 }

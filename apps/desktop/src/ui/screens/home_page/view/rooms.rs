@@ -18,12 +18,15 @@ pub(super) fn own_room_ticket<'a>(app: &'a App, room: &'a OwnRoom) -> Element<'a
     let body = ticket_body(
         seat,
         t!("home-own-room-title", device = room.device.as_str()),
-        ui::secondary(t!("home-own-room-detail"))
-            .wrapping(Wrapping::WordOrGlyph)
-            .into(),
+        with_reason(
+            ui::secondary(t!("home-own-room-detail"))
+                .wrapping(Wrapping::WordOrGlyph)
+                .into(),
+            app,
+        ),
         &room.code,
     );
-    ui::ticket(body, enter_stub(&room.code, blocked, hosting))
+    ui::ticket(body, enter_stub(&room.code, blocked))
 }
 
 pub(super) fn request_card<'a>(

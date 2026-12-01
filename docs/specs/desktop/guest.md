@@ -27,8 +27,8 @@ Then the **video** (it fades in over the last frame; with the rail to the left i
 - The **top bar**, sliding down when the pointer moves and leaving after `motion::BAR_HIDE`: the
   room and what arrives ("AV1 · 1440p60 · 18.4 Mbit/s", or "Voice only"), three button groups
   (yours: microphone, game sound with its volume menu, video; control: immersive mode, kept as a
-  placeholder when the host did not give keyboard and mouse, and drawn in the secondary overlay
-  colour (3:1) with its reason on hover while the video is off; panel: Chat, People, Connection),
+  placeholder when the host did not give keyboard and mouse or while the video is off, whose page
+  already says that input does not reach the host; panel: Chat, People, Connection),
   full screen, and, apart and destructive, leave. It stays while the panel or sound menu is
   open, while reconnecting or with the video off, and never shows in immersive mode. The sound
   menu hangs from its button with the beak (`coroom_ui::beak::with_beak`), the tip at the bar's
