@@ -119,6 +119,10 @@ fn video_recovers_quickly_after_each_lost_group() {
         std::thread::sleep(OUTAGE);
         proxy.set_cut(false);
     }
+    let after_cuts = guest.summary().frames_presented;
+    wait_until("video after the last cut", limit, || {
+        guest.summary().frames_presented > after_cuts
+    });
     std::thread::sleep(PERIOD);
     assert_eq!(guest.end_reason(), None, "{}", guest.summary());
     let found = stalls(&ledger, measuring);
@@ -136,7 +140,7 @@ fn video_recovers_quickly_after_each_lost_group() {
         proxy.stats().forwarded() > u64::from(FPS) * 10,
         "the video went through the proxy"
     );
-    assert!(
+    timing_assert!(
         summary.frames_presented >= u64::from(FPS) * 4,
         "video kept flowing: {summary}"
     );

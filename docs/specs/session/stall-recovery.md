@@ -34,5 +34,6 @@ request that comes less than two current waits after the last keyframe left (see
   keyframe still backs off.
 - `apps/desktop/tests/stall_recovery.rs` `video_recovers_quickly_after_each_lost_group`: a session
   through `UdpLossy` (5 % loss, 2.5 ± 0.5 ms), 20 cuts of 100 ms every 300 ms made with
-  `UdpLossy::set_cut` once video flows. Functional: the video went through the proxy and kept
-  flowing. Timing: no stall longer than the cut plus 200 ms.
+  `UdpLossy::set_cut` once video flows. Functional: the video went through the proxy and frames
+  are presented again after the last cut. Timing: at least four seconds of frames presented and
+  no stall longer than the cut plus 200 ms.
