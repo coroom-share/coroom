@@ -6,6 +6,14 @@ use coroom_desktop::l10n;
 
 const MAX_WORDS: usize = 8;
 
+const PREFIXES: &[&str] = &[
+    "error-",
+    "warning-",
+    "notice-",
+    "readiness-failed-",
+    "readiness-join-",
+];
+
 const PARTS: &[&str] = &[
     "error",
     "errors",
@@ -58,8 +66,7 @@ fn is_failure(id: &str) -> bool {
     if LOG_ONLY.iter().any(|prefix| id.starts_with(prefix)) {
         return false;
     }
-    id.starts_with("error-")
-        || id.starts_with("warning-")
+    PREFIXES.iter().any(|prefix| id.starts_with(prefix))
         || id.split('-').any(|part| PARTS.contains(&part))
         || PIECES.iter().any(|piece| id.contains(piece))
 }
@@ -125,6 +132,9 @@ fn the_word_rule_catches_a_long_sentence() {
     assert!(is_failure("settings-could-not-use-output"));
     assert!(!is_failure("settings-font-installed"));
     assert!(!is_failure("portal-could-not-save-permission"));
+    assert!(is_failure("notice-no-video"));
+    assert!(is_failure("readiness-join-full"));
+    assert!(!is_failure("room-notice-immersive-keys"));
     assert_eq!(words("The server isn’t answering."), 4);
     assert!(words("one two three four five six seven eight nine") > MAX_WORDS);
 }
