@@ -30,9 +30,8 @@ import coroom.android.ui.theme.CoroomText
 import coroom.android.ui.theme.CoroomTheme
 import java.util.Locale
 
-private val Spanish: Locale = Locale.forLanguageTag("es")
-
-fun formatNumber(value: Double, decimals: Int): String = String.format(Spanish, "%.${decimals}f", value)
+fun formatNumber(value: Double, decimals: Int): String =
+    String.format(Locale.getDefault(Locale.Category.FORMAT), "%.${decimals}f", value)
 
 @Composable
 fun roomSeats(state: RoomUiState): List<SeatOccupant> {
