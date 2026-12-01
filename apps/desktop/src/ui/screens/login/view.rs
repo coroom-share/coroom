@@ -34,9 +34,8 @@ pub fn view(app: &App) -> Element<'_, Message> {
         .align_x(Alignment::Center)
         .push(brand);
     if let Some(error) = &state.error {
-        content = content.push(
-            container(ui::banner(Tone::Error, error.as_str(), None)).max_width(size::NARROW),
-        );
+        content = content
+            .push(container(ui::banner(Tone::Error, error.as_str(), None)).max_width(size::NARROW));
     }
     content = content.push(container(body).max_width(size::NARROW).width(Length::Fill));
     let body = scrollable(

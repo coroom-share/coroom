@@ -28,7 +28,11 @@ fn the_server_badge_shows_host_and_rtt() {
         online: false,
     }));
     assert_eq!(app.server_badge_text(), "coroom.example.com · offline");
-    assert_eq!(app.server_tone(), Tone::Neutral, "offline is neutral, never red");
+    assert_eq!(
+        app.server_tone(),
+        Tone::Neutral,
+        "offline is neutral, never red"
+    );
     app.update.protocol = Some((
         "coroom.example.com".to_owned(),
         ProtocolGap::ClientOlder {
