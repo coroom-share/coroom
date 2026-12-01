@@ -122,7 +122,13 @@ impl Core {
             decode: Mutex::new(None),
             software_decoder: AtomicBool::new(false),
             clock_origin: Instant::now(),
-            audio: AudioControl::default(),
+            audio: {
+                let audio = AudioControl::default();
+                if !cfg!(test) {
+                    audio.fall_back_to_system_devices();
+                }
+                audio
+            },
             audio_tx: Mutex::new(None),
             commands: Mutex::new(None),
             capture_setup: Mutex::new(None),

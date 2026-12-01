@@ -159,7 +159,7 @@ allocates, waits or takes ledger locks. Everything crossing them is by value and
   answers whether it opened: `Incompatible` if pull support differs; stops the current one (if
   live) and `restart` opens the new one; on failure reopens the old one (if it was live; if that
   fails too, reports `SpeakerLost`).
-- `lose_speaker`: output stopped: report once, stop it, wait for another.
+- `lose_speaker(core, control, …)`: output stopped: report once, stop it, fall back (audio-fallback.md).
 
 ## remote::audio::output
 

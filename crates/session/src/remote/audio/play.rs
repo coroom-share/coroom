@@ -94,6 +94,7 @@ pub(super) fn swap_speaker(
             *sink = next;
             *live = true;
             let _ = reply.try_send(Ok(()));
+            super::fallback::device_adopted(core, control, true);
         }
         Err(err) => {
             let _ = reply.try_send(Err(DeviceSwitchError::Open(err)));
@@ -107,11 +108,13 @@ pub(super) fn swap_speaker(
 
 pub(super) fn lose_speaker(
     core: &Core,
+    control: &AudioControl,
     sink: &mut dyn AudioSink,
     live: &mut bool,
     err: AudioError,
 ) {
     report(core, AudioIssue::SpeakerLost(err));
+    super::fallback::device_lost(core, control, true);
     sink.stop();
     *live = false;
 }

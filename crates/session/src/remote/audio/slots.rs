@@ -32,6 +32,9 @@ pub(super) struct ControlInner {
     pub(super) speaker_format: Mutex<Option<AudioFormat>>,
     pub(super) mic_running: AtomicBool,
     pub(super) switching: Mutex<()>,
+    pub(super) mic_fallback: super::fallback::Fallback,
+    pub(super) speaker_fallback: super::fallback::Fallback,
+    pub(super) defaults: Mutex<super::fallback::Defaults>,
 }
 
 pub(super) type MicSwap = (Box<dyn AudioSource>, Sender<Box<dyn AudioSource>>);

@@ -49,7 +49,7 @@ pub(super) fn play_pull(
             next.start_pull(config, render())
         });
         if live && let Err(err) = sink.check() {
-            lose_speaker(core, sink.as_mut(), &mut live, err);
+            lose_speaker(core, &housekeeper.control, sink.as_mut(), &mut live, err);
         }
         if !live {
             lock(&playout).discard();
@@ -106,7 +106,7 @@ pub(super) fn play_push(
                 continue;
             }
             if let Err(err) = sink.wait_ready() {
-                lose_speaker(core, sink.as_mut(), &mut live, err);
+                lose_speaker(core, &control, sink.as_mut(), &mut live, err);
                 continue;
             }
             let decided = Instant::now();
@@ -116,7 +116,7 @@ pub(super) fn play_push(
             let played = match sink.write(&out[..frame_len]) {
                 Ok(played) => played,
                 Err(err) => {
-                    lose_speaker(core, sink.as_mut(), &mut live, err);
+                    lose_speaker(core, &control, sink.as_mut(), &mut live, err);
                     continue;
                 }
             };

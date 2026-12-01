@@ -13,6 +13,7 @@ mod capture;
 mod config;
 mod control;
 mod error;
+mod fallback;
 mod housekeeper;
 mod links;
 mod marks;

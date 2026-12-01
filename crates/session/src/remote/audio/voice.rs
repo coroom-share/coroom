@@ -9,6 +9,7 @@ use coroom_transport::proto::media::Track;
 use tracing::debug;
 
 use super::super::Core;
+use super::fallback::{device_adopted, device_lost};
 use super::sealer::{Sealer, frames_of, read_packet};
 use super::slots::RunningFlag;
 use super::{AudioControl, AudioIssue, AudioOut, DEAD_DEVICE_POLL, VoiceInput, realtime, report};
@@ -45,6 +46,7 @@ pub(crate) fn voice_capture_loop(
         Ok(()) => true,
         Err(err) => {
             report(core, AudioIssue::MicUnavailable(err));
+            device_lost(core, control, false);
             control.set_voice_enabled(false);
             false
         }
@@ -61,6 +63,7 @@ pub(crate) fn voice_capture_loop(
             debug!(mic = %mic.describe(), "microphone switched while running");
             let old = std::mem::replace(&mut input.mic, mic);
             let _ = back.try_send(old);
+            device_adopted(core, control, false);
             if !live {
                 live = true;
                 control.set_voice_enabled(true);
@@ -74,6 +77,7 @@ pub(crate) fn voice_capture_loop(
             Ok(at) => at,
             Err(err) => {
                 report(core, AudioIssue::MicLost(err));
+                device_lost(core, control, false);
                 input.mic.stop();
                 live = false;
                 control.set_voice_enabled(false);

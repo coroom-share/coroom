@@ -62,8 +62,9 @@ log. `Core::trouble(trouble, active)` emits it.
 
 Emitted now: guest `ConnectionLost` on the first reconnect attempt and cleared on reconnecting;
 `ReconnectGaveUp` when the attempts run out; `NoVideo` with `VideoStalled`. Host `EncoderStopped`,
-`EncoderFailed`, `ServerLost` and `ServerUnreachable` (session/host-3.md). The rest come with the
-controller and audio behaviour.
+`EncoderFailed`, `ServerLost` and `ServerUnreachable` (session/host-3.md); both sides
+`AudioDeviceLost` (session/audio-fallback.md). `ControllerDisconnected` comes with the controller
+behaviour.
 
 ## tests
 
