@@ -10,6 +10,7 @@ pub struct ReadinessInput {
     pub output: Option<String>,
     pub controllers: Vec<ConnectedPad>,
     pub chosen: PadChoice,
+    pub remote_control_saved: bool,
 }
 
 pub fn run(checks: &[Check], input: &ReadinessInput) -> Readiness {
@@ -25,7 +26,8 @@ pub fn run_one(check: Check, input: &ReadinessInput) -> CheckState {
         Check::RemoteControl => probe(
             coroom_input::inject::remote_control_ready(),
             Failure::RemoteControlUnavailable,
-        ),
+        )
+        .or_else(|| remote_control_failure(cfg!(target_os = "linux"), input.remote_control_saved)),
         Check::ScreenCapture => match coroom_capture::probe_screen_capture() {
             Ok(Some(_)) => None,
             Ok(None) => probe(Err("not compiled in".to_owned()), Failure::NoScreenCapture),
@@ -57,6 +59,10 @@ pub fn run_one(check: Check, input: &ReadinessInput) -> CheckState {
         Check::ControllerChosen => controller_failure(&input.controllers, &input.chosen),
     };
     failure.map_or(CheckState::Ready, CheckState::Failed)
+}
+
+pub(super) fn remote_control_failure(asks_each_time: bool, saved: bool) -> Option<Failure> {
+    (asks_each_time && !saved).then_some(Failure::RemoteControlNotAllowed)
 }
 
 fn probe(result: Result<(), String>, failure: Failure) -> Option<Failure> {

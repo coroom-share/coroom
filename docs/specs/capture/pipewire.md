@@ -184,6 +184,7 @@ Constants:
   - `share_remote_desktop()`: the next capture also opens the input `RemoteDesktop` session and delivers the libei socket through the returned `RemoteDesktopShare`.
   - `with_kind(kind)`: what the portal dialog offers: monitors (`Screen`) or windows (`App`).
   - `restoring(token)`: repeats the `pick` choice with its token (without token the portal asks).
+  - `restoring_input(token)`: the RemoteDesktop restore token to use for input (from `allow_remote_control`), so the input dialog is not asked again.
   - `reporting_token(sink)`: whom to notify at start that the portal gave a new token or rejected the passed one (`RestoreTokenSink`), keeping the stored token current across runs.
   - `restore_token()`: token the portal returned to restore this selection next time.
   - `adopt_token(rejected, fresh)`: forgets a rejected token and adopts the new one, notifying the sink only of changes.

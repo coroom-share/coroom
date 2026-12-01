@@ -41,3 +41,15 @@ pub fn pick_share(_kind: ShareKind) -> Result<Option<PickedShare>, CaptureError>
 pub fn probe() -> Result<Option<String>, CaptureError> {
     Ok(None)
 }
+
+pub fn share_capturer_with_input(
+    choice: &ShareChoice,
+    _input_token: Option<String>,
+    on_token: Option<RestoreTokenSink>,
+) -> Result<(Box<dyn Capturer>, Option<RemoteDesktopShare>), CaptureError> {
+    share_capturer(choice, on_token)
+}
+
+pub fn allow_remote_control() -> Result<Option<String>, crate::RemoteControlDenied> {
+    Ok(None)
+}

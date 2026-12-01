@@ -1,5 +1,6 @@
 #![allow(unsafe_code)]
 
+mod allow;
 mod buffer;
 mod capturer;
 mod capturing;
@@ -25,6 +26,7 @@ use std::time::Duration;
 
 use crate::CaptureError;
 
+pub use allow::allow_remote_control;
 pub use capturer::PipeWireCapturer;
 pub use portal::{TARGET_NAME, portal_status};
 pub use screencast::pick;

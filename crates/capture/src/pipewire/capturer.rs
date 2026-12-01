@@ -48,6 +48,11 @@ impl PipeWireCapturer {
         self
     }
 
+    pub fn restoring_input(mut self, token: Option<String>) -> Self {
+        self.input_token = token;
+        self
+    }
+
     pub fn reporting_token(mut self, sink: Option<RestoreTokenSink>) -> Self {
         self.on_token = sink;
         self

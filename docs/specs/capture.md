@@ -40,6 +40,8 @@ both is harmless on the other. The `windows` dependency is not optional on Windo
 | `screen_capturer()` | Platform screen capturer (portal on Linux, WGC on Windows). Without one: `CaptureError::Unsupported("this binary includes no screen capture for this system")`. |
 | `screen_capturer_restoring(token, on_token)` | Like `screen_capturer`; on Linux restores a monitor choice from `restore_token` and reports the new token through `on_token`; no input sharing. Both ignored on Windows. |
 | `screen_capturer_sharing_input()` | Screen capturer that shares its portal session with host input (`RemoteDesktop` + `ScreenCast` on Linux); with no portal (Windows) returns `None` for the share. |
+| `share_capturer_with_input(choice, input_token, on_token)` | `share_capturer` that also restores the remote control permission saved by `allow_remote_control` (Linux; elsewhere the same as `share_capturer`). |
+| `allow_remote_control()` | Asks the system for remote control without sharing: Linux opens the RemoteDesktop portal dialog (keyboard and pointer, persistent) and returns its restore token; elsewhere `Ok(None)`. `RemoteControlDenied::{Refused, Failed(detail)}`. |
 | `probe_screen_capture()` | Checks whether the platform capture service answers without asking the user: Linux asks the portal `ScreenCast` interface version; Windows checks `GraphicsCaptureSession` is supported. `Ok(None)` if no screen backend is compiled. |
 
 ## Cargo.toml

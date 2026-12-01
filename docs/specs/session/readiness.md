@@ -27,11 +27,14 @@ warning, and Share and Join stay enabled.
 
 ## running (`readiness/run.rs`)
 
-- `ReadinessInput { microphone, output, controllers, chosen }`: what the app knows: the chosen
-  devices (`None` = system default), the connected controllers and the chosen one.
+- `ReadinessInput { microphone, output, controllers, chosen, remote_control_saved }`: what the app
+  knows: the chosen devices (`None` = system default), the connected controllers and the chosen
+  one, and whether it keeps a remote control permission (`allow_remote_control`'s token).
 - `run(checks, input)` → `Readiness`; `run_one(check, input)` → `CheckState`. Blocking; the app runs
   them off the UI thread.
-- `RemoteControl`: `inject::remote_control_ready` (else `RemoteControlUnavailable`);
+- `RemoteControl`: `inject::remote_control_ready` (else `RemoteControlUnavailable`); on Linux,
+  where the system asks each time, also `RemoteControlNotAllowed` until a permission is saved
+  (`remote_control_failure(asks_each_time, saved)`);
   `ScreenCapture`: `capture::probe_screen_capture` (else `NoScreenCapture`); `VideoEncoder` and
   `VideoDecoder`: the codec capabilities, probed once per process; `VirtualControllers`:
   `inject::virtual_pads_ready`; `HostAudio`, `GuestAudio`: the chosen devices exist;
@@ -40,8 +43,12 @@ warning, and Share and Join stay enabled.
 
 ## allowing remote control (`readiness/allow.rs`)
 
-- `allow_remote_control()` → `Result<(), RemoteControlError>`: runs the system permission
-  (blocking). `RemoteControlError::{Refused, Unavailable(detail)}`. For now it returns `Ok`.
+- `allow_remote_control()` → `Result<Option<String>, RemoteControlError>`: runs the system
+  permission (blocking; `capture::allow_remote_control`). On Linux the RemoteDesktop portal dialog
+  for keyboard and pointer, persistent until revoked; the `Some` token is what the app saves and
+  passes to `capture::share_capturer_with_input` when sharing, so the dialog does not come back.
+  Windows: `Ok(None)`. `RemoteControlError::{Refused, Unavailable(detail)}`: the dialog was
+  cancelled, or the portal is missing, too old or failed.
 
 ## in-room trouble (`remote::Trouble`)
 

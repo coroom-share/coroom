@@ -19,6 +19,9 @@ impl fmt::Display for RemoteControlError {
 
 impl std::error::Error for RemoteControlError {}
 
-pub fn allow_remote_control() -> Result<(), RemoteControlError> {
-    Ok(())
+pub fn allow_remote_control() -> Result<Option<String>, RemoteControlError> {
+    coroom_capture::allow_remote_control().map_err(|denied| match denied {
+        coroom_capture::RemoteControlDenied::Refused => RemoteControlError::Refused,
+        coroom_capture::RemoteControlDenied::Failed(why) => RemoteControlError::Unavailable(why),
+    })
 }

@@ -20,7 +20,9 @@ pub use frame::{CaptureOptions, CapturedFrame, FramePixels, GpuFrames, Release};
 #[cfg(unix)]
 pub use frame::{DmaBufFrame, DmaBufPlane};
 pub use portal::{EisSocket, RemoteDesktopShare, SharedArea};
-pub use share::{CaptureTarget, PickedShare, RestoreTokenSink, ShareChoice, ShareKind};
+pub use share::{
+    CaptureTarget, PickedShare, RemoteControlDenied, RestoreTokenSink, ShareChoice, ShareKind,
+};
 
 #[cfg_attr(
     not(any(
@@ -79,6 +81,18 @@ pub fn share_capturer(
     on_token: Option<RestoreTokenSink>,
 ) -> Result<(Box<dyn Capturer>, Option<RemoteDesktopShare>), CaptureError> {
     platform::share_capturer(choice, on_token)
+}
+
+pub fn share_capturer_with_input(
+    choice: &ShareChoice,
+    input_token: Option<String>,
+    on_token: Option<RestoreTokenSink>,
+) -> Result<(Box<dyn Capturer>, Option<RemoteDesktopShare>), CaptureError> {
+    platform::share_capturer_with_input(choice, input_token, on_token)
+}
+
+pub fn allow_remote_control() -> Result<Option<String>, RemoteControlDenied> {
+    platform::allow_remote_control()
 }
 
 pub fn compiled_backends() -> Vec<Backend> {

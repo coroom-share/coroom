@@ -1,3 +1,4 @@
+pub use crate::pipewire::allow_remote_control;
 use crate::pipewire::{PipeWireCapturer, pick, portal_status};
 use crate::{
     Backend, CaptureError, CaptureTarget, Capturer, PickedShare, RemoteDesktopShare,
@@ -39,6 +40,20 @@ pub fn share_capturer(
     let mut capturer = PipeWireCapturer::new()
         .with_kind(choice.kind)
         .restoring(choice.restore_token.clone())
+        .reporting_token(on_token);
+    let share = capturer.share_remote_desktop();
+    Ok((Box::new(capturer), Some(share)))
+}
+
+pub fn share_capturer_with_input(
+    choice: &ShareChoice,
+    input_token: Option<String>,
+    on_token: Option<RestoreTokenSink>,
+) -> Result<(Box<dyn Capturer>, Option<RemoteDesktopShare>), CaptureError> {
+    let mut capturer = PipeWireCapturer::new()
+        .with_kind(choice.kind)
+        .restoring(choice.restore_token.clone())
+        .restoring_input(input_token)
         .reporting_token(on_token);
     let share = capturer.share_remote_desktop();
     Ok((Box::new(capturer), Some(share)))

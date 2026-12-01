@@ -137,3 +137,14 @@ fn every_check_runs_without_a_room() {
             .all(|(_, state)| *state != CheckState::Checking)
     );
 }
+
+#[test]
+fn remote_control_needs_a_saved_permission_only_where_the_system_asks_each_time() {
+    use super::run::remote_control_failure;
+    assert_eq!(
+        remote_control_failure(true, false),
+        Some(Failure::RemoteControlNotAllowed)
+    );
+    assert_eq!(remote_control_failure(true, true), None);
+    assert_eq!(remote_control_failure(false, false), None);
+}

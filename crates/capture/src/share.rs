@@ -35,6 +35,21 @@ pub struct PickedShare {
     pub restore_token: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RemoteControlDenied {
+    Refused,
+    Failed(String),
+}
+
+impl std::fmt::Display for RemoteControlDenied {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            RemoteControlDenied::Refused => f.write_str("remote control was refused"),
+            RemoteControlDenied::Failed(why) => write!(f, "remote control is unavailable: {why}"),
+        }
+    }
+}
+
 pub type RestoreTokenSink = Box<dyn FnMut(Option<String>) + Send>;
 
 struct Chosen {
