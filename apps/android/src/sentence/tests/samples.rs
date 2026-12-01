@@ -123,6 +123,10 @@ pub fn every() -> Vec<Sentence> {
             SessionError::Rejected(text()),
             SessionError::Media(text()),
             SessionError::Crypto(text()),
+            SessionError::Join(JoinFailure::NoRoom),
+            SessionError::Join(JoinFailure::Full),
+            SessionError::Join(JoinFailure::ServerSilent),
+            SessionError::Join(JoinFailure::IdentityChanged),
         ]
         .iter()
         .map(session),

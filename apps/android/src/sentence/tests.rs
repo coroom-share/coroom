@@ -3,7 +3,7 @@ use coroom_session::account::{AccountError, FriendChange, FriendError};
 use coroom_session::audio::AudioError;
 use coroom_session::input::gamepad::PadNote;
 use coroom_session::remote::audio::AudioIssue;
-use coroom_session::remote::{ChatError, RelayProblem, SessionWarning};
+use coroom_session::remote::{ChatError, JoinFailure, RelayProblem, SessionWarning};
 use coroom_session::update::UpdateError;
 
 use super::*;
@@ -68,6 +68,14 @@ fn session_errors_follow_their_kind() {
         "error_server_unreachable"
     );
     assert_eq!(session(&SessionError::Removed).id, "error_unknown");
+    assert_eq!(
+        session(&SessionError::Join(JoinFailure::NoRoom)).id,
+        "join_no_room"
+    );
+    assert_eq!(
+        session(&SessionError::Join(JoinFailure::IdentityChanged)).id,
+        "join_identity_changed"
+    );
     assert_eq!(
         session(&SessionError::Chat(ChatError::TooFast { wait_secs: 3 })),
         Sentence::new("chat_error_too_fast").with(3)

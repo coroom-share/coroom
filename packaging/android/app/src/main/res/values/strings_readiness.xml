@@ -10,4 +10,7 @@
     <string name="problem_reconnect_failed">Couldn’t reconnect to the room.</string>
     <string name="problem_controller_lost">Controller disconnected.</string>
     <string name="problem_audio_lost">Audio device lost.</string>
+    <string name="join_no_room">No room with that code.</string>
+    <string name="join_full">That room is full.</string>
+    <string name="join_identity_changed">The server’s identity changed.</string>
 </resources>

@@ -10,4 +10,7 @@
     <string name="problem_reconnect_failed">No se pudo volver a conectar a la sala.</string>
     <string name="problem_controller_lost">Mando desconectado.</string>
     <string name="problem_audio_lost">Se perdió el dispositivo de audio.</string>
+    <string name="join_no_room">No hay ninguna sala con ese código.</string>
+    <string name="join_full">Esa sala está llena.</string>
+    <string name="join_identity_changed">La identidad del servidor cambió.</string>
 </resources>

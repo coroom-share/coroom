@@ -1,12 +1,15 @@
 use coroom_session::input::gamepad::PadNote;
 use coroom_session::remote::audio::AudioIssue;
-use coroom_session::remote::{ChatError, RelayProblem};
+use coroom_session::remote::{ChatError, JoinFailure, RelayProblem};
 use coroom_session::transport::proto::control::CHAT_TEXT_MAX_CHARS;
 use coroom_session::{ErrorKind, SessionError};
 
 use super::{Failure, Sentence};
 
 pub fn session(err: &SessionError) -> Sentence {
+    if let SessionError::Join(failure) = err {
+        return join(failure);
+    }
     match (err.kind(), err) {
         (ErrorKind::Network, _) => Sentence::new("error_server_unreachable"),
         (ErrorKind::Rejected, _) => Sentence::new("error_server_rejected"),
@@ -15,6 +18,15 @@ pub fn session(err: &SessionError) -> Sentence {
         (ErrorKind::Chat, SessionError::Chat(err)) => chat(err),
         _ => Sentence::new("error_unknown"),
     }
+}
+
+fn join(failure: &JoinFailure) -> Sentence {
+    Sentence::new(match failure {
+        JoinFailure::NoRoom => "join_no_room",
+        JoinFailure::Full => "join_full",
+        JoinFailure::ServerSilent => "error_server_unreachable",
+        JoinFailure::IdentityChanged => "join_identity_changed",
+    })
 }
 
 pub fn chat(err: &ChatError) -> Sentence {

@@ -23,7 +23,7 @@ the log (logcat and `coroom.log`).
 | `Sentence`, `Arg` | `id` and positional `args` (text, number or sentence); `with` adds one | `sentence::tests::failures_send_the_sentence_and_keep_the_detail_for_the_log` |
 | `Failure` | A call's error: the sentence for the interface and the detail for the log; from `AccountError`, `FriendError`, `SessionError`, `ChatError` and `String`; `unknown(detail)` is `error_unknown`, for causes the interface cannot act on | same test |
 | `account`, `friend`, `friend_change` | Each `AccountError`, `FriendError` and `FriendChange` | `sentence::tests::every_account_error_has_its_own_sentence`, `sentence::tests::friend_changes_carry_the_name_as_an_argument` |
-| `session`, `chat` | `SessionError` by kind (network, rejected, media, encryption, chat; the rest `error_unknown`) and each `ChatError` | `sentence::tests::session_errors_follow_their_kind` |
+| `session`, `chat` | `SessionError` by kind (network, rejected, media, encryption, chat; the rest `error_unknown`); a `JoinFailure` by its own sentence (no room, full, server silent, identity changed) and each `ChatError` | `sentence::tests::session_errors_follow_their_kind` |
 | `audio`, `relay` | An `AudioIssue` and a `RelayProblem` by kind; their cause goes only to the log | `sentence::tests::audio_and_relay_problems_keep_their_reason_for_the_log` |
 | `warning`, `pad_note` | Each `SessionWarning` (27 kinds); each `PadNote` in the guest's wording, `None` for `Unknown` | `sentence::tests::unnamed_guests_are_a_guest_and_unknown_pad_notes_say_nothing` |
 | `update_text` | Each `UpdateError` | `sentence::tests::update_errors_never_show_their_detail` |

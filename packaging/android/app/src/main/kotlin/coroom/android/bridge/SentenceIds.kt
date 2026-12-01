@@ -5,6 +5,9 @@ import coroom.android.R
 internal val SENTENCE_IDS: Map<String, Int> = mapOf(
     "error_no_decoder" to R.string.error_no_decoder,
     "error_server_unreachable" to R.string.error_server_unreachable,
+    "join_no_room" to R.string.join_no_room,
+    "join_full" to R.string.join_full,
+    "join_identity_changed" to R.string.join_identity_changed,
     "error_certificate" to R.string.error_certificate,
     "error_address" to R.string.error_address,
     "error_credentials" to R.string.error_credentials,
