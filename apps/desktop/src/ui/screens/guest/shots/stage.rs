@@ -129,15 +129,22 @@ pub(crate) fn guest_audio_choose(app: &mut App) {
         default: false,
     };
     app.settings_page.audio_devices = crate::ui::app::Load::Loaded(vec![
-        device("usb-headphones", "Sample headphones"),
-        device("speakers", "Sample speakers"),
+        device(
+            "usb-headphones",
+            crate::ui::shots::sample("Sample headphones", "Auriculares de ejemplo"),
+        ),
+        device(
+            "speakers",
+            crate::ui::shots::sample("Sample speakers", "Altavoces de ejemplo"),
+        ),
     ]);
 }
 
 pub(crate) fn guest_controller_lost(app: &mut App) {
     video(app);
     still(app);
-    let pad = sample_pad(0x1234, 0x5678, "Sample controller", PadKind::Hid, true);
+    let name = crate::ui::shots::sample("Sample controller", "Mando de ejemplo");
+    let pad = sample_pad(0x1234, 0x5678, name, PadKind::Hid, true);
     app.update(Message::Guest(Msg::Pads(vec![pad], PadLink::default())));
     app.toasts.clear();
     app.update(Message::Guest(Msg::Pads(Vec::new(), PadLink::default())));
