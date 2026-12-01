@@ -22,6 +22,7 @@ Texts inside events (errors, notices) come from the logic or the server; texts t
 | `quality` | Estimated link quality: RTT to the host in ms and `excellent`, `good`, `acceptable` or `poor` |
 | `reconnecting` | The connection dropped and is retried: attempt, of how many, wait until the next in ms, why |
 | `reconnected` | The connection is back (`true` through the relay) |
+| `video_stalled` | The host's video stopped arriving while the room goes on (`stalled: true`) or is back (`false`) |
 | `video_codec` | The incoming video codec (`H.264`, `HEVC`, `AV1`) and detail (decoder, profile) |
 | `members` | Who is in the room: id in the room (0 = host), account, display name, avatar version, whether it is this device |
 | `chat` / `chat_history` / `chat_cleared` / `chat_rejected` | A chat message; the history on joining, oldest first; the host cleared the chat; the host rejected a message and why. A message carries the author's id in the room (0 = host), name, Unix time in ms and whether this device wrote it |

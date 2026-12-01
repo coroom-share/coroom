@@ -68,6 +68,9 @@ pub enum UiEvent {
     Reconnected {
         relayed: bool,
     },
+    VideoStalled {
+        stalled: bool,
+    },
     VideoCodec {
         codec: String,
         detail: String,

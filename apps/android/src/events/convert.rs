@@ -110,6 +110,7 @@ pub fn from_session(event: &SessionEvent) -> Option<UiEvent> {
         SessionEvent::Reconnected { path } => UiEvent::Reconnected {
             relayed: *path == Path::Relayed,
         },
+        SessionEvent::VideoStalled(stalled) => UiEvent::VideoStalled { stalled: *stalled },
         SessionEvent::VideoCodec { codec, detail } => UiEvent::VideoCodec {
             codec: codec.to_string(),
             detail: detail.clone(),

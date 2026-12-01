@@ -150,6 +150,10 @@ fn session_events_become_interface_events_and_host_ones_stay_out() {
         Some(UiEvent::Reconnected { relayed: true })
     );
     assert_eq!(
+        from_session(&SessionEvent::VideoStalled(true)),
+        Some(UiEvent::VideoStalled { stalled: true })
+    );
+    assert_eq!(
         from_session(&SessionEvent::Ended(None)),
         Some(UiEvent::Ended { error: None })
     );
