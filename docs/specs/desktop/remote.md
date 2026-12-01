@@ -140,7 +140,9 @@ HDR10 when the host sends them and this computer decodes them.
 - `wait_for_invitation`: `coroom join` without a code opens the signaling with the account, lists
   the invitations that arrive from friends and returns the chosen code (with `first`, the first).
 - `start_guest`: prepares and starts the guest session presenting into `sink`, the decoded image
-  where `output` says. "Software" is applied in the session (it can be undone while running);
+  where `output` says. Errors are `JoinError`: `Refused(JoinFailure)` when the server or the link
+  says why the room cannot be joined (no room, full, server silent, identity changed), shown under
+  the code field; `Other(text)` for the rest. "Software" is applied in the session (it can be undone while running);
   another specific backend (`--decoder`) here.
 - `finish_session` closes the session and returns its summary, or why it ended with an error.
   `Ended { summary, error }`: the latency summary (`None` if there was never a session) and the

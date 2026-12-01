@@ -24,6 +24,7 @@ impl Backend {
             };
             let sink = Box::new(FeedSink::new(Arc::clone(&feed)));
             let started = identity
+                .map_err(crate::remote::JoinError::from)
                 .and_then(|identity| start_guest(identity, &options, sink, output))
                 .map(Live::new);
             let session = match started {
@@ -38,7 +39,10 @@ impl Backend {
                 Err(err) => {
                     tracing::warn!(error = %err, "could not join the room");
                     feed.close();
-                    notify(Message::Event(Event::GuestStarted(Err(err))));
+                    notify(Message::Event(match err {
+                        crate::remote::JoinError::Refused(failure) => Event::JoinFailed(failure),
+                        crate::remote::JoinError::Other(text) => Event::GuestStarted(Err(text)),
+                    }));
                     return;
                 }
             };

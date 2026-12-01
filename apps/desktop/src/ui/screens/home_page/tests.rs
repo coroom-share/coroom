@@ -45,5 +45,6 @@ fn invited(app: &mut App, user: u64, code: &str) {
 }
 
 mod asks;
+mod joining;
 mod page;
 mod tray;

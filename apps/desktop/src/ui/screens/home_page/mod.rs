@@ -26,6 +26,7 @@ use crate::ui::screens::guest;
 use crate::ui::stats;
 use coroom_session::readiness as checks;
 
+pub mod joining;
 mod presence;
 pub(crate) mod shots;
 mod state;

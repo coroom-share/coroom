@@ -54,6 +54,24 @@ of inviting and of **asking to join** a friend's room (`Msg::AskToJoin`): the bu
   with the room open "See my room" works even if the server does not answer. Invite without a room
   goes to Share, which opens it.
 - `room_code(app)`: the open room's code once the server created it.
+
+## joining (`joining.rs`)
+
+Joining errors appear under the code field, never in a dialog; the typed code is kept and shown in
+groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on input).
+
+- `start(app, code)`: remembers the code being joined (`State::joining`) and starts the guest
+  screen; used by Join and by accepting an invitation.
+- `on_failed(app, failure)`: `Event::JoinFailed(JoinFailure)` closes the guest screen, puts the
+  code back in the field and keeps the failure (`State::join_failure`); `sentence(failure)` is at
+  most 8 words: "No room with that code.", "That room is full.", "The server isn't answering.",
+  "The server's identity changed." (an expired code reads as no room: the server cannot tell).
+  Typing clears it.
+- Identity changed shows Accept and Cancel. `accept_identity` (`Msg::AcceptIdentity`) reads the
+  server's current fingerprint (`Effect::ReadIdentity`); `on_identity` (`Event::IdentityRead`)
+  pins it on the account's server, remembers the server (`SaveSettings`) and joins again with the
+  kept code; if it cannot be read, the line says the server is not answering.
+  `Msg::CancelIdentity` clears the line and keeps the code.
 - `on_event(app, event)`: notes what home needs from the events (called by `App` before handling
   them). New friend requests drop into the tray and the gone ones are forgotten; those of the first
   list were already there and show still. If the asked friend closes the room or disconnects there
@@ -142,6 +160,7 @@ child modules use `super::*`.
 |---|---|
 | `state.rs` | Constants, `Leaving`, `State`, `Msg` |
 | `update.rs` | `clean_code`, `server_down`, `can_ask`, `take_asked`, `update`, `room_code`, `on_event` |
+| `joining.rs` | `start`, `on_failed`, `accept_identity`, `on_identity`, `sentence`, `grouped` |
 | `tick.rs` | Invitation times, `tick`, `next_tick`, entry motion, `animating` |
 | `presence.rs` | `sorted_friends`, `activity_badge`, `activity_text` |
 | `view.rs`, `view/*.rs` | `view`, notices and block helpers; share, join, tray, rooms, online |
@@ -153,6 +172,7 @@ child modules use `super::*`.
 - Unit (private items): `home_page/tests/tray.rs` (own room on another device, invitations join,
   dismiss, count down and restart, friends update time), `tests/asks.rs` (activity, asking to join,
   expiry, the asked host's invitation, declines), `tests/page.rs` (share, invite, server down, add
-  friend, own room state).
+  friend, own room state), `tests/joining.rs` (a refused join comes back home with the code and one
+  line; typing clears it; accepting a new identity pins it and joins again; cancel keeps the code).
 - Integration (public API): `apps/desktop/tests/home_codes_and_friends.rs` (room codes are cleaned
   and validated; friends sort online first, open rooms first among them, then by name).

@@ -85,6 +85,8 @@ impl App {
                 effects.extend(guest::on_event(self, event));
                 effects
             }
+            Event::JoinFailed(failure) => home::joining::on_failed(self, failure),
+            Event::IdentityRead(read) => home::joining::on_identity(self, read),
             Event::UpdateChecked { result, at } => self.update_checked(result, at),
             Event::UpdateReport(report) => self.update_report(report),
             Event::ProtocolRejected => self.protocol_rejected(),

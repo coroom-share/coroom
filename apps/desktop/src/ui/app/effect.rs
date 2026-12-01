@@ -112,6 +112,10 @@ pub enum Effect {
         pads: bool,
     },
     AllowRemoteControl,
+    ReadIdentity {
+        url: String,
+        tcp_port: Option<u16>,
+    },
     LoadAudioDevices,
     MicTest(Option<MicTest>),
     CheckUpdates,

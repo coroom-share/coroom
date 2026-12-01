@@ -119,12 +119,33 @@ pub fn wait_for_invitation(
     })
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JoinError {
+    Refused(coroom_session::remote::JoinFailure),
+    Other(String),
+}
+
+impl From<String> for JoinError {
+    fn from(text: String) -> Self {
+        JoinError::Other(text)
+    }
+}
+
+impl std::fmt::Display for JoinError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            JoinError::Refused(failure) => write!(f, "could not join the room: {failure}"),
+            JoinError::Other(text) => f.write_str(text),
+        }
+    }
+}
+
 pub fn start_guest(
     identity: Identity,
     options: &JoinOptions,
     sink: Box<dyn FrameSink>,
     output: DecodeOutput,
-) -> Result<RemoteSession, String> {
+) -> Result<RemoteSession, JoinError> {
     let mut config = remote_config(&options.net)?;
     config.accept_yuv444 = options.yuv444;
     config.accept_hdr = options.hdr;
@@ -134,7 +155,11 @@ pub fn start_guest(
         .with_output(output);
     if decoders.is_empty() {
         tracing::warn!(decoder = ?options.decoder, "no decoder");
-        return Err("this computer does not have that decoder; see `coroom doctor`".to_owned());
+        return Err(
+            "this computer does not have that decoder; see `coroom doctor`"
+                .to_owned()
+                .into(),
+        );
     }
     let available: Vec<String> = decoders
         .available()
@@ -159,8 +184,9 @@ pub fn start_guest(
         session = session.with_guest_audio(audio);
     }
     session.set_software_decoder(software);
-    session
-        .start()
-        .map_err(|err| format!("could not join the room: {err}"))?;
+    session.start().map_err(|err| match err {
+        coroom_session::SessionError::Join(failure) => JoinError::Refused(failure),
+        other => JoinError::Other(format!("could not join the room: {other}")),
+    })?;
     Ok(session)
 }

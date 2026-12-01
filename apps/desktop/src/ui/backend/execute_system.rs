@@ -58,6 +58,12 @@ impl Backend {
                 let readiness = coroom_session::readiness::run(&checks, &input);
                 notify(Message::Readiness(readiness::Msg::Results(readiness)));
             }),
+            Effect::ReadIdentity { url, tcp_port } => self.spawn("identity", move |notify| {
+                let read = account::probe_server(&url, tcp_port)
+                    .map(|probe| probe.fingerprint)
+                    .map_err(|err| err.to_string());
+                notify(Message::Event(Event::IdentityRead(read)));
+            }),
             Effect::AllowRemoteControl => self.spawn("remote-control", |notify| {
                 let answer = coroom_session::readiness::allow_remote_control();
                 notify(Message::Readiness(readiness::Msg::Allowed(answer)));

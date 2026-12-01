@@ -42,6 +42,8 @@ pub struct Leaving {
 pub struct State {
     pub code: String,
     pub code_error: Option<String>,
+    pub joining: Option<String>,
+    pub join_failure: Option<coroom_session::remote::JoinFailure>,
     pub invited_at: HashMap<u64, Instant>,
     pub friends_updated: Option<Instant>,
     pub asked_at: HashMap<u64, Instant>,
@@ -53,6 +55,8 @@ pub struct State {
 pub enum Msg {
     Code(String),
     Join,
+    AcceptIdentity,
+    CancelIdentity,
     Accept(String),
     Ignore(u64),
     Share,

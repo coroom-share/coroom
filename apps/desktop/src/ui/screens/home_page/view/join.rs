@@ -2,16 +2,19 @@ use super::*;
 use iced_widget::column;
 
 pub(super) fn code_input(app: &App, real: bool, enabled: bool) -> Element<'_, Message> {
-    let mut input = text_input(CODE_EXAMPLE, &app.home.code)
+    let shown = joining::grouped(&app.home.code);
+    let mut input = text_input(CODE_EXAMPLE, &shown)
         .padding(Padding::from([(CODE_INPUT_HEIGHT - 28.0) / 2.0, 14.0]))
         .size(CODE_INPUT_TEXT)
         .line_height(LineHeight::Absolute(ui::px(28.0)))
         .font(SEMIBOLD)
-        .class(if app.home.code_error.is_some() {
-            InputClass::Invalid
-        } else {
-            InputClass::Normal
-        });
+        .class(
+            if app.home.code_error.is_some() || app.home.join_failure.is_some() {
+                InputClass::Invalid
+            } else {
+                InputClass::Normal
+            },
+        );
     if real {
         input = input.id("room-code");
         if enabled {
@@ -43,11 +46,16 @@ pub(super) fn join_ticket(
     ]
     .spacing(2);
     let mut notes = Column::new().spacing(space::XXS);
-    if let Some(error) = &app.home.code_error {
+    let error = app
+        .home
+        .code_error
+        .as_deref()
+        .or(app.home.join_failure.map(joining::sentence));
+    if let Some(error) = error {
         notes = notes.push(
             row![
                 icon_with(Icon::CircleAlert, 14.0, SvgClass::Tone(Tone::Error)),
-                text(error.as_str())
+                text(error)
                     .size(type_size::SECONDARY)
                     .class(TextClass::Tone(Tone::Error))
                     .wrapping(Wrapping::WordOrGlyph)
@@ -56,9 +64,12 @@ pub(super) fn join_ticket(
             .align_y(Alignment::Start),
         );
     }
+    if app.home.join_failure == Some(coroom_session::remote::JoinFailure::IdentityChanged) {
+        notes = notes.push(identity_choice(real));
+    }
     if hosting {
         notes = notes.push(hosting_reason());
-    } else if app.home.code_error.is_none() && app.readiness.pending(checks::Side::Guest) {
+    } else if error.is_none() && app.readiness.pending(checks::Side::Guest) {
         notes = notes.push(readiness::pending_line(checks::Side::Guest));
     }
     let field = code_input(app, real, !blocked);
@@ -108,4 +119,23 @@ pub(super) fn join_ticket(
         stub
     };
     ui::ticket_with_height(body, stub, height)
+}
+
+fn identity_choice<'a>(real: bool) -> Element<'a, Message> {
+    row![
+        ui::button_with(
+            Kind::Normal,
+            t!("readiness-accept"),
+            None,
+            real.then(|| on(Msg::AcceptIdentity))
+        ),
+        ui::button_with(
+            Kind::Flat,
+            t!("readiness-cancel"),
+            None,
+            real.then(|| on(Msg::CancelIdentity))
+        ),
+    ]
+    .spacing(space::XS)
+    .into()
 }

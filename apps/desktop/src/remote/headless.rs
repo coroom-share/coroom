@@ -78,7 +78,7 @@ pub fn run_join_headless(
     let sink = Box::new(PresenterSink::new(NullPresenter::new()));
     let session = match start_guest(identity, options, sink, DecodeOutput::Gpu { vulkan: None }) {
         Ok(session) => session,
-        Err(err) => return Ended::failed(err),
+        Err(err) => return Ended::failed(err.to_string()),
     };
     let printer = print_events(&session, json);
     let player = script.map(|script| {

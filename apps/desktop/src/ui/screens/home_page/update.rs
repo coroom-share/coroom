@@ -33,6 +33,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
         Msg::Code(text) => {
             app.home.code = clean_code(&text);
             app.home.code_error = None;
+            app.home.join_failure = None;
             Vec::new()
         }
         Msg::Join => {
@@ -49,7 +50,12 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
                 return Vec::new();
             }
             app.home.code.clear();
-            guest::start(app, code)
+            joining::start(app, code)
+        }
+        Msg::AcceptIdentity => joining::accept_identity(app),
+        Msg::CancelIdentity => {
+            app.home.join_failure = None;
+            Vec::new()
         }
         Msg::Accept(code) => {
             if server_down(app) || app.host.is_open() || app.guest.is_some() {
@@ -57,7 +63,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
             }
             app.invitations.retain(|invitation| invitation.code != code);
             prune_times(app);
-            guest::start(app, code)
+            joining::start(app, code)
         }
         Msg::Ignore(user) => {
             let now = app.now;
