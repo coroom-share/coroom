@@ -56,7 +56,7 @@ pub fn banner<'a, M: Clone + 'a>(
 pub fn toast<'a, M: 'a>(tone: Tone, message: impl text::IntoFragment<'a>) -> Element<'a, M> {
     let svg = match tone {
         Tone::Neutral => SvgClass::Overlay,
-        tone => SvgClass::Tone(tone),
+        tone => SvgClass::OverlayTone(tone),
     };
     container(
         row![

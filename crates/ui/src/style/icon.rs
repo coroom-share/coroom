@@ -2,7 +2,7 @@ use iced_core::{Background, Color};
 use iced_widget::{progress_bar, rule, svg};
 
 use super::{Theme, outline, rounded};
-use crate::theme::Tone;
+use crate::theme::{Tone, WHITE, graphic_on_all};
 use crate::tokens::radius;
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -15,6 +15,7 @@ pub enum SvgClass {
     OnDestructive,
     Tone(Tone),
     Overlay,
+    OverlayTone(Tone),
     Disabled,
 }
 
@@ -35,6 +36,13 @@ impl svg::Catalog for Theme {
             SvgClass::OnDestructive => p.on_destructive,
             SvgClass::Tone(tone) => self.tone(tone).text,
             SvgClass::Overlay => p.overlay_text,
+            SvgClass::OverlayTone(tone) => graphic_on_all(
+                self.tone(tone).solid,
+                &[
+                    WHITE.mix(p.overlay, p.overlay_alpha),
+                    p.window.mix(p.overlay, 0.96),
+                ],
+            ),
             SvgClass::Disabled => p.text_disabled,
         };
         svg::Style {

@@ -80,6 +80,7 @@ fn controls_show_on_their_planes_with_any_accent() {
             fields::editors(&mut failures, &theme);
             fields::outline(&mut failures, &theme);
             icons::disabled_buttons(&mut failures, &theme);
+            icons::overlay_tones(&mut failures, &theme);
         }
     }
     assert!(

@@ -69,7 +69,7 @@ pub(super) fn own_pad_view<'a>(app: &'a App, state: &State) -> Option<Element<'a
         ),
         None => (Icon::Gamepad, None),
     };
-    let class = color.map_or(SvgClass::Overlay, |_| SvgClass::Tone(status.tone));
+    let class = color.map_or(SvgClass::Overlay, |_| SvgClass::OverlayTone(status.tone));
     let mut line = text(status.text)
         .size(type_size::CAPTION)
         .wrapping(Wrapping::WordOrGlyph)
