@@ -2,4 +2,7 @@
 <resources>
     <string name="ticket_join_invitation">Entrar en la sala de %1$s</string>
     <string name="ticket_join_own">Entrar en tu sala de %1$s</string>
+    <string name="rail_mic">Micrófono</string>
+    <string name="rail_video">Vídeo</string>
+    <string name="rail_keyboard">Teclado</string>
 </resources>

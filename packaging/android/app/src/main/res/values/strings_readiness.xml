@@ -2,4 +2,7 @@
 <resources>
     <string name="ticket_join_invitation">Join %1$s’s room</string>
     <string name="ticket_join_own">Join your room on %1$s</string>
+    <string name="rail_mic">Microphone</string>
+    <string name="rail_video">Video</string>
+    <string name="rail_keyboard">Keyboard</string>
 </resources>

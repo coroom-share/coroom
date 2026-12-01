@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -50,23 +51,23 @@ internal fun RoomRail(state: RoomUiState, actions: RoomActions, modifier: Modifi
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(gap),
         ) {
-            RailButton(
+            RailToggle(
                 icon = if (state.micMuted) R.drawable.ic_mic_off else R.drawable.ic_mic,
-                description = stringResource(if (state.micMuted) R.string.rail_mic_unmute else R.string.rail_mic_mute),
-                active = !state.micMuted,
+                description = stringResource(R.string.rail_mic),
+                checked = !state.micMuted,
                 onClick = actions.onToggleMic,
             )
-            RailButton(
+            RailToggle(
                 icon = if (state.videoOff) R.drawable.ic_monitor_off else R.drawable.ic_monitor,
-                description = stringResource(if (state.videoOff) R.string.rail_video_on else R.string.rail_video_off),
-                active = state.videoOff,
+                description = stringResource(R.string.rail_video),
+                checked = !state.videoOff,
                 onClick = actions.onToggleVideo,
             )
             val paused = stringResource(R.string.rail_paused_without_video)
-            RailButton(
+            RailToggle(
                 icon = R.drawable.ic_keyboard,
-                description = if (state.videoOff) paused else stringResource(if (state.keyboardVisible) R.string.rail_keyboard_hide else R.string.rail_keyboard_show),
-                active = state.keyboardVisible,
+                description = if (state.videoOff) paused else stringResource(R.string.rail_keyboard),
+                checked = state.keyboardVisible,
                 onClick = actions.onToggleKeyboard,
                 enabled = !state.videoOff,
             )
@@ -113,20 +114,33 @@ private fun RailButton(
     @DrawableRes icon: Int,
     description: String,
     onClick: () -> Unit,
-    active: Boolean = false,
     enabled: Boolean = true,
-    colors: IconButtonColors? = null,
+    colors: IconButtonColors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+) {
+    IconButton(onClick = onClick, enabled = enabled, colors = colors) {
+        CoroomIcon(icon, contentDescription = description, tint = LocalContentColor.current)
+    }
+}
+
+@Composable
+private fun RailToggle(
+    @DrawableRes icon: Int,
+    description: String,
+    checked: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val buttonColors = colors ?: if (active) {
-        IconButtonDefaults.filledIconButtonColors(
-            containerColor = scheme.primaryContainer,
-            contentColor = scheme.onPrimaryContainer,
-        )
-    } else {
-        IconButtonDefaults.iconButtonColors(contentColor = scheme.onSurface)
-    }
-    IconButton(onClick = onClick, enabled = enabled, colors = buttonColors) {
+    IconToggleButton(
+        checked = checked,
+        onCheckedChange = { onClick() },
+        enabled = enabled,
+        colors = IconButtonDefaults.iconToggleButtonColors(
+            contentColor = scheme.onSurface,
+            checkedContainerColor = scheme.primaryContainer,
+            checkedContentColor = scheme.onPrimaryContainer,
+        ),
+    ) {
         CoroomIcon(icon, contentDescription = description, tint = LocalContentColor.current)
     }
 }
