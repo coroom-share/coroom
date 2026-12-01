@@ -13,7 +13,11 @@ val CoroomTypography = Typography(
     headlineMedium = Base.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
     headlineSmall = Base.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
     titleLarge = Base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+    titleMedium = Base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     titleSmall = Base.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+    labelLarge = Base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    labelMedium = Base.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+    labelSmall = Base.labelSmall.copy(fontWeight = FontWeight.SemiBold),
 )
 
 private const val TABULAR_FIGURES = "tnum"
