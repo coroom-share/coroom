@@ -18,6 +18,7 @@ home-join-text = The host gives it to you.
 home-code-length = The code has { $length } characters
 home-code-invalid = Codes have no “0”, “1”, “I” or “O”.
 home-enter = Join
+home-code-placeholder = Code, e.g. R4W 8TX
 
 home-room-closed = Your room is closed
 home-room-opening = Opening your room…

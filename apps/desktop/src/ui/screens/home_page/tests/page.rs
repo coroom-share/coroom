@@ -115,3 +115,14 @@ fn a_disabled_join_says_why_next_to_it() {
         Some(t!("home-offline-reason"))
     );
 }
+
+#[test]
+fn a_typed_code_drops_the_group_gap_and_keeps_the_cursor_at_the_end() {
+    let mut app = main_app();
+    assert_eq!(
+        app.update(Message::Home(Msg::Code("w3r n7".into()))),
+        [Effect::CursorToEnd(CODE_INPUT_ID)]
+    );
+    assert_eq!(app.home.code, "W3RN7");
+    assert_eq!(ui::code_groups(&app.home.code).join(" "), "W3R N7");
+}

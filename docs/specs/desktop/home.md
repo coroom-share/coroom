@@ -22,14 +22,18 @@ of inviting and of **asking to join** a friend's room (`Msg::AskToJoin`): the bu
 - `INVITATIONS_SHOWN` (3): invitations visible at once (the newest). `ONLINE_SHOWN` (12): connected
   friends in "Online" (the rest in Friends). `ROOM_SEATS` (5): people seats that fit in the
   "your room" row (more are counted). `ROOM_SEAT`: their size, the room row's with the name below.
-- `CODE_EXAMPLE` (`R4W 8TX`): the field placeholder, any code shaped like a room code, in groups of
-  three as read elsewhere in the app; spaces are ignored when typing (`clean_code`).
+- `CODE_INPUT_ID` (`room-code`): the code field's id. Its placeholder says what goes there ("Code,
+  e.g. R4W 8TX") at body size, so it does not read as a code already typed; a typed code shows in
+  semibold in groups of three as read elsewhere in the app (spaces are ignored when typing,
+  `clean_code`), and each keystroke puts the cursor back at the end (`Effect::CursorToEnd`), past
+  the gap between groups.
 - `CODE_INPUT_MAX` (280): maximum width of the code field (in a narrow window the ticket takes the
   whole width and the field need not). `HERO_ROW_FROM` (840): content width from which the two top
   blocks go side by side; below that the code ticket would not fit in its 2/5. `BLOCK_PADDING`:
   inner margin of both blocks, sides and a bit less top and bottom (the first view fits without
   scrolling in the startup window). `JOIN_HEADER`: height of the ticket title and explanation, one
-  line each. `CODE_INPUT_HEIGHT` (44), `CODE_INPUT_TEXT` (22): code field height and text size.
+  line each. `CODE_INPUT_HEIGHT` (36, a control), `CODE_INPUT_TEXT` (22): code field height and the
+  typed code's text size.
   `SECTION_GAP`: air above each page section (more than under its title).
 - `Leaving { invitation, received, since }`: an invitation leaving the tray (expired or dismissed)
   and folding with its height: when it arrived (for the frozen countdown) and when it began to go.

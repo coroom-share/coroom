@@ -34,7 +34,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
             app.home.code = clean_code(&text);
             app.home.code_error = None;
             app.home.join_failure = None;
-            Vec::new()
+            vec![Effect::CursorToEnd(CODE_INPUT_ID)]
         }
         Msg::Join => {
             if server_down(app) || app.host.is_open() || app.guest.is_some() {

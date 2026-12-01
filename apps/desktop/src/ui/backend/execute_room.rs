@@ -54,7 +54,7 @@ impl Backend {
                     crate::ui::screens::settings::Msg::SoundPicked(event, picked),
                 ));
             }),
-            Effect::FocusChat(_) => {}
+            Effect::FocusChat(_) | Effect::CursorToEnd(_) => {}
             Effect::SetVoiceMuted {
                 host,
                 source,

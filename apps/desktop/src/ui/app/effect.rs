@@ -39,6 +39,7 @@ pub enum Effect {
     SendChat(String),
     ClearChat,
     FocusChat(bool),
+    CursorToEnd(&'static str),
     ChatNotify {
         title: String,
         body: String,

@@ -103,23 +103,26 @@ impl Ready {
     }
 
     pub(crate) fn focus_chat(&mut self, on: bool) {
-        use iced_core::widget::operation::{Operation, focusable};
+        use iced_core::widget::operation::focusable;
+        self.operate(if on {
+            Box::new(focusable::focus(iced_core::widget::Id::new(chat::INPUT_ID)))
+        } else {
+            Box::new(focusable::unfocus())
+        });
+        if on {
+            self.release_game_keys();
+        }
+    }
+
+    fn operate(&mut self, mut op: Box<dyn iced_core::widget::Operation>) {
         let mut interface = UserInterface::build(
             self.app.view(),
             self.viewport.logical_size(),
             std::mem::take(&mut self.cache),
             &mut self.renderer,
         );
-        let mut op: Box<dyn Operation> = if on {
-            Box::new(focusable::focus(iced_core::widget::Id::new(chat::INPUT_ID)))
-        } else {
-            Box::new(focusable::unfocus())
-        };
         interface.operate(&self.renderer, op.as_mut());
         self.cache = interface.into_cache();
-        if on {
-            self.release_game_keys();
-        }
         self.window.request_redraw();
     }
 
@@ -160,6 +163,11 @@ impl Ready {
                     self.quit = true;
                 }
                 Effect::FocusChat(on) => self.focus_chat(on),
+                Effect::CursorToEnd(id) => self.operate(Box::new(
+                    iced_core::widget::operation::text_input::move_cursor_to_end(
+                        iced_core::widget::Id::new(id),
+                    ),
+                )),
                 Effect::SetImmersive(on) => {
                     if let Some(input) = self.input.as_mut() {
                         let actions = input.capture.set_immersive(on);

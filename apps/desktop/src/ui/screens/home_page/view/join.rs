@@ -2,12 +2,18 @@ use super::*;
 use iced_widget::column;
 
 pub(super) fn code_input(app: &App, real: bool, enabled: bool) -> Element<'_, Message> {
+    let typed = !app.home.code.is_empty();
     let shown = joining::grouped(&app.home.code);
-    let mut input = text_input(CODE_EXAMPLE, &shown)
+    let (size, font) = if typed {
+        (CODE_INPUT_TEXT, SEMIBOLD)
+    } else {
+        (type_size::BODY, coroom_ui::font::UI)
+    };
+    let mut input = text_input(t!("home-code-placeholder"), &shown)
         .padding(Padding::from([(CODE_INPUT_HEIGHT - 28.0) / 2.0, 14.0]))
-        .size(CODE_INPUT_TEXT)
+        .size(size)
         .line_height(LineHeight::Absolute(ui::px(28.0)))
-        .font(SEMIBOLD)
+        .font(font)
         .class(
             if app.home.code_error.is_some() || app.home.join_failure.is_some() {
                 InputClass::Invalid
@@ -16,7 +22,7 @@ pub(super) fn code_input(app: &App, real: bool, enabled: bool) -> Element<'_, Me
             },
         );
     if real {
-        input = input.id("room-code");
+        input = input.id(CODE_INPUT_ID);
         if enabled {
             input = input
                 .on_input(|value| on(Msg::Code(value)))

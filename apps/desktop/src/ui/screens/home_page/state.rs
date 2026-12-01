@@ -10,7 +10,7 @@ pub(super) const ROOM_SEATS: usize = 5;
 
 pub(super) const ROOM_SEAT: f32 = seat::ROW;
 
-pub(super) const CODE_EXAMPLE: &str = "R4W 8TX";
+pub(super) const CODE_INPUT_ID: &str = "room-code";
 
 pub(super) const CODE_INPUT_MAX: f32 = 280.0;
 
@@ -25,7 +25,7 @@ pub(super) const BLOCK_PADDING: Padding = Padding {
 
 pub(super) const JOIN_HEADER: f32 = 24.0 + 2.0 + 18.0;
 
-pub(super) const CODE_INPUT_HEIGHT: f32 = 44.0;
+pub(super) const CODE_INPUT_HEIGHT: f32 = size::CONTROL;
 
 pub(super) const SECTION_GAP: f32 = space::XL;
 
