@@ -119,7 +119,8 @@ groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on inp
   shrinks). `block_filler`: what separates a block's top from its foot (a growing gap when the block
   fills a given height, nothing otherwise). `spaced`: content with air above.
 - `share_block` (`view/share.rs`): without someone else's room, share the screen with the own room's
-  seat row in the middle and its state in words and the main button at the foot; inside someone
+  seat row in the middle (while the screen is shared, the live label beside the title and the
+  card's 1.5 px live border, as `docs/development/design-components.md` sets) and its state in words and the main button at the foot; inside someone
   else's room it says where you are and offers to go back. `room_state(app)`: the own room's lamp and
   sentence (closed, opening, open). `room_seats`: the "your room" seat row with each name below,
   yours first as "You"; closed, the others free and numbered (a free seat is someone you can invite);

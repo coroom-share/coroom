@@ -19,3 +19,14 @@ fn the_preview_only_works_while_it_is_on_screen() {
         [Effect::PreviewVisible(true)]
     );
 }
+
+#[test]
+fn home_shows_the_live_pill_only_while_sharing() {
+    let mut app = app();
+    assert!(live_pill(&app).is_none());
+    shots::host_room(&mut app);
+    assert!(app.sharing_screen());
+    assert!(live_pill(&app).is_some());
+    app.host.motion.live_since = None;
+    assert!(live_pill(&app).is_none());
+}

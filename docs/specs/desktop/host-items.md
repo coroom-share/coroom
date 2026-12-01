@@ -26,6 +26,12 @@ relative to `apps/desktop/src/ui/screens/`, integration tests to `apps/desktop/`
   `tests/host_share.rs::sharing_a_window_sends_every_app_but_the_removed_ones`,
   `tests/host_share_audio.rs::a_window_without_per_app_audio_sends_the_system_mix`.
 
+## view
+
+- `live_pill(app)`: the live label, a pill filled with the live red, white text and the time
+  shared so far ("Live · 12:04"), the same in the room and on Home; `None` while nothing leaves this
+  computer. Test `host/tests/preview.rs::home_shows_the_live_pill_only_while_sharing`.
+
 ## codecs (`codecs.rs`)
 
 Also used by the Video page of Settings, so both show the same texts.

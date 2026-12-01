@@ -26,22 +26,30 @@ pub(super) fn live_glow(app: &App) -> f32 {
     })
 }
 
-pub(super) fn live_tag<'a>(seconds: u64) -> Element<'a, Message> {
+pub(super) fn live_tag<'a>(seconds: u64, glow: f32) -> Element<'a, Message> {
     let line = |elapsed: String| -> Element<'a, Message> {
         row![
             ui::badge_text(t!("host-live").to_owned()).wrapping(Wrapping::None),
+            ui::badge_text("·".to_owned()).wrapping(Wrapping::None),
             ui::badge_text(elapsed).wrapping(Wrapping::None),
         ]
-        .spacing(6)
+        .spacing(4)
         .align_y(Alignment::Center)
         .into()
     };
-    ui::status_badge_steady(
-        Tone::Live,
-        line(stats::elapsed(seconds)),
+    container(ui::steady(
         [line(stats::elapsed_widest(seconds).to_owned())],
-        false,
-    )
+        line(stats::elapsed(seconds)),
+    ))
+    .padding(Padding::from([3.0, 10.0]))
+    .class(ContainerClass::LiveTag { glow })
+    .into()
+}
+
+pub(crate) fn live_pill<'a>(app: &App) -> Option<Element<'a, Message>> {
+    let since = app.host.motion.live_since?;
+    let seconds = app.now.saturating_duration_since(since).as_secs();
+    Some(live_tag(seconds, live_glow(app)))
 }
 
 pub(super) const PREVIEW_FRAME: f32 = 5.0;

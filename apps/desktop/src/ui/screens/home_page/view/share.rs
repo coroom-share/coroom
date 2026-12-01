@@ -41,8 +41,12 @@ pub(super) fn share_block(app: &App, real: bool, height: Length) -> Element<'_, 
                             t!("home-share-text")
                         },
                     ));
-            if app.sharing_screen() {
-                header = header.push(ui::status_badge(Tone::Live, t!("home-room-live")));
+            if let Some(label) = app
+                .sharing_screen()
+                .then(|| crate::ui::screens::host::live_pill(app))
+                .flatten()
+            {
+                header = header.push(label);
             }
             let (tone, text) = room_state(app);
             let state: Element<'_, Message> = if blocked {
@@ -86,7 +90,10 @@ pub(super) fn share_block(app: &App, real: bool, height: Length) -> Element<'_, 
         .padding(BLOCK_PADDING)
         .width(Length::Fill)
         .height(height)
-        .class(ContainerClass::Card)
+        .class(ContainerClass::CardLive {
+            live: if app.sharing_screen() { 1.0 } else { 0.0 },
+            glow: 0.0,
+        })
         .into()
 }
 

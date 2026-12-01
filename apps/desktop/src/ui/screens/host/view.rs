@@ -31,6 +31,7 @@ use guest_row::*;
 pub use header::*;
 use invite::*;
 use live::*;
+pub(crate) use live::live_pill;
 use own_row::*;
 use pad::*;
 pub use people::*;

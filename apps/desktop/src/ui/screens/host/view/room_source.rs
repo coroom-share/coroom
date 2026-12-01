@@ -94,7 +94,11 @@ pub(super) fn room_source_card<'a>(app: &'a App, room: &'a Room) -> Element<'a, 
             .into()
         });
     let seconds = live_seconds(app);
-    let pilot = ui::reserve([live_tag(seconds.unwrap_or(0))], seconds.map(live_tag));
+    let glow = live_glow(app);
+    let pilot = ui::reserve(
+        [live_tag(seconds.unwrap_or(0), 0.0)],
+        seconds.map(|seconds| live_tag(seconds, glow)),
+    );
     let title: Element<'a, Message> = if narrow {
         ui::strong(title).wrapping(Wrapping::WordOrGlyph).into()
     } else {
