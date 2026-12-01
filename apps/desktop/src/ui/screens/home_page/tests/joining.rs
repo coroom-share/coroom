@@ -49,28 +49,12 @@ fn typing_clears_the_failure_and_codes_group_in_threes() {
 }
 
 #[test]
-fn accepting_a_new_identity_pins_it_and_joins_again() {
-    let mut app = joined(JoinFailure::IdentityChanged);
-    let effects = app.update(Message::Home(Msg::AcceptIdentity));
-    assert!(matches!(effects.as_slice(), [Effect::ReadIdentity { .. }]));
-    let effects = app.update(Message::Event(Event::IdentityRead(Ok("ab".repeat(32)))));
-    let server = &app.account.as_ref().expect("account").server;
-    assert_eq!(
-        server.fingerprint.as_deref(),
-        Some("ab".repeat(32).as_str())
-    );
-    assert_eq!(app.settings.servers.first(), Some(server));
-    assert!(effects.contains(&Effect::SaveSettings));
-    assert!(effects.contains(&Effect::Join("W3RN7P".to_owned())));
-}
-
-#[test]
-fn cancel_or_an_unreadable_identity_keep_the_code() {
-    let mut app = joined(JoinFailure::IdentityChanged);
-    app.update(Message::Home(Msg::CancelIdentity));
-    assert_eq!(app.home.join_failure, None);
+fn a_changed_identity_shows_only_its_sentence() {
+    let app = joined(JoinFailure::IdentityChanged);
+    assert_eq!(app.home.join_failure, Some(JoinFailure::IdentityChanged));
     assert_eq!(app.home.code, "W3RN7P");
-    let mut app = joined(JoinFailure::IdentityChanged);
-    app.update(Message::Event(Event::IdentityRead(Err("down".to_owned()))));
-    assert_eq!(app.home.join_failure, Some(JoinFailure::ServerSilent));
+    assert_eq!(
+        flow::sentence(JoinFailure::IdentityChanged),
+        t!("readiness-join-identity")
+    );
 }

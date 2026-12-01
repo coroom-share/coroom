@@ -52,11 +52,6 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
             app.home.code.clear();
             joining::start(app, code)
         }
-        Msg::AcceptIdentity => joining::accept_identity(app),
-        Msg::CancelIdentity => {
-            app.home.join_failure = None;
-            Vec::new()
-        }
         Msg::Accept(code) => {
             if server_down(app) || app.host.is_open() || app.guest.is_some() {
                 return Vec::new();

@@ -33,36 +33,3 @@ pub fn on_failed(app: &mut App, failure: JoinFailure) -> Vec<Effect> {
     app.home.join_failure = Some(failure);
     effects
 }
-
-pub fn accept_identity(app: &mut App) -> Vec<Effect> {
-    match &app.account {
-        Some(account) => vec![Effect::ReadIdentity {
-            url: account.server.url.clone(),
-            tcp_port: account.server.tcp_port,
-        }],
-        None => Vec::new(),
-    }
-}
-
-pub fn on_identity(app: &mut App, read: Result<String, String>) -> Vec<Effect> {
-    let Some(account) = app.account.as_mut() else {
-        return Vec::new();
-    };
-    match read {
-        Ok(fingerprint) => {
-            account.server.fingerprint = Some(fingerprint);
-            let server = account.server.clone();
-            app.settings.remember_server(server);
-            let mut effects = vec![Effect::SaveSettings];
-            let code = app.home.code.clone();
-            app.home.code.clear();
-            effects.extend(start(app, code));
-            effects
-        }
-        Err(err) => {
-            tracing::info!(error = %err, "the server's identity could not be read");
-            app.home.join_failure = Some(JoinFailure::ServerSilent);
-            Vec::new()
-        }
-    }
-}

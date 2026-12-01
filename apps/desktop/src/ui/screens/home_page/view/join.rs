@@ -64,9 +64,6 @@ pub(super) fn join_ticket(
             .align_y(Alignment::Start),
         );
     }
-    if app.home.join_failure == Some(coroom_session::remote::JoinFailure::IdentityChanged) {
-        notes = notes.push(identity_choice(real));
-    }
     if hosting {
         notes = notes.push(hosting_reason());
     } else if error.is_none() && app.readiness.pending(checks::Side::Guest) {
@@ -129,23 +126,4 @@ pub(super) fn join_ticket(
         Some(notes) => ui::ticket_with_footer(body, stub, notes, height),
         None => ui::ticket_with_height(body, stub, height),
     }
-}
-
-fn identity_choice<'a>(real: bool) -> Element<'a, Message> {
-    row![
-        ui::button_with(
-            Kind::Normal,
-            t!("readiness-accept"),
-            None,
-            real.then(|| on(Msg::AcceptIdentity))
-        ),
-        ui::button_with(
-            Kind::Flat,
-            t!("readiness-cancel"),
-            None,
-            real.then(|| on(Msg::CancelIdentity))
-        ),
-    ]
-    .spacing(space::XS)
-    .into()
 }

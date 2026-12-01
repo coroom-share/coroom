@@ -55,8 +55,6 @@ pub struct State {
 pub enum Msg {
     Code(String),
     Join,
-    AcceptIdentity,
-    CancelIdentity,
     Accept(String),
     Ignore(u64),
     Share,

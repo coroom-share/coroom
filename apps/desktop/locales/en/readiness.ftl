@@ -41,5 +41,3 @@ readiness-join-no-room = No room with that code.
 readiness-join-full = That room is full.
 readiness-join-silent = The server isn’t answering.
 readiness-join-identity = The server’s identity changed.
-readiness-accept = Accept
-readiness-cancel = Cancel

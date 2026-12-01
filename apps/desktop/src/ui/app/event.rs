@@ -72,7 +72,6 @@ pub enum Event {
     VideoChanged(Result<(), String>),
     GuestStarted(Result<Arc<VideoFeed>, String>),
     JoinFailed(coroom_session::remote::JoinFailure),
-    IdentityRead(Result<String, String>),
     Guest(SessionEvent),
     GuestStats(Box<guest::Stats>),
     GuestEnded(Option<GuestEnd>),
