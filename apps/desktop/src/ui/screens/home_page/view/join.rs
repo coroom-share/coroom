@@ -92,8 +92,7 @@ pub(super) fn join_ticket(
         notes = notes.push(readiness::pending_line(checks::Side::Guest));
     }
     let field = code_input(app, real, !blocked);
-    let footer =
-        !wide && (error.is_some() || why.is_some() || pending);
+    let footer = !wide && (error.is_some() || why.is_some() || pending);
     let (notes, below) = if footer {
         (Column::new(), Some(notes))
     } else {

@@ -25,7 +25,6 @@ home-room-opening = Opening your room…
 home-room-open-empty = Your room is open, no guests yet
 home-room-open-one = Your room is open with 1 guest
 home-room-open-many = Your room is open with { $count } guests
-home-room-live = Live
 home-you = You
 home-visiting = You’re in { $name }’s room
 home-visiting-unknown = You’re in a room

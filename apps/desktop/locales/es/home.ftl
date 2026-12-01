@@ -25,7 +25,6 @@ home-room-opening = Abriendo tu sala…
 home-room-open-empty = Tu sala está abierta, todavía sin invitados
 home-room-open-one = Tu sala está abierta con 1 invitado
 home-room-open-many = Tu sala está abierta con { $count } invitados
-home-room-live = En vivo
 home-you = Tú
 home-visiting = Estás en la sala de { $name }
 home-visiting-unknown = Estás en una sala
