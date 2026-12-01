@@ -58,3 +58,26 @@ fn a_changed_identity_shows_only_its_sentence() {
         t!("readiness-join-identity")
     );
 }
+
+#[test]
+fn the_advisory_line_stays_beside_the_reason_join_is_disabled() {
+    use coroom_session::readiness::{Check, CheckState, Failure, Readiness};
+    let mut app = app();
+    signed_in(&mut app, Page::Home);
+    let failed = CheckState::Failed(Failure::NoVideoDecoder);
+    app.update(Message::Readiness(crate::ui::readiness::Msg::Results(
+        Readiness {
+            states: vec![(Check::VideoDecoder, failed)],
+        },
+    )));
+    assert!(
+        view::join_reason(&app).is_some(),
+        "an empty code disables Join"
+    );
+    assert!(
+        view::join_advisory(&app),
+        "the failed Join check still shows"
+    );
+    app.home.join_failure = Some(JoinFailure::NoRoom);
+    assert!(!view::join_advisory(&app), "a join error takes the line");
+}

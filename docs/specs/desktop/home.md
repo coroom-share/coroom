@@ -61,6 +61,10 @@ of inviting and of **asking to join** a friend's room (`Msg::AskToJoin`): the bu
 
 ## joining (`joining.rs`)
 
+The Join card's advisory line ("Pending items. Open diagnostics", `join_advisory`: a failed Join
+check and no code or join error) shows together with the reason Join is disabled, never instead
+of it.
+
 Joining errors appear under the code field, never in a dialog, on a line as wide as the card
 (`ui::ticket_with_footer`, also used by the advisory line); the typed code is kept and shown in
 groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on input).
@@ -181,6 +185,7 @@ child modules use `super::*`.
   dismiss, count down and restart, friends update time), `tests/asks.rs` (activity, asking to join,
   expiry, the asked host's invitation, declines), `tests/page.rs` (share, invite, server down, add
   friend, own room state), `tests/joining.rs` (a refused join comes back home with the code and one
-  line; typing clears it; a changed identity shows only its sentence).
+  line; typing clears it; a changed identity shows only its sentence; the advisory line stays beside
+  the reason Join is disabled).
 - Integration (public API): `apps/desktop/tests/home_codes_and_friends.rs` (room codes are cleaned
   and validated; friends sort online first, open rooms first among them, then by name).

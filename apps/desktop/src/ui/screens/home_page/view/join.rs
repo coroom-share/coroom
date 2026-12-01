@@ -44,6 +44,12 @@ pub(crate) fn join_reason(app: &App) -> Option<String> {
     })
 }
 
+pub(crate) fn join_advisory(app: &App) -> bool {
+    app.home.code_error.is_none()
+        && app.home.join_failure.is_none()
+        && app.readiness.pending(checks::Side::Guest)
+}
+
 pub(super) fn join_ticket(
     app: &App,
     real: bool,
@@ -83,10 +89,11 @@ pub(super) fn join_ticket(
         );
     }
     let why = join_reason(app);
-    let pending = error.is_none() && app.readiness.pending(checks::Side::Guest);
+    let pending = join_advisory(app);
     if let Some(why) = why.clone() {
         notes = notes.push(reason(why));
-    } else if pending {
+    }
+    if pending {
         notes = notes.push(readiness::pending_line(checks::Side::Guest));
     }
     let field = code_input(app, real, !blocked);
