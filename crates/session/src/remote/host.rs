@@ -21,6 +21,7 @@ mod room_leave;
 mod room_signal;
 mod run;
 mod send;
+mod server_loss;
 mod setup;
 mod sound;
 mod stall;

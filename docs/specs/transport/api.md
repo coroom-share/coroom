@@ -132,7 +132,7 @@ Signalling client: WebTransport session `/signal` with the coroom server.
 
 - `SignalClient::connect(server_url, token, endpoint, trust)` opens a QUIC connection (ALPN `h3`) **from the same `Endpoint`** as the media, establishes the WebTransport session (internal module `webtransport`), opens its bidirectional stream and sends `Auth` with the protocol version, the account session token (or the development one, if the server is in that mode) and the public key of the `Endpoint` identity, which the server requires to be linked to the token's user. The server replies `Observed` with the source address (the reflexive candidate for NAT opening) or `Error` (→ `TransportError::Rejected`); anything else is `unexpected reply to Auth`.
 - Resolved addresses are canonicalised; with an IPv4-only socket, IPv6 addresses are dropped. All addresses are tried at once, staggered.
-- `SignalSender`: cloneable send half; `send(message)` encodes and queues (waits if the queue is full; `Closed` if the writer is gone).
+- `SignalSender`: cloneable send half; `send(message)` encodes and queues (waits if the queue is full; `Closed` if the writer is gone). Clones share one writer slot: `adopt(other)` moves every clone onto `other`'s connection (the host after the server comes back).
 - `SignalClient`: `observed()` (source address seen by the server: reflexive candidate), `server_addr()` (server address reached; the relay listens on that same UDP socket), `sender()`, `send(message)`, `next_event()` (next server message; `None` if the session closed cleanly, `Closed` if it closed mid-message; cancel-safe without losing data), `rtt()` (smoothed RTT of the QUIC connection with the server), `close()` (closes the session).
 
 ## signal::url

@@ -1,4 +1,5 @@
 use std::net::SocketAddr;
+use std::sync::{Arc, Mutex, PoisonError};
 
 use tokio::sync::mpsc;
 
@@ -18,16 +19,33 @@ pub use url::{SIGNAL_PATH, ServerUrl};
 
 #[derive(Debug, Clone)]
 pub struct SignalSender {
-    tx: mpsc::Sender<Vec<u8>>,
+    tx: Arc<Mutex<mpsc::Sender<Vec<u8>>>>,
 }
 
 impl SignalSender {
+    fn new(tx: mpsc::Sender<Vec<u8>>) -> Self {
+        Self {
+            tx: Arc::new(Mutex::new(tx)),
+        }
+    }
+
     pub async fn send(&self, message: &SignalMessage) -> Result<(), TransportError> {
         let frame = codec::encode(message)?;
-        self.tx
-            .send(frame)
-            .await
-            .map_err(|_| TransportError::Closed)
+        let tx = self
+            .tx
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        tx.send(frame).await.map_err(|_| TransportError::Closed)
+    }
+
+    pub fn adopt(&self, other: &SignalSender) {
+        let tx = other
+            .tx
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        *self.tx.lock().unwrap_or_else(PoisonError::into_inner) = tx;
     }
 }
 
@@ -82,9 +100,7 @@ impl SignalClient {
         .await?;
         let session = Session::connect(connection, &url.authority, &url.path).await?;
         let (send, recv) = session.open_bi().await?;
-        let sender = SignalSender {
-            tx: spawn_writer(send),
-        };
+        let sender = SignalSender::new(spawn_writer(send));
         sender
             .send(&SignalMessage::Auth {
                 protocol_version: PROTOCOL_VERSION,

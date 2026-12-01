@@ -171,7 +171,9 @@ plays game audio and voices and talks when allowed.
   done: in TLS 1.3 the client finishes before the server validates its certificate), announces
   candidates, builds `Room`, replays the backlog and runs the event loop; closes endpoint and
   signaling at the end.
-- `event_loop`: signaling events, commands (close, reconnect; the rest are host-only), connection
+- `event_loop`: signaling events (a drop while the link is direct is only logged, the branch turns
+  off and the room goes on: `direct_link`; through the relay or before the link it ends the loop as
+  before), commands (close, reconnect; the rest are host-only), connection
   end (`Ok` closes; `Err` waits `DISCONNECT_GRACE` for the reason), 100 ms tick for stopping, stats
   lines (`coroom::stats`) and the grace deadline.
 

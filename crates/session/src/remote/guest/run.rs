@@ -79,11 +79,14 @@ async fn event_loop(
 ) -> Result<Exit, SessionError> {
     let mut tick = tokio::time::interval(Duration::from_millis(100));
     let mut lost: Option<(SessionError, Instant)> = None;
+    let mut server_gone = false;
     let mut stats = StatsWindow::new(&core.shared.counters, &core.ledger);
     loop {
         tokio::select! {
-            message = signal.next_event() => match message {
+            message = signal.next_event(), if !server_gone => match message {
                 Ok(Some(message)) => room.on_signal(message).await?,
+                Ok(None) if direct_link(core) => server_gone = server_lost("closed"),
+                Err(err) if direct_link(core) => server_gone = server_lost(&err.to_string()),
                 Ok(None) => {
                     return Err(SessionError::Network("the server closed signaling".into()));
                 }
@@ -113,6 +116,19 @@ async fn event_loop(
             }
         }
     }
+}
+
+fn direct_link(core: &Core) -> bool {
+    let link = lock(&core.link);
+    link.connection.is_some() && link.path == Some(coroom_transport::Path::Direct)
+}
+
+fn server_lost(why: &str) -> bool {
+    tracing::warn!(
+        reason = why,
+        "signaling lost; the direct link to the host goes on"
+    );
+    true
 }
 
 fn log_stats(core: &Core, stats: &mut StatsWindow) {

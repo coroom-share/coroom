@@ -26,7 +26,8 @@
 `main_loop(room, signal, commands, mapping_rx, observed)`: selects over the router mapping report,
 signalling events, commands and a 200 ms tick. The tick stops when the shared state is stopping, emits
 `SourceLost`, announces sharing changes and warns about a capture stall. After each event,
-`check_moved`. Capture stall warning (UI sentence): "The capture has not produced new images for N s.
+`check_moved`. A signalling drop no longer ends the room (`server_loss`); while the server is
+lost the signalling branch is off and the tick retries. Capture stall warning (UI sentence): "The capture has not produced new images for N s.
 If the guests see a frozen image while the screen changes, it may be a game in exclusive fullscreen:
 switch it to borderless window or share another source."
 
@@ -58,3 +59,22 @@ both troubles (`recover` only answers true after a final failure). `fail(now)` â
 final. Tests (`restart/tests.rs`): a few restarts then given up; old failures do not count; giving up
 waits for a new choice. `loopback/tests/encode_failure.rs`: a failing encoder is reported once and
 the thread waits for a new one.
+
+## keeping the room through a server loss (`host/server_loss.rs`)
+
+B1 for the host. When the signalling closes or fails, `lost(ctx, why)` logs it and emits
+`Trouble::ServerLost`; the room keeps its direct links, media and input. `ServerLoss` schedules
+`create_room` attempts on its own task: at once, then waits doubling from 1 s up to `RETRY_MAX`
+(15 s); `failed(now)` answers true once, when `GIVE_UP_AFTER` (60 s) has passed, and the tick emits
+`Trouble::ServerUnreachable` (final; the room keeps running until the host closes it, and the
+retries go on). `retry(loss, room, signal)` starts or collects an attempt; on success the new
+signalling replaces the old (`SignalSender::adopt`, so every clone sends on it), the room takes the
+new code (`room_code`, `RoomCreated` again), guests already in the room are sent to it with
+`MoveToRoom` (they rejoin the recreated room; their MLS state would otherwise miss later joins), and
+both troubles clear. Guests through the relay lose media when the server goes (the relay is the
+server) and get `ConnectionLost` as usual; the relay binding is not renewed. While the server is
+lost, an action that needs signalling (kick, invite) fails as before. Not done: keeping the same
+code through a loss of only the host's connection (the server closes the room at once and tells
+the guests; that needs a server grace period and a resume message). Test
+(`server_loss/tests.rs`): retries back off, never above the cap, and the server is unreachable once
+after a minute.

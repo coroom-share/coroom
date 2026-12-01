@@ -61,9 +61,9 @@ remove when it arrives again with `active: false`. `Trouble`: `ConnectionLost`, 
 log. `Core::trouble(trouble, active)` emits it.
 
 Emitted now: guest `ConnectionLost` on the first reconnect attempt and cleared on reconnecting;
-`ReconnectGaveUp` when the attempts run out; `NoVideo` with `VideoStalled`. Host `EncoderStopped`
-and `EncoderFailed` (session/host-3.md). The rest come with the server, controller and audio
-behaviour.
+`ReconnectGaveUp` when the attempts run out; `NoVideo` with `VideoStalled`. Host `EncoderStopped`,
+`EncoderFailed`, `ServerLost` and `ServerUnreachable` (session/host-3.md). The rest come with the
+controller and audio behaviour.
 
 ## tests
 
