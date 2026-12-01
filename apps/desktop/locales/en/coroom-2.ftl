@@ -80,6 +80,8 @@ settings-could-not-create-err = couldn’t create { $display }: { $err }
 app-host-without-connection = { $host } · offline
 app-host-rtt-ms = { $host } · { $rtt } ms
 app-host-separator = { $host } ·
+app-host-checking = { $host } · checking…
+app-host-incompatible = { $host } · incompatible version
 app-rtt-ms = { $rtt } ms
 
 avatar-title = Avatar

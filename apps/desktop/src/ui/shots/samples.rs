@@ -90,6 +90,10 @@ pub(crate) fn signed_in(app: &mut App, page: Page) {
         relay_enabled: true,
         days: Vec::new(),
     }))));
+    app.update(Message::Event(Event::ServerStatus {
+        rtt_ms: Some(12.0),
+        online: true,
+    }));
     app.update(Message::Navigate(page));
     app.toasts.clear();
 }

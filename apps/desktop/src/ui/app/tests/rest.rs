@@ -17,7 +17,7 @@ fn the_server_badge_shows_host_and_rtt() {
         fingerprint: String::new(),
         avatar: None,
     });
-    assert_eq!(app.server_badge_text(), "coroom.example.com");
+    assert_eq!(app.server_badge_text(), "coroom.example.com · checking…");
     app.update(Message::Event(Event::ServerStatus {
         rtt_ms: Some(12.4),
         online: true,
@@ -28,11 +28,20 @@ fn the_server_badge_shows_host_and_rtt() {
         online: false,
     }));
     assert_eq!(app.server_badge_text(), "coroom.example.com · offline");
+    assert_eq!(app.server_tone(), Tone::Neutral, "offline is neutral, never red");
+    app.update.protocol = Some((
+        "coroom.example.com".to_owned(),
+        ProtocolGap::ClientOlder {
+            server: 2,
+            client: 1,
+        },
+    ));
     assert_eq!(
-        app.server_tone(),
-        Tone::Neutral,
-        "offline is neutral, never red"
+        app.server_badge_text(),
+        "coroom.example.com · incompatible version"
     );
+    assert_eq!(app.server_tone(), Tone::Warning);
+    app.update.protocol = None;
     assert_eq!(
         app.server_status.rtt_ms,
         Some(12.4),

@@ -8,14 +8,20 @@ impl App {
             .as_ref()
             .map(AccountInfo::host)
             .unwrap_or_default();
+        if self.update.protocol.is_some() {
+            return t!("app-host-incompatible", host = host);
+        }
         match (self.server_status.online, self.server_status.rtt_ms) {
             (Some(false), _) => t!("app-host-without-connection", host = host),
             (_, Some(rtt)) => t!("app-host-rtt-ms", host = host, rtt = rtt.round() as u64),
-            _ => host,
+            _ => t!("app-host-checking", host = host),
         }
     }
 
     pub fn server_tone(&self) -> Tone {
+        if self.update.protocol.is_some() {
+            return Tone::Warning;
+        }
         match self.server_status.online {
             Some(true) => Tone::Success,
             Some(false) | None => Tone::Neutral,
@@ -24,9 +30,10 @@ impl App {
 
     pub fn server_badge<'a>(&self) -> Element<'a, Message> {
         let tone = self.server_tone();
-        match (self.server_status.online, self.server_status.rtt_ms) {
-            (Some(false), _) | (_, None) => ui::status_badge(tone, self.server_badge_text()),
-            (_, Some(rtt)) => {
+        let answering = self.server_status.online != Some(false) && self.update.protocol.is_none();
+        match self.server_status.rtt_ms.filter(|_| answering) {
+            None => ui::status_badge(tone, self.server_badge_text()),
+            Some(rtt) => {
                 let host = self
                     .account
                     .as_ref()

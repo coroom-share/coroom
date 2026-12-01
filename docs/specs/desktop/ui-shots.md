@@ -18,7 +18,8 @@ carry no doc comments: documentation lives in this spec.
   `draw` renders a loose component in two passes; `focus_order` lists the focusable fields in
   `Tab` order with their ids and the focused index after each `Tab` (or `Shift+Tab`) press.
 - `base` is the app every scene starts from; `samples.rs` holds the sample people, server probe,
-  sign-in states, friends, playing apps and a sample `coroom doctor` output; `frames.rs` a synthetic
+  sign-in states (signed in, the server answers in 12 ms unless a scene says otherwise), friends,
+  playing apps and a sample `coroom doctor` output; `frames.rs` a synthetic
   game frame and cursor for video scenes.
 - Sample data matches the language of the render: `sample(en, es)` picks the text of the system
   language, and system lines are built from the catalog keys the real code uses. Apps in the samples
