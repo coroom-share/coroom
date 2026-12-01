@@ -25,6 +25,7 @@ pub(super) struct GuestInputInner {
     pub(super) pad_outputs: Mutex<VecDeque<(u8, Vec<u8>)>>,
     pub(super) pad_rumble: Mutex<BTreeMap<u8, Rumble>>,
     pad_reports: Mutex<BTreeMap<u8, PadReport>>,
+    pub(super) unplugged: AtomicBool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -81,6 +82,10 @@ impl GuestInput {
             lock(&self.inner.pad_modes).clear();
             lock(&self.inner.pad_reports).clear();
         }
+    }
+
+    pub(crate) fn take_unplugged(&self) -> bool {
+        self.inner.unplugged.swap(false, Ordering::AcqRel)
     }
 
     pub(crate) fn set_frame(&self, width: u32, height: u32) {

@@ -84,7 +84,14 @@ impl AndroidPads {
         let before = self.devices.len();
         self.devices.retain(|(id, _)| *id != device_id);
         if self.devices.len() != before {
+            let unplugged = self
+                .announced
+                .filter(|(_, id)| *id == device_id)
+                .map(|(slot, _)| slot);
             self.reassign();
+            if let Some(slot) = unplugged {
+                self.link.unplugged(slot);
+            }
         }
     }
 }

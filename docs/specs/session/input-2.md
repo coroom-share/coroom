@@ -110,7 +110,8 @@
 
 - `impl PadLink for GuestInput`: `event`, `event_at` (timestamped), `pad` (a new `Device` declaration waits
   for its own answer: the previous mode is removed), `answered`, `raw` (default false), `outputs` (drained),
-  `rumble` (default `Rumble::OFF`).
+  `rumble` (default `Rumble::OFF`), `unplugged` (logged and kept until the guest loop's tick takes
+  it with `GuestInput::take_unplugged` and emits `Trouble::ControllerDisconnected`).
 - `impl ScriptTarget for GuestInput`: `send`, `allowed`, `stopped`.
 - `QuicLink`: the guest's QUIC connection as `InputLink`: datagrams directly, stream frames through a channel
   to a writer task ("the input stream closed" when gone), remote clock from the `MediaReceiver`.

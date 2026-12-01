@@ -105,7 +105,7 @@ on Android (it is built and tested on every platform): the Kotlin app passes the
     start) with its `getVendorId()`, `getProductId()` and `getName()`. If it was already there
     (`onInputDeviceChanged`) only what is known about it is updated (a new name may make it stop being,
     or become, the chosen one); the same again announces nothing.
-  - `device_removed(device_id)` (`onInputDeviceRemoved`).
+  - `device_removed(device_id)` (`onInputDeviceRemoved`); the one in use also `PadLink::unplugged`.
   - `on_key(device_id, keycode, pressed, at)`: a gamepad `KeyEvent` (`ACTION_DOWN` is `pressed`) at
     `at` (`event_instant`). `true` when it is a button of a connected gamepad: the app must not pass it
     to Android (`KEYCODE_BACK` would leave the screen) nor to the keyboard, even if it is not the slot

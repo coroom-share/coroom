@@ -22,6 +22,9 @@ impl Worker<'_> {
                     "gamepad connected"
                 );
                 let looks = looks_of(&self.gilrs, event.id);
+                self.unplugged |= self
+                    .announced
+                    .is_some_and(|(_, id)| id == Source::Gilrs(event.id));
                 self.listed.retain(|(id, ..)| *id != event.id);
                 self.listed.push((event.id, key, looks));
                 self.rescan = true;
@@ -46,6 +49,9 @@ impl Worker<'_> {
                     announced = self.announced.is_some_and(|(_, id)| id == Source::Gilrs(event.id)),
                     "gamepad disconnected"
                 );
+                self.unplugged |= self
+                    .announced
+                    .is_some_and(|(_, id)| id == Source::Gilrs(event.id));
                 self.listed.retain(|(id, ..)| *id != event.id);
                 self.heard
                     .retain(|(source, _)| *source != Source::Gilrs(event.id));

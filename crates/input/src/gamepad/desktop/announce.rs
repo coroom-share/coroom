@@ -37,6 +37,9 @@ impl Worker<'_> {
         }
         if let Some((old, old_id)) = self.announced {
             link.event(InputEvent::GamepadDisconnected { slot: old });
+            if std::mem::take(&mut self.unplugged) {
+                link.unplugged(old);
+            }
             if let (Some(mut state), Source::Gilrs(old_id)) = (self.rumble.take(), old_id) {
                 self.motors
                     .deliver(&mut state, &mut self.gilrs, old_id, Rumble::OFF);

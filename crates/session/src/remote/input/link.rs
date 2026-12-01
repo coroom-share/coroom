@@ -48,6 +48,11 @@ impl PadLink for GuestInput {
         lock(&self.inner.pad_outputs).drain(..).collect()
     }
 
+    fn unplugged(&self, slot: u8) {
+        tracing::info!(slot, "the guest's controller was unplugged");
+        self.inner.unplugged.store(true, Ordering::Release);
+    }
+
     fn rumble(&self, slot: u8) -> Rumble {
         lock(&self.inner.pad_rumble)
             .get(&slot)

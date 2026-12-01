@@ -109,6 +109,8 @@ A gamepad that switches to raw while vibrating is stopped once and never written
 ### Seen controllers
 
 `Source::{Gilrs(id), Direct(id)}` names a gamepad of the system API or one found by the HID scan.
+A `gilrs` disconnection of the announced gamepad sets `Worker::unplugged`; the next `announce`
+calls `PadLink::unplugged(old_slot)` (a new choice does not).
 `Worker::scan` runs at start, on every `gilrs` connection or disconnection, when raw reading breaks,
 on `rescan()`, and every `HID_SCAN` while no gamepad is in the slot (never while one is, so the hot
 loop does not enumerate devices). It lists the HID gamepad collections (`controllers`; only on

@@ -33,7 +33,8 @@ What gamepad capture needs from the session (`Send + Sync`):
 - `event_at(event, at)`: sends a converted event that happened at `at` (when the system read the
   gamepad), so the capture → send stage is measured from there. Default: `event`.
 - `pad(data)`: sends raw gamepad data.
-- `raw(slot)`: whether the host has the gamepad of `slot` as is (`GamepadMode`).
+- `raw(slot)`: whether the host has the gamepad of `slot` as is (`GamepadMode`). `unplugged(slot)`:
+  the gamepad in use was unplugged (not a new choice); default nothing.
 - `answered(slot)`: whether the host already answered the last declaration (`PadData::Device`) of
   the gamepad of `slot` with its mode. Until then the declaration is repeated every `DECLARE_RETRY`:
   it is lost when it leaves before the input channel is open or while it reopens.

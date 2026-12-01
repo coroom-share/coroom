@@ -7,6 +7,7 @@ mod announce;
 mod axes;
 mod choice;
 mod keys;
+mod unplug;
 
 #[test]
 fn hardware_scancodes_win_over_keycodes() {
@@ -40,6 +41,7 @@ struct Link {
     pads: Mutex<Vec<PadData>>,
     rumble: Mutex<Rumble>,
     unanswered: std::sync::atomic::AtomicBool,
+    unplugged: Mutex<Vec<u8>>,
 }
 
 impl Link {
@@ -76,6 +78,9 @@ impl PadLink for Link {
     }
     fn rumble(&self, _: u8) -> Rumble {
         *self.rumble.lock().unwrap()
+    }
+    fn unplugged(&self, slot: u8) {
+        self.unplugged.lock().unwrap().push(slot);
     }
 }
 

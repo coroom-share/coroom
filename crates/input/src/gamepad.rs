@@ -47,6 +47,9 @@ pub trait PadLink: Send + Sync {
     fn answered(&self, slot: u8) -> bool;
     fn outputs(&self) -> Vec<(u8, Vec<u8>)>;
     fn rumble(&self, slot: u8) -> Rumble;
+    fn unplugged(&self, slot: u8) {
+        let _ = slot;
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default)]

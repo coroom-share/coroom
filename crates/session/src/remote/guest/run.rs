@@ -108,6 +108,9 @@ async fn event_loop(
                 if stats.due() {
                     log_stats(core, &mut stats);
                 }
+                if core.guest_input.take_unplugged() {
+                    core.trouble(crate::remote::Trouble::ControllerDisconnected, true);
+                }
                 if let Some((err, deadline)) = &lost
                     && Instant::now() >= *deadline
                 {
