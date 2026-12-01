@@ -16,7 +16,7 @@ pub(crate) fn results(app: &mut App, changes: Vec<(Check, CheckState)>) {
     app.settings.input.pad = PadChoice::Pad(PadKey {
         vendor: 0x1234,
         product: 1,
-        name: "Sample controller".to_owned(),
+        name: crate::ui::shots::sample("Sample controller", "Mando de ejemplo").to_owned(),
     });
     let mut readiness = Readiness::default();
     for check in Check::HOST.iter().chain(Check::GUEST.iter()) {
