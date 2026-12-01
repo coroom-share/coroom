@@ -19,7 +19,7 @@ pub(super) fn doctor_lines(lines: &[String]) -> Vec<String> {
             PRIVATE.iter().any(|prefix| line.starts_with(prefix))
         };
         if !private {
-            out.push(line.clone());
+            out.push(translated(line));
         }
     }
     out

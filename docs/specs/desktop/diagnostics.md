@@ -98,6 +98,10 @@ What is shown, the same for the screen and the report:
   `Data directory`, `Log` or `System keyring` are dropped; inside the `Audio` block, the device lines
   (`microphone: 'id' — name`, `output: …`, `application: …`) and the `devices` line. These are the prefixes
   `coroom doctor` prints (`apps/desktop/src/doctor.rs`): both change together.
+  Each kept line goes through `translated`: a label of `doctor_labels` (the English label
+  `coroom doctor` prints, top level or nested, followed by `:`) is said from the catalog
+  (`diagnostics-doctor-*`); the values stay as the doctor prints them (technical, in English, as the
+  section's detail says). The `coroom doctor` command itself stays English.
 - `private_names(app)`: names of people, of this computer and of the server that may not leave in
   the report, with their replacement (longest first).
 - `scrub(text, names)`: removes the names (as whole words, case-insensitive), user paths and IP
@@ -144,6 +148,7 @@ re-exports; child modules use `super::*`.
 | `metrics.rs` | Link-test figures of the guest and of each guest as host |
 | `stages.rs` | `GROUPS`, `groups`, `ui_draws`, `totals` |
 | `report.rs` | `report`, `doctor_lines` and the report sections |
+| `doctor_labels.rs` | `doctor_labels`, `translated` |
 | `scrub.rs` | `private_names`, `scrub`, `scrub_addresses` |
 | `view.rs`, `view/*.rs` | `view`: shared parts, route, stages, guest and host bodies |
 | `shots.rs`, `shots/scenes.rs` | Screenshot scenes (`24-diagnostics-*`) and their sample data |
@@ -154,6 +159,7 @@ re-exports; child modules use `super::*`.
 - Unit (private items): `diagnostics/tests/route.rs` (events build the route, candidates and stages;
   the host keeps one route per guest; retry only as guest) and `tests/report.rs` (the percentile
   toggle; the copied report has no addresses nor names and carries candidates, probe and stages;
-  the doctor drops paths and device names; every view renders).
+  the doctor drops paths and device names; the computer block says its labels in the UI language;
+  every view renders).
 - Integration (public API): `apps/desktop/tests/diagnostics_report.rs` (open asks for the doctor
   once and closes with Esc; addresses and names are scrubbed).

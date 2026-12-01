@@ -59,7 +59,7 @@ pub fn report() -> Result<Vec<String>, String> {
         out.push(format!("  {line}"));
     }
     out.push(format!(
-        "  gamepad slots: {} (COROOM_MAX_GAMEPADS)",
+        "  gamepads at once: {} (COROOM_MAX_GAMEPADS)",
         coroom_session::input::max_gamepads()
     ));
     let pads = coroom_session::input::gamepad::report();
@@ -98,7 +98,7 @@ pub fn report() -> Result<Vec<String>, String> {
                 "libva: ≥ {} (works with the VA-API of FFmpeg 8.1)",
                 coroom_session::codec::ffmpeg::LIBVA_MIN_VERSION
             ),
-            Err(reason) => format!("libva: {reason}; VA-API queda desactivado"),
+            Err(reason) => format!("libva: {reason}; VA-API is turned off"),
         });
     }
     out.push("Video codecs (a real probe of each combination):".to_owned());

@@ -24,6 +24,7 @@ use iced_widget::{Column, Row, Space, container, row, rule, scrollable};
 use crate::ui::app::{App, Effect, Event, Message};
 use crate::ui::stats;
 
+mod doctor_labels;
 mod lines;
 mod metrics;
 mod report;
@@ -35,6 +36,7 @@ mod state;
 mod update;
 mod view;
 
+use doctor_labels::*;
 use lines::*;
 use metrics::*;
 pub use report::*;

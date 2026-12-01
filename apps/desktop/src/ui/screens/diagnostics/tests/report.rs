@@ -96,6 +96,31 @@ fn the_doctor_drops_paths_and_device_names() {
 }
 
 #[test]
+fn the_computer_block_says_its_labels_in_the_ui_language() {
+    let english: Vec<&str> = doctor_labels()
+        .iter()
+        .map(|(english, _)| *english)
+        .collect();
+    for line in crate::ui::shots::sample_doctor() {
+        if let Some((label, _)) = line.split_once(": ").filter(|_| !line.starts_with(' ')) {
+            assert!(english.contains(&label), "{label} has no catalog label");
+        }
+    }
+    assert_eq!(
+        translated("  gamepads at once: 4 (COROOM_MAX_GAMEPADS)"),
+        format!(
+            "  {}: 4 (COROOM_MAX_GAMEPADS)",
+            t!("diagnostics-doctor-pad-slots")
+        )
+    );
+    assert_eq!(
+        doctor_lines(&["Zero copy:".to_owned()]),
+        [format!("{}:", t!("diagnostics-doctor-zero-copy"))]
+    );
+    assert_eq!(translated("Coroom 1.0.0"), "Coroom 1.0.0");
+}
+
+#[test]
 fn views_render_without_panicking() {
     for build in [
         shots::guest_relay as fn(&mut App),
