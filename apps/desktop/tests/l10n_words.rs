@@ -53,6 +53,11 @@ fn one_thing_has_one_word_in_spain_spanish() {
             );
         }
     }
+    assert_eq!(
+        render("es", "settings-the-system-one", &[]),
+        render("es", "settings-system", &[]),
+        "the device pickers fit their narrow column"
+    );
     let latin: Vec<&str> = l10n::sources("es")
         .iter()
         .flat_map(|source| source.lines())
