@@ -38,7 +38,7 @@ With the room open, on the same page:
   still), "Change source" (the same picker, opening at its height) and "Stop sharing"; or
   "You're not sharing anything" for a voice-only room.
 - **People**: one fixed-height row per person (seat with lamp and voice ring, name with "Watching"
-  or "Voice only" and "Talking", how the link arrives, what the person may do, latency always
+  or "Voice only" and "Speaking", how the link arrives, what the person may do, latency always
   visible) with a drop-down (permissions, controller, volume, safety number, hand the room over,
   kick) that only opens or closes on a click.
 - **Audio and voice** (what is sent, microphone and output), **quality**, who else to invite and,

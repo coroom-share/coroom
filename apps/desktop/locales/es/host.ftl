@@ -42,13 +42,13 @@ host-invite-a-more-friends = Invitar a más amigos
 
 host-quality = Calidad
 host-quality-help = Se puede cambiar dentro de la sala
-host-profile-min-latency = Mínima latencia
-host-profile-min-latency-short = Mín. latencia
+host-profile-min-latency = Baja latencia
+host-profile-min-latency-short = Baja latencia
 host-profile-min-latency-help = Para shooters, lucha y ritmo. Prioriza la respuesta sobre la nitidez.
 host-profile-balanced = Equilibrado
 host-profile-balanced-help = Lo recomendado para casi todo. Buena imagen sin perder respuesta.
-host-profile-max-quality = Máxima calidad
-host-profile-max-quality-short = Máx. calidad
+host-profile-max-quality = Alta calidad
+host-profile-max-quality-short = Alta calidad
 host-profile-max-quality-help = Para estrategia, lectura y ver jugar. Puede añadir unos ms.
 host-profile-custom = Personalizado
 host-profile-custom-help = Lo que elegiste en Avanzado.

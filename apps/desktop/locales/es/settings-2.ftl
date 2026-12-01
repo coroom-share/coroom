@@ -32,12 +32,12 @@ settings-sound-error = Error
 
 settings-controller-you-send = Mando que envías
 settings-last-connect = El último que conectes
-settings-controller-automatic-help = Si lo desconectas, el anterior que siga conectado. Un teclado o un ratón que el sistema liste como mando no se envía solo. Puedes elegir uno en concreto en «Mandos de este equipo».
+settings-controller-automatic-help = Si lo desconectas, se usa el anterior que siga conectado. Un teclado o un ratón que el sistema liste como mando no se envía solo. Puedes elegir uno en concreto en «Mandos de este equipo».
 settings-controller-chosen-help = Solo «{ $name }»; si no está conectado, ninguno.
 settings-use-last-connect = Usar el último que conectes
 settings-slot-preferred = Jugador preferido al dar mando
 settings-slot-preferred-help = El que se ofrece primero al dar el mando a un invitado.
-settings-first-free = La primera libre
+settings-first-free = El primero libre
 
 settings-shortcuts-help = Van siempre con Ctrl+Alt, para no chocar con los del juego. Con «Cambiar», pulsa la letra nueva.
 settings-shortcut-in-room = En la sala, como invitado

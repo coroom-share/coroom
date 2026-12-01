@@ -22,7 +22,7 @@ home-room-opening = Opening your room…
 home-room-open-empty = Your room is open, no guests yet
 home-room-open-one = Your room is open with 1 guest
 home-room-open-many = Your room is open with { $count } guests
-home-room-live = live
+home-room-live = Live
 home-you = You
 home-visiting = You’re in { $name }’s room
 home-visiting-unknown = You’re in a room
@@ -33,7 +33,7 @@ home-asked-status = Waiting for a reply
 home-tray = Inbox
 home-tray-empty = Nothing pending: invitations and requests arrive here.
 home-tray-detail = invitations and requests; they expire on their own
-home-online-now = Online now
+home-online-now = Online
 home-online-now-none = nobody
 home-online-now-one = 1 friend
 home-online-now-many = { $count } friends
@@ -47,7 +47,7 @@ home-invite-expires = Expires in
 home-ignore = Ignore
 
 home-own-room-title = Your room on { $device }
-home-own-room-detail = Open with your account on another device
+home-own-room-detail = Opened with your account on another device
 
 home-online-none = Nobody online
 home-online-one = 1 online

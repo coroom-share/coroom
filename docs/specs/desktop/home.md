@@ -8,7 +8,7 @@ At the top, two unequal blocks: "Share my screen", the main one, with its button
 of **your room** (yours lit and the free ones numbered while the room is closed; who is really there,
 with their lamp, when the room is open on this computer) and its state in words; and "Join with a
 code". Below, the **tray** with what arrives from someone and expires (room invitations, as tickets
-with their code and an `INVITATION_TTL` countdown; friend requests, as rows), and **Online now**,
+with their code and an `INVITATION_TTL` countdown; friend requests, as rows), and **Online**,
 the connected friends in a seat row. Notices are not part of the tray: the one that prevents using
 the server goes at the very top, the new-version and relay ones at the end. Each tray entry drops
 from above when it arrives and folds with its height when it expires or is dismissed: what is below
@@ -20,7 +20,7 @@ of inviting and of **asking to join** a friend's room (`Msg::AskToJoin`): the bu
 
 - `INVITATION_TTL` (60 s): how long an invitation lasts on home; then it disappears on its own.
 - `INVITATIONS_SHOWN` (3): invitations visible at once (the newest). `ONLINE_SHOWN` (12): connected
-  friends in "Online now" (the rest in Friends). `ROOM_SEATS` (5): people seats that fit in the
+  friends in "Online" (the rest in Friends). `ROOM_SEATS` (5): people seats that fit in the
   "your room" row (more are counted). `ROOM_SEAT`: their size, the room row's with the name below.
 - `CODE_EXAMPLE` (`R4W 8TX`): the field placeholder, any code shaped like a room code, in groups of
   three as read elsewhere in the app; spaces are ignored when typing (`clean_code`).

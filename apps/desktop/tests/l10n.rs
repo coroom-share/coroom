@@ -196,6 +196,35 @@ fn quality_words_are_translated() {
 }
 
 #[test]
+fn one_thing_has_one_word_in_spain_spanish() {
+    for language in ["en", "es"] {
+        for (a, b) in [
+            ("host-talking", "room-talking"),
+            ("home-online-now", "friends-group-online"),
+            ("home-room-live", "host-live"),
+            ("host-profile-min-latency", "host-profile-min-latency-short"),
+            ("host-profile-max-quality", "host-profile-max-quality-short"),
+        ] {
+            assert_eq!(
+                render(language, a, &[]),
+                render(language, b, &[]),
+                "{language}: {a}"
+            );
+        }
+    }
+    let latin: Vec<&str> = l10n::sources("es")
+        .iter()
+        .flat_map(|source| source.lines())
+        .filter(|line| {
+            ["agreg", "primera libre"]
+                .iter()
+                .any(|word| line.to_lowercase().contains(word))
+        })
+        .collect();
+    assert!(latin.is_empty(), "{}", latin.join("\n"));
+}
+
+#[test]
 fn accent_names_are_translated_and_name_no_source() {
     assert_eq!(
         render("es", "settings-accent-green", &[]).as_deref(),
