@@ -25,6 +25,7 @@ pub(super) fn declare(
         hid,
         declared: Arc::new(Mutex::new(declared)),
         dead: Arc::new(AtomicBool::new(false)),
+        xinput: None,
     };
     #[cfg(any(
         all(target_os = "linux", feature = "linux-portal"),
@@ -47,8 +48,22 @@ pub(super) fn declare(
                 transport = ?transport,
                 "gamepad in the slot"
             );
+            let polled = matches!(transport, GamepadTransport::XInput);
             let declared = device(transport);
             link.pad(declared.clone());
+            #[cfg(target_os = "windows")]
+            if polled && let Some((stop, thread, shared)) = spawn_xinput(link, slot, paused) {
+                return RawPad {
+                    stop,
+                    thread: Some(thread),
+                    outputs: None,
+                    hid: false,
+                    declared: Arc::new(Mutex::new(Some(declared))),
+                    dead: Arc::new(AtomicBool::new(false)),
+                    xinput: Some(shared),
+                };
+            }
+            let _ = polled;
             return idle(false, Some(declared));
         };
         let opened = platform::open(&info).and_then(|reader| {
@@ -105,6 +120,7 @@ pub(super) fn declare(
             thread,
             outputs: Some(outputs),
             hid: true,
+            xinput: None,
         }
     }
     #[cfg(not(any(

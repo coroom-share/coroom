@@ -82,6 +82,7 @@ pub(super) struct RawPad {
     pub(super) hid: bool,
     pub(super) declared: Arc<Mutex<Option<PadData>>>,
     pub(super) dead: Arc<AtomicBool>,
+    pub(super) xinput: Option<XShared>,
 }
 
 pub(super) const RAW_DIED: &str = "the raw reading of the gamepad broke on the guest machine";
@@ -123,6 +124,7 @@ pub(super) fn declare_converted(
         hid: false,
         declared: Arc::new(Mutex::new(Some(declared))),
         dead: Arc::new(AtomicBool::new(false)),
+        xinput: None,
     }
 }
 
@@ -132,5 +134,17 @@ impl Drop for RawPad {
         if let Some(thread) = self.thread.take() {
             let _ = thread.join();
         }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub(super) struct XShared {
+    pub(super) reading: Arc<AtomicBool>,
+    pub(super) moved: Arc<AtomicU64>,
+}
+
+impl XShared {
+    pub(super) fn reading(&self) -> bool {
+        self.reading.load(Ordering::Acquire)
     }
 }

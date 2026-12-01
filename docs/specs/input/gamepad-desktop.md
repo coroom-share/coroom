@@ -41,6 +41,17 @@ choice changes, and the loop does not allocate.
   window is unfocused, like a pause, and on focus the state of that moment is sent. A gamepad read
   over HID keeps going, and so does its raw reading. `rests(paused, focused, needs_focus,
   system_pad)` decides it.
+- **XInput without focus (Windows)**: an Xbox-class gamepad in the slot (`GamepadTransport::XInput`)
+  is also read with `XInputGetState` on its own thread (`xinput-gamepad`, `xinput_poll.rs`), every
+  `X_POLL` (4 ms), so it keeps going while Coroom is not the active window. XInput has no link to
+  the system pad, so the user index (0 to 3) is: the only one connected, or, with several, the one
+  whose packet number changed in the same moment as the system pad sent an event (`x_user`); until
+  then the system pad is used as before. Unconnected indices are probed once per `X_PROBE` (1 s),
+  because asking an empty index is slow. While the thread reads (`XShared::reading`), events of the
+  system pad are skipped, the pad does not rest for focus, and a pause releases everything once
+  (`pause_events`). Readings become events by difference (`x_changes`: bits `X_BUTTONS`, sticks and
+  triggers through `stick_value` / `trigger_value`, up positive as in the system API). Rumble still
+  goes through `gilrs`.
 - `seen()`: every controller seen, with its state and the reason when it is not used (`SeenPad`).
 - `rescan()`: detect again: the next round scans, probes every collection again and logs the list.
 - Dropping it stops the thread; the motors stop (the effect is released and erased before `gilrs`).
@@ -150,4 +161,5 @@ announcement comes from one; the paused flag; the HID collections seen in the la
 state), and slot rumble (converted or wired Xbox get the host request; HID the host did not accept
 raw goes converted; switching to raw while vibrating stops once; a gamepad entering raw gets nothing;
 `gilrs` force feedback is off on Linux), when a gamepad rests for focus, and a capture over `NoLink` that lists controllers with
-no gamepad active.
+no gamepad active. `gamepad/desktop/tests/xinput.rs` (runs everywhere): every XInput bit is one
+button, readings become only what changed, which user index is chosen, a reading pad does not rest.

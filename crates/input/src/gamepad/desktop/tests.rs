@@ -2,6 +2,7 @@ use super::*;
 use crate::gamepad::tests::FakeMotors;
 
 mod focus;
+mod xinput;
 
 #[test]
 fn event_times_become_instants() {
@@ -120,6 +121,7 @@ fn raw_pad(hid: bool) -> RawPad {
         hid,
         declared: Arc::new(Mutex::new(None)),
         dead: Arc::new(AtomicBool::new(false)),
+        xinput: None,
     }
 }
 

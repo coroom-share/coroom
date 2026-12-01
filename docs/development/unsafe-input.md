@@ -118,3 +118,9 @@ stays requested until the process exits.
 ## `coroom-input` tests/windows_driver.rs the_installed_driver_creates_raw_xbox_and_generic_pads (XInputSetState)
 
 `vibration` is a local that lives during the call; XInput only reads it.
+
+## `coroom-input` gamepad::desktop::xinput_poll::x_state (XInputGetState)
+
+`state` is a zeroed local `XINPUT_STATE` that lives during the call; XInput only writes its state
+there and keeps no pointer to it. The user index is 0 to 3 (`X_USERS`); any other result than
+`ERROR_SUCCESS` means no controller there and the local is not read.

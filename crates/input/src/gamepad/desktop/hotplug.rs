@@ -103,11 +103,16 @@ impl Worker<'_> {
 
     pub(super) fn apply_pause(&mut self) {
         let shared = self.shared;
+        let polled = self
+            .raw
+            .as_ref()
+            .and_then(|raw| raw.xinput.as_ref())
+            .is_some_and(XShared::reading);
         let pause = rests(
             shared.paused.load(Ordering::Acquire),
             shared.focused.load(Ordering::Acquire),
             NEEDS_FOCUS,
-            matches!(self.announced, Some((_, Source::Gilrs(_)))),
+            matches!(self.announced, Some((_, Source::Gilrs(_)))) && !polled,
         );
         if pause == self.paused {
             return;
@@ -116,6 +121,7 @@ impl Worker<'_> {
         self.axes.reset();
         let link = &self.shared.link;
         if let Some((slot, id)) = self.announced
+            && !polled
             && !self.raw.as_ref().is_some_and(|r| r.hid && link.raw(slot))
         {
             let now = match id {

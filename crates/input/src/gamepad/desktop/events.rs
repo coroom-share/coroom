@@ -11,6 +11,14 @@ impl Worker<'_> {
             let Some((slot, announced_id)) = self.announced else {
                 continue;
             };
+            if Source::Gilrs(event.id) == announced_id
+                && let Some(xinput) = self.raw.as_ref().and_then(|raw| raw.xinput.as_ref())
+            {
+                xinput.moved.fetch_add(1, Ordering::AcqRel);
+                if xinput.reading() {
+                    continue;
+                }
+            }
             if self.paused
                 || Source::Gilrs(event.id) != announced_id
                 || self.raw.as_ref().is_some_and(|r| r.hid && link.raw(slot))

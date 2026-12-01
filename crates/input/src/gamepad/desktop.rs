@@ -39,6 +39,10 @@ mod raw;
 ))]
 mod raw_loop;
 mod state;
+#[cfg(any(target_os = "windows", test))]
+mod xinput_map;
+#[cfg(target_os = "windows")]
+mod xinput_poll;
 use declare::*;
 use motors::*;
 pub use motors::{GILRS_FORCE_FEEDBACK, GilrsMotors};
@@ -49,6 +53,10 @@ use raw::*;
 ))]
 use raw_loop::*;
 use state::*;
+#[cfg(any(target_os = "windows", test))]
+use xinput_map::*;
+#[cfg(target_os = "windows")]
+use xinput_poll::*;
 
 pub struct GamepadCapture {
     stop: Arc<AtomicBool>,
