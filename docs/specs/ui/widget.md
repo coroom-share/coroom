@@ -117,6 +117,9 @@ room code as signage (`code_cells`) and the ticket (`ticket`). All public items 
 - `ticket_with_height(body, stub, height)`: with `Length::Fill` it fills the given height (a ticket
   as tall as the block beside it in an `equal_height_row`) and the rule spans it; stub stays
   centred.
+- `ticket_with_footer(body, stub, footer, height)`: `ticket_with_height` with a line under both
+  body and stub, as wide as the card (the Join card's error and advisory lines, so each sentence
+  stays on one row); the rule spans the body and stub only.
 - `ticket_accent(body, stub)`: highlighted ticket with soft accent fill and accent border
   (`ContainerClass::CardAccent`), for one that asks for an answer now (someone asking to join the
   room). At most one on screen at a time; the rest use `ticket`.

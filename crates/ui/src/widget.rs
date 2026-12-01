@@ -40,5 +40,5 @@ pub use slots::{
     reserve, reserved, slot, steady,
 };
 pub use state::{empty_state, error_state, progress, shortcut, skeleton};
-pub use ticket::{perforation_dots, ticket, ticket_accent, ticket_with_height};
+pub use ticket::{perforation_dots, ticket, ticket_accent, ticket_with_footer, ticket_with_height};
 pub use typography::{Text, body, caption, heading, mono, px, secondary, strong, title};

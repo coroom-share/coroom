@@ -1,7 +1,7 @@
 use iced_core::renderer::Quad;
 use iced_core::widget::Tree;
 use iced_core::{Alignment, Layout, Length, Padding, Rectangle, Size, layout, mouse, renderer};
-use iced_widget::{container, row};
+use iced_widget::{column, container, row};
 
 use crate::style::ContainerClass;
 use crate::tokens::{space as gap, ticket as perforation};
@@ -100,6 +100,27 @@ pub fn ticket_with_height<'a, M: 'a>(
         .height(height)
         .class(ContainerClass::Ticket)
         .into()
+}
+
+pub fn ticket_with_footer<'a, M: 'a>(
+    body: impl Into<Element<'a, M>>,
+    stub: impl Into<Element<'a, M>>,
+    footer: impl Into<Element<'a, M>>,
+    height: Length,
+) -> Element<'a, M> {
+    container(column![
+        ticket_row(body, stub, Length::Fill),
+        container(footer).padding(Padding {
+            top: 0.0,
+            right: gap::M,
+            bottom: gap::S,
+            left: gap::M,
+        }),
+    ])
+    .width(Length::Fill)
+    .height(height)
+    .class(ContainerClass::Ticket)
+    .into()
 }
 
 pub fn ticket_accent<'a, M: 'a>(

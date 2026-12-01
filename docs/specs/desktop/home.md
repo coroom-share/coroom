@@ -57,7 +57,8 @@ of inviting and of **asking to join** a friend's room (`Msg::AskToJoin`): the bu
 
 ## joining (`joining.rs`)
 
-Joining errors appear under the code field, never in a dialog; the typed code is kept and shown in
+Joining errors appear under the code field, never in a dialog, on a line as wide as the card
+(`ui::ticket_with_footer`, also used by the advisory line); the typed code is kept and shown in
 groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on input).
 
 - `start(app, code)`: remembers the code being joined (`State::joining`) and starts the guest

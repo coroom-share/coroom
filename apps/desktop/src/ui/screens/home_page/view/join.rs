@@ -73,6 +73,13 @@ pub(super) fn join_ticket(
         notes = notes.push(readiness::pending_line(checks::Side::Guest));
     }
     let field = code_input(app, real, !blocked);
+    let footer =
+        !wide && (error.is_some() || hosting || app.readiness.pending(checks::Side::Guest));
+    let (notes, below) = if footer {
+        (Column::new(), Some(notes))
+    } else {
+        (notes, None)
+    };
     let body: Element<'_, Message> = if wide {
         column![
             header,
@@ -118,7 +125,10 @@ pub(super) fn join_ticket(
     } else {
         stub
     };
-    ui::ticket_with_height(body, stub, height)
+    match below {
+        Some(notes) => ui::ticket_with_footer(body, stub, notes, height),
+        None => ui::ticket_with_height(body, stub, height),
+    }
 }
 
 fn identity_choice<'a>(real: bool) -> Element<'a, Message> {
