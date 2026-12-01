@@ -12,7 +12,7 @@ use sections::*;
 
 pub fn report() -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
-    out.push(format!("coroom {}", env!("CARGO_PKG_VERSION")));
+    out.push(format!("Coroom {}", env!("CARGO_PKG_VERSION")));
     out.push(format!(
         "Operating system: {} ({})",
         std::env::consts::OS,

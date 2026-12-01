@@ -75,6 +75,24 @@ fn the_source_catalog_is_english() {
 }
 
 #[test]
+fn the_brand_is_written_coroom() {
+    assert_eq!(coroom_desktop::ui::runner::TITLE, "Coroom");
+    for (language, sources) in l10n::CATALOGS {
+        let lower: Vec<&str> = sources
+            .iter()
+            .flat_map(|source| source.lines())
+            .filter_map(|line| line.split_once(" = ").map(|(_, value)| value))
+            .filter(|value| {
+                value.split([' ', '(', '«', '“', '¿', '¡']).any(|word| {
+                    word.trim_end_matches(|c: char| !c.is_alphanumeric()) == "coroom"
+                })
+            })
+            .collect();
+        assert!(lower.is_empty(), "{language}: {}", lower.join("\n"));
+    }
+}
+
+#[test]
 fn message_ids_are_english() {
     const SPANISH: &str = "de la el los las del que sala mando mandos anfitrion invitado ajustes ayuda titulo texto detalle pantalla sin con para por una teclado raton voz equipo servidor cuenta disponible motivo vista rechazo portapapeles pequena animaciones reconectando";
     let spanish: Vec<String> = catalog(l10n::SOURCE_LANGUAGE)

@@ -62,7 +62,7 @@ pub use handler::*;
 mod keys;
 pub use keys::*;
 
-pub const TITLE: &str = "coroom";
+pub const TITLE: &str = "Coroom";
 
 const INPUT_SYNC: Duration = Duration::from_millis(100);
 

@@ -16,7 +16,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     let brand = column![
         icon_with(Icon::Coroom, BRAND_MARK, SvgClass::Accent),
         column![
-            ui::title("coroom"),
+            ui::title(crate::ui::runner::TITLE),
             ui::secondary(t!("login-game-remote-with-friends-encrypted"))
         ]
         .spacing(space::XXS)

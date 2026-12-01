@@ -21,7 +21,7 @@ login-creating-account = Creando la cuenta…
 login-create-account = Crear cuenta
 login-create-account-in-host = Crear cuenta en { $host }
 login-address-server = Dirección del servidor
-login-server-coroom-your = El servidor de coroom de tu grupo: te da la dirección quien lo administra.
+login-server-coroom-your = El servidor de Coroom de tu grupo: te da la dirección quien lo administra.
 login-server-not-sees-by = El servidor no se ve por UDP desde Internet: el relay puede fallar fuera de esta red.
 login-udp-not-arrives-from-is = El UDP no llega desde esta red: la señalización irá por TCP y la conexión directa puede no funcionar.
 login-choose-server = Elige un servidor
@@ -63,7 +63,7 @@ portal-could-not-forget-permission = no se pudo olvidar el permiso de pantalla: 
 
 runner-error-loop-window = error del bucle de la ventana: { $err }
 runner-gpu-already-not-can-show-window = el escritorio dejó de aceptar las imágenes de la ventana dibujadas con { $gpu }. Suele pasar cuando la app no ve la GPU con la que dibuja el escritorio, por ejemplo dentro de un contenedor sin su driver: ábrela donde esa GPU esté disponible
-runner-stream-in-progress = Transmisión de coroom en curso
+runner-stream-in-progress = Transmisión de Coroom en curso
 runner-this-computer = este equipo
 runner-not-there-is-screen-available-cause-test = no hay pantalla disponible ({ $cause }); prueba las órdenes sin ventana (`coroom --help`)
 runner-could-not-open-window = no se pudo abrir la ventana: { $err }

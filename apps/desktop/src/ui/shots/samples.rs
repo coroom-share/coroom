@@ -154,7 +154,7 @@ pub(crate) fn unix_ago(ago: Duration) -> i64 {
 
 pub(crate) fn sample_doctor() -> Vec<String> {
     let mut lines = vec![
-        format!("coroom {}", env!("CARGO_PKG_VERSION")),
+        format!("Coroom {}", env!("CARGO_PKG_VERSION")),
         "Operating system: Linux x86_64 (Wayland)".to_owned(),
         format!(
             "Protocol version: {}",

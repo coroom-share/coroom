@@ -131,7 +131,7 @@ diagnostics-computer-analyzing = Analizando este equipo (captura, adaptador y c�
 diagnostics-computer-without-data = Sin datos de este equipo todavía.
 diagnostics-your-router = Tu router
 
-diagnostics-report-title = Informe de diagnóstico de coroom { $version }
+diagnostics-report-title = Informe de diagnóstico de Coroom { $version }
 diagnostics-report-paper = Papel
 diagnostics-report-path = Ruta
 diagnostics-report-path-direct = directa

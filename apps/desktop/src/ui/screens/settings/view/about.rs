@@ -28,7 +28,7 @@ pub(in crate::ui::screens::settings) const BRAND_ICON: f32 = 40.0;
 
 pub(in crate::ui::screens::settings) fn about(app: &App) -> Element<'_, Message> {
     let texts = column![
-        ui::heading("coroom"),
+        ui::heading(crate::ui::runner::TITLE),
         ui::body(t!("settings-version-and-protocol", version = app.version)),
         help(t!("settings-game-remote-with-friends")),
     ]
@@ -53,7 +53,7 @@ pub(in crate::ui::screens::settings) fn about(app: &App) -> Element<'_, Message>
             t!("settings-licenses"),
             None,
             vec![
-                license_row("coroom", t!("settings-license-coroom")),
+                license_row(crate::ui::runner::TITLE, t!("settings-license-coroom")),
                 license_row(t!("settings-server"), t!("settings-license-server")),
                 license_row(t!("settings-icons-lucide"), "ISC"),
                 license_row(t!("settings-fonts"), t!("settings-license-fonts")),

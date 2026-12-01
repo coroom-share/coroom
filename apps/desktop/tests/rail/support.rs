@@ -57,7 +57,7 @@ pub fn room_scene() -> App {
 
 const DESTINATIONS: usize = 5;
 
-const LABELS: [&str; 6] = ["coroom", "Home", "Friends", "Room", "Settings", "Account"];
+const LABELS: [&str; 6] = ["Coroom", "Home", "Friends", "Room", "Settings", "Account"];
 
 pub fn measure_items(renderer: &mut Renderer, app: &App) -> Vec<(String, Rectangle)> {
     let mut interface = UserInterface::build(app.view(), app.window, Cache::new(), renderer);

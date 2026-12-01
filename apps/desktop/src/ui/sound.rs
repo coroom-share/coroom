@@ -123,7 +123,7 @@ fn play_external(file: &Path, gain: f32, device: Option<&str>) -> bool {
     pw_play
         .arg(format!("--volume={gain:.3}"))
         .arg("-P")
-        .arg(r#"{ "application.name": "coroom", "node.name": "coroom-aviso" }"#);
+        .arg(r#"{ "application.name": "Coroom", "node.name": "coroom-aviso" }"#);
     if let Some(device) = device {
         pw_play.arg(format!("--target={device}"));
     }

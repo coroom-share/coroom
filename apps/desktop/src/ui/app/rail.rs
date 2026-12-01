@@ -82,7 +82,7 @@ impl App {
         let header: Element<'_, Message> = if wide {
             row![
                 icon_with(Icon::Coroom, BRAND_ICON, SvgClass::Accent),
-                ui::heading("coroom")
+                ui::heading(crate::ui::runner::TITLE)
             ]
             .spacing(8)
             .align_y(Alignment::Center)
