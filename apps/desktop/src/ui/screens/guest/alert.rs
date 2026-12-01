@@ -2,6 +2,12 @@ use super::*;
 
 pub const DIMMED: f32 = 0.5;
 
+pub const MENU_ACTION_WIDTH: f32 = 88.0;
+
+const ACTION_INSET: f32 = 4.0;
+
+const ACTION_PADDING: f32 = 12.0;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Alert {
     Unreachable,
@@ -62,14 +68,21 @@ impl State {
 pub(super) fn alert_layer<'a>(app: &'a App, state: &'a State) -> Option<Element<'a, Message>> {
     let alert = state.alert()?;
     let menu = match alert {
-        Alert::AudioLost { input } if state.device_menu => Some(device_menu(app, input)),
+        Alert::AudioLost { input } if state.device_menu => Some(
+            coroom_ui::beak::with_beak(
+                device_menu(app, input),
+                ContainerClass::Overlay,
+                ACTION_INSET + MENU_ACTION_WIDTH / 2.0,
+            )
+            .into(),
+        ),
         _ => None,
     };
     Some(
         container(
             iced_widget::column![alert_view(alert), ui::slot(menu)]
                 .spacing(space::XS)
-                .align_x(Alignment::Center),
+                .align_x(Alignment::End),
         )
         .width(Length::Fill)
         .height(Length::Fill)
@@ -99,16 +112,22 @@ pub fn alert_view<'a>(alert: Alert) -> Element<'a, Message> {
     );
     let mut padding = Padding::from([4.0, 12.0]);
     if let Some((label, message)) = alert.action() {
-        padding.right = 4.0;
+        padding.right = ACTION_INSET;
+        let width = match alert {
+            Alert::AudioLost { .. } => Length::Fixed(MENU_ACTION_WIDTH - 2.0 * ACTION_PADDING),
+            _ => Length::Shrink,
+        };
         line = line.push(
             container(
                 button(
                     text(label)
                         .size(type_size::SECONDARY)
                         .font(coroom_ui::font::SEMIBOLD)
-                        .class(TextClass::Overlay),
+                        .class(TextClass::Overlay)
+                        .width(width)
+                        .align_x(Horizontal::Center),
                 )
-                .padding(Padding::from([4.0, 12.0]))
+                .padding(Padding::from([4.0, ACTION_PADDING]))
                 .class(ButtonClass::Overlay { active: false })
                 .on_press(message),
             )

@@ -21,7 +21,7 @@ fn on(msg: Msg) -> Message {
 fn action_button<'a>(fix: Fix) -> Element<'a, Message> {
     let (label, icon) = match fix {
         Fix::Allow => (t!("readiness-allow"), Icon::Shield),
-        Fix::ChooseDevice | Fix::ChooseController => (t!("readiness-choose"), Icon::ChevronDown),
+        Fix::ChooseDevice | Fix::ChooseController => (t!("readiness-choose"), Icon::ChevronRight),
     };
     ui::button_with(Kind::Normal, label, Some(icon), Some(on(Msg::Act(fix)))).into()
 }
