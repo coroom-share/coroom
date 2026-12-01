@@ -109,6 +109,7 @@ private fun JoinCodeField(
         ),
         onImeAction = { if (valid) onJoin() },
         outputTransformation = RoomCodeGrouping,
+        placeholderStyle = MaterialTheme.typography.bodyLarge,
     )
 }
 
@@ -120,6 +121,7 @@ internal fun OwnRooms(rooms: List<OwnRoom>, account: Account, onJoin: (code: Str
             Ticket(
                 stubLabel = stringResource(R.string.action_join),
                 onStub = { onJoin(room.code, account.shownName) },
+                stubDescription = stringResource(R.string.ticket_join_own, room.device),
                 containerColor = colors.secondaryContainer,
                 contentColor = colors.onSecondaryContainer,
             ) {
@@ -171,6 +173,7 @@ internal fun Invitations(
             Ticket(
                 stubLabel = stringResource(R.string.action_join),
                 onStub = { onJoin(invitation.code, invitation.fromName) },
+                stubDescription = stringResource(R.string.ticket_join_invitation, invitation.fromName),
             ) {
                 TicketBody(
                     host = SeatOccupant(

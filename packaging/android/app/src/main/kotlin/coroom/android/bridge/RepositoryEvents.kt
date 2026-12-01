@@ -1,7 +1,9 @@
 package coroom.android.bridge
 
 import coroom.android.Native
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.thread
 
@@ -38,11 +40,17 @@ internal fun CoroomRepository.remember(event: CoroomEvent) {
         is CoroomEvent.AvatarChanged -> _account.update { account ->
             if (account != null && account.userId == event.user) account.copy(avatar = event.avatar) else account
         }
-        is CoroomEvent.Invited -> _invitations.update { list ->
+        is CoroomEvent.Invited -> {
             val now = System.currentTimeMillis()
-            val fresh = list.filter { it.code != event.code && now - it.receivedAtMs < INVITATION_TTL_MS }
-            (listOf(Invitation(event.fromUser, event.fromName, event.code, now)) + fresh)
-                .take(MAX_INVITATIONS)
+            _invitations.update { list ->
+                val fresh = list.filter { it.code != event.code && now - it.receivedAtMs < INVITATION_TTL_MS }
+                (listOf(Invitation(event.fromUser, event.fromName, event.code, now)) + fresh)
+                    .take(MAX_INVITATIONS)
+            }
+            scope.launch {
+                delay(INVITATION_TTL_MS)
+                _invitations.update { list -> list.filterNot { it.code == event.code && it.receivedAtMs == now } }
+            }
         }
         else -> Unit
     }
@@ -50,4 +58,4 @@ internal fun CoroomRepository.remember(event: CoroomEvent) {
 
 private const val EVENT_WAIT_MS = 1_000L
 private const val MAX_INVITATIONS = 5
-private const val INVITATION_TTL_MS = 30 * 60 * 1_000L
+private const val INVITATION_TTL_MS = 60_000L

@@ -39,6 +39,7 @@ fun LabeledField(
     modifier: Modifier = Modifier,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     placeholder: String? = null,
+    placeholderStyle: TextStyle = textStyle,
     supporting: String? = null,
     error: String? = null,
     enabled: Boolean = true,
@@ -50,7 +51,7 @@ fun LabeledField(
 ) {
     val state = rememberSyncedState(value, onValueChange)
     val handler = onImeAction?.let { action -> KeyboardActionHandler { action() } }
-    val placeholderText = placeholder?.let { text -> @Composable { Text(text, style = textStyle) } }
+    val placeholderText = placeholder?.let { text -> @Composable { Text(text, style = placeholderStyle) } }
     val supportingText = (error ?: supporting)?.let { text -> @Composable { Text(text) } }
     if (secret) {
         OutlinedSecureTextField(

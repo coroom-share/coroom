@@ -7,7 +7,7 @@
     <string name="home_server_offline">Sin conexión con %1$s: Coroom vuelve a intentarlo solo</string>
     <string name="home_join_title">Unirme a una sala</string>
     <string name="home_join_code">Código de la sala</string>
-    <string name="home_join_placeholder">K7Q 2MZ</string>
+    <string name="home_join_placeholder">Código, p. ej. R4W 8TX</string>
     <string name="home_join_hint">Seis letras y números. Te lo pasa quien abrió la sala.</string>
     <string name="home_invitations">Invitaciones</string>
     <string name="home_invitations_empty">Sin invitaciones por ahora. Cuando un amigo te invite a su sala, aparecerá aquí.</string>

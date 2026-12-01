@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ticket_join_invitation">Join %1$s’s room</string>
+    <string name="ticket_join_own">Join your room on %1$s</string>
+</resources>

@@ -7,7 +7,7 @@
     <string name="home_server_offline">No connection to %1$s: Coroom keeps retrying on its own</string>
     <string name="home_join_title">Join a room</string>
     <string name="home_join_code">Room code</string>
-    <string name="home_join_placeholder">K7Q 2MZ</string>
+    <string name="home_join_placeholder">Code, e.g. R4W 8TX</string>
     <string name="home_join_hint">Six letters and numbers. The person who opened the room gives it to you.</string>
     <string name="home_invitations">Invitations</string>
     <string name="home_invitations_empty">No invitations yet. When a friend invites you to their room, it will show up here.</string>

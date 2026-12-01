@@ -43,6 +43,7 @@ fun Ticket(
     stubLabel: String,
     onStub: () -> Unit,
     modifier: Modifier = Modifier,
+    stubDescription: String = stubLabel,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     content: @Composable RowScope.() -> Unit,
@@ -69,6 +70,7 @@ fun Ticket(
                     .fillMaxHeight()
                     .widthIn(min = STUB_MIN_WIDTH)
                     .clickable(role = Role.Button, onClick = onStub)
+                    .semantics { contentDescription = stubDescription }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
