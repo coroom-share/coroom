@@ -103,8 +103,8 @@ fn the_room_confirms_the_encoding_it_applied() {
 #[test]
 fn the_when_summary_comes_from_the_settings_model() {
     let summary = when_summary();
-    assert!(summary.starts_with("Immediately: "), "{summary}");
-    assert!(summary.contains("In the next room: "), "{summary}");
+    assert!(summary.starts_with("Next room: "), "{summary}");
+    assert!(!summary.contains("Immediately"), "{summary}");
     let mut video = Video::default();
     QualityPreset::MinLatency.apply(&mut video);
     assert_eq!(video_spec(&video), "1080p · 60 fps");

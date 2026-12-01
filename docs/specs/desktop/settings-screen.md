@@ -110,11 +110,11 @@ Every change saves itself shortly after (`App::settings_changed`).
 
 ## rows
 
-- `Applies::{Now, NextRoom, OnJoin}`: when a setting takes effect, the tag after its row title: now,
-  also in the open room ("Now"); in the next room opened or joined ("Next room"); on joining a room as
-  guest ("On joining"). `ALL` (the column measures the widest); `label()`; `when()`: its tag kind;
-  `of_video(option)`: when a video option takes effect (`Video::when`).
-- `when_column(applies)`: the tag in a fixed-width column, that of the widest, for rows that carry it
+- `Applies::{Now, NextRoom}`: when a setting takes effect. Only `NextRoom` carries a mark after the
+  row title ("Next room", for the next room opened or joined); `Now` (also in the open room) carries
+  none. `label()`: the mark, `None` for `Now`; `of_video(option)`: when a video option takes effect
+  (`Video::when`). `applies_tag(applies)`: the mark, if any.
+- `when_column(applies)`: the mark in a fixed-width column (empty for `Now`), for rows that carry it
   apart from the title (those of Share), where they then line up; Settings rows carry it after the
   title (`setting`).
 - `ROW_ID`: prefix of each setting row id (tests measure their rectangles): prefix plus row title.

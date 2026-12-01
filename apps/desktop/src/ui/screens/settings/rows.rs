@@ -5,24 +5,13 @@ use iced_widget::column;
 pub enum Applies {
     Now,
     NextRoom,
-    OnJoin,
 }
 
 impl Applies {
-    pub const ALL: [Applies; 3] = [Applies::Now, Applies::NextRoom, Applies::OnJoin];
-
-    pub fn label(self) -> &'static str {
+    pub fn label(self) -> Option<&'static str> {
         match self {
-            Applies::Now => t!("settings-moment"),
-            Applies::NextRoom => t!("settings-in-next-room"),
-            Applies::OnJoin => t!("settings-join"),
-        }
-    }
-
-    pub(super) fn when(self) -> tag::When {
-        match self {
-            Applies::Now => tag::When::Live,
-            Applies::NextRoom | Applies::OnJoin => tag::When::Later,
+            Applies::Now => None,
+            Applies::NextRoom => Some(t!("settings-in-next-room")),
         }
     }
 
@@ -35,8 +24,11 @@ impl Applies {
 }
 
 pub fn when_column<'a>(applies: Applies) -> Element<'a, Message> {
-    let labels = Applies::ALL.map(|applies| (applies.when(), applies.label()));
-    tag::column(&labels, Some((applies.when(), applies.label())))
+    let widest = [(tag::When::Later, t!("settings-in-next-room"))];
+    tag::column(
+        &widest,
+        applies.label().map(|label| (tag::When::Later, label)),
+    )
 }
 
 pub fn row_id(title: &str) -> Id {
@@ -83,15 +75,17 @@ pub(super) fn setting<'a>(
     line(
         title,
         None,
-        applies.map(applies_tag),
+        applies.and_then(applies_tag),
         below,
         control.into(),
         Density::Setting,
     )
 }
 
-pub(super) fn applies_tag<'a>(applies: Applies) -> Element<'a, Message> {
-    tag::tag(applies.when(), applies.label())
+pub(super) fn applies_tag<'a>(applies: Applies) -> Option<Element<'a, Message>> {
+    applies
+        .label()
+        .map(|label| tag::tag(tag::When::Later, label))
 }
 
 pub(super) fn line<'a>(

@@ -1,8 +1,6 @@
 settings-save-change-them = Se guardan al cambiarlos
 
-settings-moment = Al momento
-settings-in-next-room = En la próxima sala
-settings-join = Al entrar
+settings-in-next-room = Próxima sala
 
 settings-copy = Copiar
 settings-change = Cambiar

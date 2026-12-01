@@ -80,7 +80,7 @@ pub(in crate::ui::screens::settings) fn audio(app: &App) -> Element<'_, Message>
                 key = audio.push_to_talk_key.as_str(),
                 letter = mic_letter
             ))),
-            Some(Applies::OnJoin),
+            Some(Applies::NextRoom),
             ui::switch(ptt_on, Some(|on_off| on(Msg::PushToTalk(on_off)))),
         ),
         setting(

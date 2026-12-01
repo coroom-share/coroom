@@ -97,24 +97,19 @@ pub(super) fn when_summary() -> String {
         VideoOption::Chroma444,
         VideoOption::Hdr,
     ];
-    [When::Live, When::NextRoom]
+    let names: Vec<String> = ALL
         .into_iter()
-        .filter_map(|when| {
-            let names: Vec<String> = ALL
-                .into_iter()
-                .filter(|option| Video::when(*option) == when)
-                .map(|option| option_name(option).to_owned())
-                .collect();
-            (!names.is_empty()).then(|| {
-                t!(
-                    "host-when-group",
-                    when = applies(when).label(),
-                    valor = join_names(&names)
-                )
-            })
-        })
-        .collect::<Vec<_>>()
-        .join(" · ")
+        .filter(|option| Video::when(*option) == When::NextRoom)
+        .map(|option| option_name(option).to_owned())
+        .collect();
+    match names.is_empty() {
+        true => String::new(),
+        false => t!(
+            "host-when-group",
+            when = t!("settings-in-next-room"),
+            valor = join_names(&names)
+        ),
+    }
 }
 
 pub(super) fn applies(when: When) -> Applies {

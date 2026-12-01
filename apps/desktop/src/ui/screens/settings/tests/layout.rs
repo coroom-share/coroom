@@ -124,10 +124,8 @@ fn the_marked_swatch_is_the_accent_in_use() {
 fn every_setting_has_one_name() {
     assert_eq!(t!("settings-output"), "Output");
     assert_eq!(t!("settings-microphone"), "Microphone");
-    assert_eq!(
-        Applies::ALL.map(Applies::label),
-        ["Immediately", "In the next room", "When joining"]
-    );
+    assert_eq!(Applies::NextRoom.label(), Some("Next room"));
+    assert_eq!(Applies::Now.label(), None, "instant settings carry no mark");
     assert_eq!(
         Applies::of_video(VideoOption::Resolution),
         Applies::Now,

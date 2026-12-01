@@ -1,8 +1,6 @@
 settings-save-change-them = Saved as you change them
 
-settings-moment = Immediately
-settings-in-next-room = In the next room
-settings-join = When joining
+settings-in-next-room = Next room
 
 settings-copy = Copy
 settings-change = Change
