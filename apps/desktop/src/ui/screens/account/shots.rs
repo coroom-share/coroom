@@ -13,7 +13,7 @@ pub(crate) fn account(app: &mut App) {
         devices: vec![
             Device {
                 id: 1,
-                name: "Portátil de Ana".to_owned(),
+                name: crate::ui::shots::sample("Ana’s laptop", "Portátil de Ana").to_owned(),
                 fingerprint: "a1".repeat(32),
                 created_at: crate::ui::shots::unix_ago(std::time::Duration::from_secs(86_400 * 30)),
                 last_seen_at: crate::ui::shots::unix_ago(std::time::Duration::ZERO),

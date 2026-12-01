@@ -25,11 +25,21 @@ pub(crate) fn guest_bubbles(app: &mut App) {
     chat::shots::conversation(app);
     let now = app.now;
     for (guest, name, text) in [
-        (2, "Carla", "yo sin micro hoy, os escribo por aquí 🙃"),
+        (
+            2,
+            "Carla",
+            crate::ui::shots::sample(
+                "no mic for me today, I’ll type here 🙃",
+                "yo sin micro hoy, os escribo por aquí 🙃",
+            ),
+        ),
         (
             0,
             "Bea",
-            "Listo, entrad. Guía de la build: coroom.example.com/guia",
+            crate::ui::shots::sample(
+                "Ready, come in. Build guide: coroom.example.com/guide",
+                "Listo, entrad. Guía de la build: coroom.example.com/guia",
+            ),
         ),
     ] {
         app.update(Message::Event(Event::Guest(SessionEvent::ChatMessage(

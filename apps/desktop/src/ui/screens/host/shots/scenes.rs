@@ -40,7 +40,11 @@ pub(crate) fn host_room(app: &mut App) {
                     61.4,
                 ),
                 GuestPad {
-                    name: "Mando inalámbrico de ejemplo".to_owned(),
+                    name: crate::ui::shots::sample(
+                        "Sample wireless controller",
+                        "Mando inalámbrico de ejemplo",
+                    )
+                    .to_owned(),
                     vendor: 0x1234,
                     product: 0x5678,
                     transport: PadTransport::Hid,
@@ -77,7 +81,11 @@ pub(crate) fn host_room_switch(app: &mut App) {
     app.update(Message::Host(Msg::Mode(ShareMode::Window)));
     let game = coroom_session::capture::CaptureTarget::Window {
         id: 7,
-        title: "Juego de lucha de ejemplo — Edición especial definitiva (DirectX 12)".to_owned(),
+        title: crate::ui::shots::sample(
+            "Sample fighting game — Definitive special edition (DirectX 12)",
+            "Juego de lucha de ejemplo — Edición especial definitiva (DirectX 12)",
+        )
+        .to_owned(),
         app: Some("juego.exe".to_owned()),
     };
     app.update(Message::Event(Event::ShareOptions(ShareOptions {
@@ -85,9 +93,9 @@ pub(crate) fn host_room_switch(app: &mut App) {
         targets: vec![game.clone()],
         targets_error: None,
         apps: Ok(playing(&[
-            ("juego.exe", "Juego"),
-            ("firefox.exe", "Firefox"),
-            ("discord.exe", "Discord"),
+            ("juego.exe", crate::ui::shots::sample("Game", "Juego")),
+            ("orbit.exe", "Orbit Browser"),
+            ("wavelet.exe", "Wavelet Voice"),
         ])),
     })));
     app.update(Message::Host(Msg::Target(TargetOption(game))));

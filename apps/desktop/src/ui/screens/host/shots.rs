@@ -22,13 +22,16 @@ fn monitors(app: &mut App) {
         source: SourceChoice::Screen,
         targets: vec![coroom_session::capture::CaptureTarget::Monitor {
             id: 1,
-            name: "Monitor principal · 2560 × 1440".to_owned(),
+            name: format!(
+                "{} · 2560 × 1440",
+                crate::ui::shots::sample("Main display", "Monitor principal")
+            ),
         }],
         targets_error: None,
         apps: Ok(playing(&[
-            ("juego.exe", "Juego"),
-            ("firefox.exe", "Firefox"),
-            ("discord.exe", "Discord"),
+            ("juego.exe", crate::ui::shots::sample("Game", "Juego")),
+            ("orbit.exe", "Orbit Browser"),
+            ("wavelet.exe", "Wavelet Voice"),
         ])),
     })));
 }
@@ -39,20 +42,20 @@ fn windows(app: &mut App) {
         targets: vec![
             coroom_session::capture::CaptureTarget::Window {
                 id: 7,
-                title: "Juego".to_owned(),
+                title: crate::ui::shots::sample("Game", "Juego").to_owned(),
                 app: Some("juego.exe".to_owned()),
             },
             coroom_session::capture::CaptureTarget::Window {
                 id: 8,
-                title: "Firefox".to_owned(),
+                title: "Orbit Browser".to_owned(),
                 app: Some("firefox.exe".to_owned()),
             },
         ],
         targets_error: None,
         apps: Ok(playing(&[
-            ("juego.exe", "Juego"),
-            ("firefox.exe", "Firefox"),
-            ("discord.exe", "Discord"),
+            ("juego.exe", crate::ui::shots::sample("Game", "Juego")),
+            ("orbit.exe", "Orbit Browser"),
+            ("wavelet.exe", "Wavelet Voice"),
         ])),
     })));
 }
@@ -65,7 +68,7 @@ pub(crate) fn host_setup(app: &mut App) {
     }));
     app.settings.audio.excluded_apps = vec![crate::ui::settings::RememberedApp {
         key: "discord.exe".to_owned(),
-        name: "Discord".to_owned(),
+        name: "Wavelet Voice".to_owned(),
     }];
     monitors(app);
     app.update(Message::Host(Msg::Mark(2, true)));
@@ -99,9 +102,9 @@ pub(crate) fn host_setup_wayland(app: &mut App) {
         targets: Vec::new(),
         targets_error: None,
         apps: Ok(playing(&[
-            ("juego", "Juego"),
-            ("firefox", "Firefox"),
-            ("discord", "Discord"),
+            ("juego", crate::ui::shots::sample("Game", "Juego")),
+            ("orbit", "Orbit Browser"),
+            ("wavelet", "Wavelet Voice"),
         ])),
     })));
     app.update(Message::Event(Event::SharePicked(

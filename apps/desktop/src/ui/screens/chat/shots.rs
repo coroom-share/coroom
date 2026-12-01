@@ -20,15 +20,12 @@ pub(crate) fn line(guest: u32, name: &str, text: &str, minutes: u64, own: bool) 
     }
 }
 
-pub(crate) fn system(app: &mut App, spans: &[(&str, bool)], minutes: u64) {
+pub(crate) fn system(app: &mut App, line: &str, bold: &[&str], minutes: u64) {
     let at_unix_ms = BASE_MS + minutes * 60_000;
     let clock = crate::localtime::hhmm((at_unix_ms / 1000) as i64, 0);
     app.chat.push(Entry::System {
         seq: 0,
-        spans: spans
-            .iter()
-            .map(|(text, bold)| ((*text).to_owned(), *bold))
-            .collect(),
+        spans: super::emphasize(line, bold),
         at_unix_ms,
         clock,
     });
@@ -37,7 +34,7 @@ pub(crate) fn system(app: &mut App, spans: &[(&str, bool)], minutes: u64) {
 pub(crate) fn conversation(app: &mut App) {
     app.chat.set_utc_offset(0, Instant::now());
     app.chat.entries.clear();
-    system(app, &[("Entraste a la sala", false)], 0);
+    system(app, t!("chat-you-joined-a-room"), &[], 0);
     let guest = |app: &mut App, line: ChatLine| {
         app.update(Message::Event(Event::Guest(SessionEvent::ChatMessage(
             line,
@@ -48,33 +45,62 @@ pub(crate) fn conversation(app: &mut App) {
         line(
             0,
             "Bea",
-            "Buenas, arranco en 2 min, estoy actualizando el juego",
+            crate::ui::shots::sample(
+                "Hi, starting in 2 min, updating the game",
+                "Buenas, arranco en 2 min, estoy actualizando el juego",
+            ),
             0,
             false,
         ),
     );
-    system(app, &[("Carla", true), (" entró a la sala", false)], 1);
+    system(
+        app,
+        &t!("chat-name-joined-a-room", name = "Carla"),
+        &["Carla"],
+        1,
+    );
     guest(
         app,
         line(
             2,
             "Carla",
-            "yo sin micro hoy, os escribo por aquí 🙃",
+            crate::ui::shots::sample(
+                "no mic for me today, I’ll type here 🙃",
+                "yo sin micro hoy, os escribo por aquí 🙃",
+            ),
             1,
             false,
         ),
     );
-    system(app, &[("Bea te dio ", false), ("teclado y ratón", true)], 2);
+    let what = t!("chat-keyboard-and-mouse");
+    system(
+        app,
+        &t!("chat-name-you-gave-what", name = "Bea", what = what),
+        &[what],
+        2,
+    );
     guest(
         app,
-        line(1, "Ana", "vale, el código del lobby es 7KQ2-MA", 3, true),
+        line(
+            1,
+            "Ana",
+            crate::ui::shots::sample(
+                "ok, the lobby code is 7KQ2-MA",
+                "vale, el código del lobby es 7KQ2-MA",
+            ),
+            3,
+            true,
+        ),
     );
     guest(
         app,
         line(
             0,
             "Bea",
-            "Listo, entrad. Guía de la build: coroom.example.com/guia",
+            crate::ui::shots::sample(
+                "Ready, come in. Build guide: coroom.example.com/guide",
+                "Listo, entrad. Guía de la build: coroom.example.com/guia",
+            ),
             3,
             false,
         ),

@@ -37,6 +37,9 @@ pub(crate) fn sample_avatar_image([top, bottom]: [[u8; 3]; 2]) -> coroom_ui::ava
     .expect("sample avatar")
 }
 
+pub(crate) const SAMPLE_FINGERPRINT: &str =
+    "9c4e1a7f3b2d8e60c5f19a4b7d2e0c83f6a15b9e4d7c2a08b3f61e5d9c7a4b20";
+
 pub(crate) fn safety() -> SafetyNumber {
     SafetyNumber::between(&[7; 32], &[11; 32])
 }
@@ -103,7 +106,7 @@ pub(crate) fn probe_result() -> ServerProbe {
         protocol: coroom_transport::proto::PROTOCOL_VERSION,
         http3: true,
         udp_reachable: Some(true),
-        fingerprint: "9c4e".repeat(16),
+        fingerprint: SAMPLE_FINGERPRINT.to_owned(),
         untrusted: Some("self-signed certificate".to_owned()),
     }
 }
@@ -133,7 +136,7 @@ pub(crate) fn create_account(app: &mut App) {
     app.login.code = "QX7P-2M4K".to_owned();
     app.login.display_name = "Ana".to_owned();
     app.login.password2 = "change".to_owned();
-    app.login.errors.password2 = Some("The passwords do not match".to_owned());
+    app.login.errors.password2 = Some(t!("login-passwords-not-match").to_owned());
 }
 
 pub(crate) fn playing(apps: &[(&str, &str)]) -> Vec<coroom_session::audio::apps::PlayingApp> {

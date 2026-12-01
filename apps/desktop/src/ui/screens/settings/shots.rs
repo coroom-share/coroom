@@ -21,14 +21,15 @@ pub(crate) fn settings_page(app: &mut App, page: SettingsPage) {
         devices: vec![
             Device {
                 id: 1,
-                name: "Portátil de Ana".to_owned(),
+                name: crate::ui::shots::sample("Ana’s laptop", "Portátil de Ana").to_owned(),
                 fingerprint: "a1".repeat(32),
                 created_at: unix_ago(day * 90),
                 last_seen_at: unix_ago(Duration::from_secs(60)),
             },
             Device {
                 id: 2,
-                name: "Sobremesa del salón".to_owned(),
+                name: crate::ui::shots::sample("Living room desktop", "Sobremesa del salón")
+                    .to_owned(),
                 fingerprint: "c4".repeat(32),
                 created_at: unix_ago(day * 40),
                 last_seen_at: unix_ago(day * 3),
@@ -38,13 +39,17 @@ pub(crate) fn settings_page(app: &mut App, page: SettingsPage) {
     app.settings_page.audio_devices = Load::Loaded(vec![
         AudioDevice {
             name: "usb-headset-mic".to_owned(),
-            description: "Micrófono de los auriculares".to_owned(),
+            description: crate::ui::shots::sample(
+                "Headset microphone",
+                "Micrófono de los auriculares",
+            )
+            .to_owned(),
             input: true,
             default: true,
         },
         AudioDevice {
             name: "usb-headset".to_owned(),
-            description: "Auriculares USB".to_owned(),
+            description: crate::ui::shots::sample("USB headset", "Auriculares USB").to_owned(),
             input: false,
             default: true,
         },
@@ -79,7 +84,7 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("16-settings-server", |app| {
         settings_page(app, SettingsPage::Network);
         if let Some(account) = &mut app.account {
-            account.server.fingerprint = Some("9c4e".repeat(16));
+            account.server.fingerprint = Some(crate::ui::shots::SAMPLE_FINGERPRINT.to_owned());
         }
     }),
     ("16-settings-no-server", |app| {
@@ -92,7 +97,6 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("17-settings-audio", |app| {
         settings_page(app, SettingsPage::Audio);
         app.settings.audio.voice_mode = crate::ui::settings::VoiceMode::PushToTalk;
-        app.settings.audio.push_to_talk_key = "V".to_owned();
     }),
     ("17-settings-audio-test", |app| {
         settings_page(app, SettingsPage::Audio);

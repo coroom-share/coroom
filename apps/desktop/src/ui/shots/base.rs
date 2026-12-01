@@ -47,3 +47,10 @@ pub(crate) fn base(mode: Mode, fonts: Fonts) -> App {
     }
     app
 }
+
+pub(crate) fn sample(en: &'static str, es: &'static str) -> &'static str {
+    match crate::l10n::system_language() {
+        "es" => es,
+        _ => en,
+    }
+}

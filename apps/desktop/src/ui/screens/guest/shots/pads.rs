@@ -32,8 +32,20 @@ pub(crate) fn guest_people(app: &mut App) {
     ]))));
     app.update(Message::Guest(Msg::Hear(2, false)));
     app.update(Message::Guest(Msg::Volume(0, 150)));
-    let first = sample_pad(0x1234, 0x5678, "Mando de ejemplo", PadKind::Hid, true);
-    let second = sample_pad(0x1234, 0x9abc, "Mando de ejemplo 2", PadKind::XInput, false);
+    let first = sample_pad(
+        0x1234,
+        0x5678,
+        crate::ui::shots::sample("Sample controller", "Mando de ejemplo"),
+        PadKind::Hid,
+        true,
+    );
+    let second = sample_pad(
+        0x1234,
+        0x9abc,
+        crate::ui::shots::sample("Sample controller 2", "Mando de ejemplo 2"),
+        PadKind::XInput,
+        false,
+    );
     app.settings.input.pad = PadChoice::Pad(first.key.clone());
     let tal_cual = PadLink {
         raw: Some(true),
@@ -59,7 +71,13 @@ pub(crate) fn guest_people(app: &mut App) {
 
 pub(crate) fn guest_pad_failed(app: &mut App) {
     guest_people(app);
-    let pad = sample_pad(0x1234, 0x5678, "Mando de ejemplo", PadKind::Hid, true);
+    let pad = sample_pad(
+        0x1234,
+        0x5678,
+        crate::ui::shots::sample("Sample controller", "Mando de ejemplo"),
+        PadKind::Hid,
+        true,
+    );
     app.update(Message::Guest(Msg::Pads(
         vec![pad],
         PadLink {
@@ -90,11 +108,17 @@ pub(crate) fn guest_pad_picker(app: &mut App) {
     keyboard.looks = coroom_session::input::gamepad::PadLooks::NotAPad;
     app.update(Message::Guest(Msg::Pads(
         vec![
-            sample_pad(0x1234, 0x5678, "Mando de ejemplo", PadKind::Hid, false),
+            sample_pad(
+                0x1234,
+                0x5678,
+                crate::ui::shots::sample("Sample controller", "Mando de ejemplo"),
+                PadKind::Hid,
+                false,
+            ),
             sample_pad(
                 0x1234,
                 0x9abc,
-                "Mando de ejemplo 2",
+                crate::ui::shots::sample("Sample controller 2", "Mando de ejemplo 2"),
                 PadKind::Converted(PadNote::NoRawInterface),
                 false,
             ),

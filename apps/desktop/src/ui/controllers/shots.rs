@@ -30,7 +30,12 @@ fn seen(app: &mut App, seen: Vec<SeenPad>) {
 
 pub(crate) fn sending(app: &mut App) {
     app.update(Message::Controllers(Msg::Seen(Some(Snapshot {
-        seen: vec![pad("Mando de ejemplo", 1, PadBus::Usb, SeenState::Active)],
+        seen: vec![pad(
+            crate::ui::shots::sample("Sample controller", "Mando de ejemplo"),
+            1,
+            PadBus::Usb,
+            SeenState::Active,
+        )],
         unreadable: false,
     }))));
 }
@@ -42,9 +47,19 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
             vec![
                 SeenPad {
                     last_input: Some(app.now),
-                    ..pad("Mando de ejemplo", 1, PadBus::Usb, SeenState::Active)
+                    ..pad(
+                        crate::ui::shots::sample("Sample controller", "Mando de ejemplo"),
+                        1,
+                        PadBus::Usb,
+                        SeenState::Active,
+                    )
                 },
-                pad("Mando de ejemplo 2", 2, PadBus::Bluetooth, SeenState::Ready),
+                pad(
+                    crate::ui::shots::sample("Sample controller 2", "Mando de ejemplo 2"),
+                    2,
+                    PadBus::Bluetooth,
+                    SeenState::Ready,
+                ),
                 pad(
                     "Volante de ejemplo",
                     3,
@@ -52,7 +67,7 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
                     SeenState::Rejected(Rejection::NeedsChoice),
                 ),
                 pad(
-                    "Mando de ejemplo 3",
+                    crate::ui::shots::sample("Sample controller 3", "Mando de ejemplo 3"),
                     4,
                     PadBus::Usb,
                     SeenState::Rejected(Rejection::CannotOpen),
