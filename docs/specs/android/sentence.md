@@ -14,6 +14,8 @@ the log (logcat and `coroom.log`).
 - Every sentence it can send has at most 8 words per sentence, in English and in Spanish, and
   never names the log or a path: the log is shared from Settings.
 - An unnamed guest is the `warning_a_guest` sentence.
+- "The server's identity changed." offers no action on Android: the new identity is trusted by
+  signing in to that server again, which pins its fingerprint.
 - The interface resolves sentences in `bridge/Sentences.kt` through the table in
   `bridge/SentenceIds.kt`: the error of a call, `warning`, `ended`, `pad_state.note`, and the
   update state's `error` and `check_error`. An unknown `id` shows `error_bridge_answer`.

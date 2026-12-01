@@ -13,3 +13,14 @@ pub(super) fn trouble_kind(trouble: &Trouble) -> Option<&'static str> {
         | Trouble::EncoderFailed => return None,
     })
 }
+
+pub(super) fn shown(trouble: &Trouble, active: bool) -> bool {
+    active
+        && !matches!(
+            trouble,
+            Trouble::AudioDeviceLost {
+                fell_back: true,
+                ..
+            }
+        )
+}

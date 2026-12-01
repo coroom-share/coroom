@@ -163,6 +163,19 @@ fn session_events_become_interface_events_and_host_ones_stay_out() {
     );
     assert_eq!(
         from_session(&SessionEvent::Trouble {
+            trouble: Trouble::AudioDeviceLost {
+                output: true,
+                fell_back: true,
+            },
+            active: true,
+        }),
+        Some(UiEvent::Trouble {
+            kind: "audio_device_lost",
+            active: false,
+        })
+    );
+    assert_eq!(
+        from_session(&SessionEvent::Trouble {
             trouble: Trouble::EncoderStopped,
             active: true,
         }),
