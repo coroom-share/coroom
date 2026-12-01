@@ -6,6 +6,7 @@ fn the_sections_come_in_their_order() {
     assert_eq!(
         labels,
         [
+            "Help and diagnostics",
             "Server and network",
             "Audio and voice",
             "Video",
@@ -17,7 +18,7 @@ fn the_sections_come_in_their_order() {
             "About",
         ]
     );
-    assert_eq!(SettingsPage::default(), SettingsPage::Network);
+    assert_eq!(SettingsPage::default(), SettingsPage::Help);
     let mut app = open(SettingsPage::Network);
     for page in SettingsPage::ALL {
         app.update(Message::Settings(Msg::Page(page)));

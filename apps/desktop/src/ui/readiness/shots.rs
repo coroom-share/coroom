@@ -1,51 +1,58 @@
-use super::{Check, Failure, Msg, Section, Status};
+use coroom_session::input::gamepad::{PadChoice, PadKey};
+use coroom_session::readiness::{Check, CheckState, Failure, Readiness, Side};
+
+use super::Msg;
 use crate::ui::app::{App, Message};
 use crate::ui::screens::home::shots::home;
 use crate::ui::screens::settings::SettingsPage;
 use crate::ui::screens::settings::shots::settings_page;
 use crate::ui::shots::Builder;
 
-fn all_ready() -> Vec<(Check, Status)> {
-    [
-        Check::RemoteControl,
-        Check::Capture,
-        Check::Encoder,
-        Check::VirtualPads,
-        Check::ShareAudio,
-        Check::PadsRead,
-        Check::Decoder,
-        Check::JoinAudio,
-    ]
-    .into_iter()
-    .map(|check| (check, Status::Ready(None)))
-    .chain([(
-        Check::Controller,
-        Status::Ready(Some("Sample controller".to_owned())),
-    )])
-    .collect()
+pub(crate) fn results(app: &mut App, changes: Vec<(Check, CheckState)>) {
+    app.settings.input.pad = PadChoice::Pad(PadKey {
+        vendor: 0x1234,
+        product: 1,
+        name: "Sample controller".to_owned(),
+    });
+    let mut readiness = Readiness::default();
+    for check in Check::HOST.iter().chain(Check::GUEST.iter()) {
+        readiness.set(*check, CheckState::Ready);
+    }
+    for (check, state) in changes {
+        readiness.set(check, state);
+    }
+    app.update(Message::Readiness(Msg::Results(readiness)));
 }
 
-pub(crate) fn results(app: &mut App, changes: Vec<(Check, Status)>) {
-    let mut all = all_ready();
-    all.extend(changes);
-    app.update(Message::Readiness(Msg::Results(all)));
-}
-
-fn help(app: &mut App, changes: Vec<(Check, Status)>) {
+fn help(app: &mut App, changes: Vec<(Check, CheckState)>) {
     settings_page(app, SettingsPage::Help);
     results(app, changes);
+}
+
+fn failed(failure: Failure) -> CheckState {
+    CheckState::Failed(failure)
 }
 
 pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("18-help-ready", |app| help(app, Vec::new())),
     ("18-help-failures", |app| {
+        let output = Failure::AudioDeviceMissing {
+            output: true,
+            name: "Headphones".to_owned(),
+        };
         help(
             app,
             vec![
-                (Check::RemoteControl, Status::Failed(Failure::NotAllowed)),
-                (Check::Encoder, Status::Running),
-                (Check::VirtualPads, Status::Failed(Failure::VirtualPads)),
-                (Check::JoinAudio, Status::Failed(Failure::Headphones)),
+                (
+                    Check::RemoteControl,
+                    failed(Failure::RemoteControlNotAllowed),
+                ),
+                (Check::VideoEncoder, CheckState::Checking),
+                (
+                    Check::VirtualControllers,
+                    failed(Failure::NoVirtualControllers),
+                ),
+                (Check::GuestAudio, failed(output)),
             ],
         )
     }),
@@ -53,10 +60,13 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
         help(
             app,
             vec![
-                (Check::Controller, Status::Failed(Failure::NoController)),
-                (Check::PadsRead, Status::Failed(Failure::PadsUnreadable)),
-                (Check::Decoder, Status::Failed(Failure::Decoder)),
-                (Check::Capture, Status::Failed(Failure::Capture)),
+                (Check::RemoteControl, failed(Failure::RemoteControlRefused)),
+                (Check::ControllerChosen, failed(Failure::NoController)),
+                (
+                    Check::ControllersReadable,
+                    failed(Failure::ControllersUnreadable),
+                ),
+                (Check::VideoDecoder, failed(Failure::NoVideoDecoder)),
             ],
         )
     }),
@@ -69,8 +79,11 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
         results(
             app,
             vec![
-                (Check::VirtualPads, Status::Failed(Failure::VirtualPads)),
-                (Check::Decoder, Status::Failed(Failure::Decoder)),
+                (
+                    Check::VirtualControllers,
+                    failed(Failure::NoVirtualControllers),
+                ),
+                (Check::VideoDecoder, failed(Failure::NoVideoDecoder)),
             ],
         );
     }),
@@ -79,11 +92,14 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
         results(
             app,
             vec![
-                (Check::RemoteControl, Status::Failed(Failure::NotAllowed)),
-                (Check::Encoder, Status::Failed(Failure::Encoder)),
+                (
+                    Check::RemoteControl,
+                    failed(Failure::RemoteControlNotAllowed),
+                ),
+                (Check::VideoEncoder, failed(Failure::NoVideoEncoder)),
             ],
         );
-        app.update(Message::Readiness(Msg::Open(Section::Share)));
+        app.update(Message::Readiness(Msg::Open(Side::Host)));
     }),
     ("18-help-copied", |app| {
         help(app, Vec::new());

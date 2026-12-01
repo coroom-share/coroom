@@ -54,6 +54,7 @@ pub(super) fn start(app: &mut App) -> Vec<Effect> {
     vec![Effect::StartHost(HostRequest {
         source: host.source(),
         share: host.share_choice(),
+        input_token: host.restore_tokens.input().map(str::to_owned),
         audio,
         voice,
         guests_muted,
@@ -97,6 +98,7 @@ pub(super) fn apply_source(app: &mut App) -> Vec<Effect> {
     vec![Effect::SwitchSource(HostRequest {
         source: host.source(),
         share: host.share_choice(),
+        input_token: host.restore_tokens.input().map(str::to_owned),
         audio: host.game_capture(&app.settings.audio.excluded_apps),
         voice: app.settings.audio.host_voice,
         guests_muted: app.settings.room.guests_muted,

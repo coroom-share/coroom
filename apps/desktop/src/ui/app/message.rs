@@ -37,6 +37,7 @@ pub enum Message {
 pub struct HostRequest {
     pub source: host::SourceChoice,
     pub share: coroom_session::capture::ShareChoice,
+    pub input_token: Option<String>,
     pub audio: coroom_session::audio::GameCapture,
     pub voice: bool,
     pub guests_muted: bool,

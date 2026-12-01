@@ -8,55 +8,31 @@ use iced_core::text::Wrapping;
 use iced_core::{Alignment, Length, Padding};
 use iced_widget::{column, container, row, text};
 
-use super::{Action, Check, Failure, Msg, Section, State, Status, row_id};
+use coroom_session::input::gamepad::PadChoice;
+use coroom_session::readiness::{Check, CheckState, Fix, Side};
+
+use super::{Msg, failure_text, label, row_id};
 use crate::ui::app::{App, Message};
 
 fn on(msg: Msg) -> Message {
     Message::Readiness(msg)
 }
 
-pub fn label(check: Check) -> &'static str {
-    match check {
-        Check::RemoteControl => t!("readiness-remote-control"),
-        Check::Capture => t!("readiness-capture"),
-        Check::Encoder => t!("readiness-encoder"),
-        Check::VirtualPads => t!("readiness-virtual-pads"),
-        Check::ShareAudio | Check::JoinAudio => t!("readiness-audio"),
-        Check::Controller => t!("readiness-controller"),
-        Check::PadsRead => t!("readiness-pads-read"),
-        Check::Decoder => t!("readiness-decoder"),
-    }
-}
-
-pub fn failure_text(failure: Failure) -> &'static str {
-    match failure {
-        Failure::NotAllowed => t!("readiness-failed-remote-control"),
-        Failure::Capture => t!("readiness-failed-capture"),
-        Failure::Encoder => t!("readiness-failed-encoder"),
-        Failure::VirtualPads => t!("readiness-failed-virtual-pads"),
-        Failure::Headphones => t!("readiness-failed-headphones"),
-        Failure::Microphone => t!("readiness-failed-microphone"),
-        Failure::NoController => t!("readiness-failed-controller"),
-        Failure::PadsUnreadable => t!("readiness-failed-pads-read"),
-        Failure::Decoder => t!("readiness-failed-decoder"),
-    }
-}
-
-fn action_button<'a>(action: Action) -> Element<'a, Message> {
-    let (label, icon) = match action {
-        Action::Allow => (t!("readiness-allow"), Icon::Shield),
-        Action::ChooseAudio => (t!("readiness-choose"), Icon::ChevronDown),
+fn action_button<'a>(fix: Fix) -> Element<'a, Message> {
+    let (label, icon) = match fix {
+        Fix::Allow => (t!("readiness-allow"), Icon::Shield),
+        Fix::ChooseDevice | Fix::ChooseController => (t!("readiness-choose"), Icon::ChevronDown),
     };
-    ui::button_with(Kind::Normal, label, Some(icon), Some(on(Msg::Act(action)))).into()
+    ui::button_with(Kind::Normal, label, Some(icon), Some(on(Msg::Act(fix)))).into()
 }
 
-fn outcome<'a>(status: &Status) -> (Tone, Element<'a, Message>) {
+fn outcome<'a>(status: &CheckState, detail: Option<String>) -> (Tone, Element<'a, Message>) {
     match status {
-        Status::Running => (
+        CheckState::Checking => (
             Tone::Neutral,
             icon_with(Icon::LoaderCircle, 16.0, SvgClass::Tone(Tone::Info)),
         ),
-        Status::Ready(detail) => {
+        CheckState::Ready => {
             let mut line = row![
                 text(t!("readiness-ready"))
                     .size(type_size::BODY)
@@ -69,9 +45,9 @@ fn outcome<'a>(status: &Status) -> (Tone, Element<'a, Message>) {
             }
             (Tone::Success, line.into())
         }
-        Status::Failed(failure) => {
+        CheckState::Failed(failure) => {
             let mut line = row![
-                text(failure_text(*failure))
+                text(failure_text(failure))
                     .size(type_size::BODY)
                     .font(coroom_ui::font::SEMIBOLD)
                     .class(TextClass::Tone(Tone::Error))
@@ -79,16 +55,21 @@ fn outcome<'a>(status: &Status) -> (Tone, Element<'a, Message>) {
             ]
             .spacing(space::S)
             .align_y(Alignment::Center);
-            if let Some(action) = failure.action() {
-                line = line.push(action_button(action));
+            if let Some(fix) = failure.fix() {
+                line = line.push(action_button(fix));
             }
             (Tone::Error, line.into())
         }
     }
 }
 
-fn check_row<'a>(state: &State, check: Check) -> Element<'a, Message> {
-    let (tone, trailing) = outcome(&state.status(check));
+fn check_row<'a>(app: &App, check: Check) -> Element<'a, Message> {
+    let state = &app.readiness;
+    let detail = match (&app.settings.input.pad, check) {
+        (PadChoice::Pad(key), Check::ControllerChosen) => Some(key.name.clone()),
+        _ => None,
+    };
+    let (tone, trailing) = outcome(&state.status(check), detail);
     let line = row![
         ui::dot(tone),
         ui::body(label(check)).width(Length::Fill),
@@ -104,15 +85,14 @@ fn check_row<'a>(state: &State, check: Check) -> Element<'a, Message> {
     row.into()
 }
 
-fn section<'a>(state: &State, which: Section) -> Element<'a, Message> {
-    let (title, description) = match which {
-        Section::Share => (t!("readiness-share"), t!("readiness-share-text")),
-        Section::Join => (t!("readiness-join"), t!("readiness-join-text")),
+fn section(app: &App, side: Side) -> Element<'_, Message> {
+    let (title, description) = match side {
+        Side::Host => (t!("readiness-share"), t!("readiness-share-text")),
+        Side::Guest => (t!("readiness-join"), t!("readiness-join-text")),
     };
-    let rows = which
-        .checks()
+    let rows = Check::of(side)
         .iter()
-        .map(|check| check_row(state, *check))
+        .map(|check| check_row(app, *check))
         .collect();
     ui::section(title, Some(description.to_owned()), rows)
 }
@@ -163,20 +143,20 @@ pub fn page(app: &App) -> Element<'_, Message> {
     let top = row![ui::fill(), again];
     column![
         top,
-        section(&app.readiness, Section::Share),
-        section(&app.readiness, Section::Join),
+        section(app, Side::Host),
+        section(app, Side::Guest),
         logs(app),
     ]
     .spacing(space::L)
     .into()
 }
 
-pub fn pending_line<'a>(section: Section) -> Element<'a, Message> {
+pub fn pending_line<'a>(side: Side) -> Element<'a, Message> {
     let link = ui::button_with(
         Kind::Link,
         t!("readiness-open"),
         None,
-        Some(on(Msg::Open(section))),
+        Some(on(Msg::Open(side))),
     );
     let note = row![
         ui::dot(Tone::Warning),

@@ -5,6 +5,7 @@ pub struct HostOptions {
     pub net: NetOptions,
     pub source: Source,
     pub share: coroom_session::capture::ShareChoice,
+    pub input_token: Option<String>,
     pub video: LoopbackConfig,
     pub codec: Option<Codec>,
     pub encoder: Option<Backend>,
@@ -57,7 +58,13 @@ pub fn prepare_host(
     let mut config = remote_config(&options.net).map_err(RoomError::Config)?;
     config.guests_muted = options.guests_muted;
     let encoders = host_encoders(options.codec, options.encoder)?;
-    let (capturer, share) = share_source(options.source, &options.share, options.video, on_token)?;
+    let (capturer, share) = share_source(
+        options.source,
+        &options.share,
+        options.input_token.clone(),
+        options.video,
+        on_token,
+    )?;
     let sink = platform_sink(SinkOptions {
         gamepad_to_keys: options.gamepad_to_keys,
         eis: share.map(eis_provider),
@@ -78,6 +85,7 @@ pub fn prepare_host(
 pub fn share_source(
     source: Source,
     share: &coroom_session::capture::ShareChoice,
+    input_token: Option<String>,
     video: LoopbackConfig,
     on_token: Option<coroom_session::capture::RestoreTokenSink>,
 ) -> Result<
@@ -89,7 +97,8 @@ pub fn share_source(
 > {
     match source {
         Source::Screen => {
-            coroom_session::capture::share_capturer(share, on_token).map_err(RoomError::Capture)
+            coroom_session::capture::share_capturer_with_input(share, input_token, on_token)
+                .map_err(RoomError::Capture)
         }
         Source::Synthetic | Source::Nothing => Ok((
             make_capturer(&ProbeOptions::h264(source, video)).map_err(RoomError::TestSource)?,

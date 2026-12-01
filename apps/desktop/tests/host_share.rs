@@ -50,6 +50,7 @@ fn sharing_the_screen_sends_every_app_but_the_removed_ones() {
         [Effect::StartHost(HostRequest {
             source: SourceChoice::Screen,
             share: ShareChoice::default(),
+            input_token: None,
             audio: GameCapture::Apps(AppFilter::AllExcept(vec!["discord.exe".into()])),
             voice: true,
             guests_muted: false,
@@ -122,6 +123,7 @@ fn sharing_a_window_sends_every_app_but_the_removed_ones() {
                 target: Some(game),
                 restore_token: None,
             },
+            input_token: None,
             audio: GameCapture::Apps(AppFilter::AllExcept(vec!["discord.exe".into()])),
             voice: app.settings.audio.host_voice,
             guests_muted: false,

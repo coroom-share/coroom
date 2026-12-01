@@ -29,6 +29,9 @@ impl App {
             Page::Account => effects.extend(account::on_open(self)),
             _ => {}
         }
+        if page == Page::Home {
+            effects.extend(crate::ui::readiness::refresh(self));
+        }
         effects.extend(self.preview_visibility());
         effects
     }

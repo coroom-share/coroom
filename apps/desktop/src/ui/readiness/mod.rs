@@ -1,116 +1,39 @@
-use std::collections::HashMap;
 use std::time::{Duration, Instant};
+
+use coroom_session::readiness::{
+    Check, CheckState, Failure, Fix, Readiness, RemoteControlError, Side,
+};
 
 use crate::ui::app::{App, Effect, Message, Page};
 use crate::ui::screens::settings::{self, SettingsPage};
 
 pub(crate) mod shots;
+mod texts;
 mod view;
 
+pub use texts::{failure_text, label};
 pub use view::{page, pending_line};
 
 pub const COPIED_FOR: Duration = Duration::from_secs(2);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Check {
-    RemoteControl,
-    Capture,
-    Encoder,
-    VirtualPads,
-    ShareAudio,
-    Controller,
-    PadsRead,
-    Decoder,
-    JoinAudio,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Section {
-    Share,
-    Join,
-}
-
-impl Section {
-    pub fn checks(self) -> &'static [Check] {
-        match self {
-            Section::Share => &[
-                Check::RemoteControl,
-                Check::Capture,
-                Check::Encoder,
-                Check::VirtualPads,
-                Check::ShareAudio,
-            ],
-            Section::Join => &[
-                Check::Controller,
-                Check::PadsRead,
-                Check::Decoder,
-                Check::JoinAudio,
-            ],
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Failure {
-    NotAllowed,
-    Capture,
-    Encoder,
-    VirtualPads,
-    Headphones,
-    Microphone,
-    NoController,
-    PadsUnreadable,
-    Decoder,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Action {
-    Allow,
-    ChooseAudio,
-}
-
-impl Failure {
-    pub fn action(self) -> Option<Action> {
-        match self {
-            Failure::NotAllowed => Some(Action::Allow),
-            Failure::Headphones | Failure::Microphone => Some(Action::ChooseAudio),
-            _ => None,
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Status {
-    Running,
-    Ready(Option<String>),
-    Failed(Failure),
-}
-
 #[derive(Debug, Clone, Default)]
 pub struct State {
-    pub statuses: HashMap<Check, Status>,
+    pub readiness: Readiness,
     pub copied_at: Option<Instant>,
     pub marked: Option<Check>,
+    pub running: bool,
 }
 
 impl State {
-    pub fn status(&self, check: Check) -> Status {
-        self.statuses
-            .get(&check)
+    pub fn status(&self, check: Check) -> CheckState {
+        self.readiness
+            .state(check)
             .cloned()
-            .unwrap_or(Status::Running)
+            .unwrap_or(CheckState::Checking)
     }
 
-    pub fn first_failure(&self, section: Section) -> Option<Check> {
-        section
-            .checks()
-            .iter()
-            .copied()
-            .find(|check| matches!(self.status(*check), Status::Failed(_)))
-    }
-
-    pub fn pending(&self, section: Section) -> bool {
-        self.first_failure(section).is_some()
+    pub fn pending(&self, side: Side) -> bool {
+        self.readiness.first_failed(side).is_some()
     }
 
     pub fn copied(&self, now: Instant) -> bool {
@@ -121,34 +44,45 @@ impl State {
 
 #[derive(Debug, Clone)]
 pub enum Msg {
-    Results(Vec<(Check, Status)>),
+    Results(Readiness),
     CheckAgain,
-    Act(Action),
+    Act(Fix),
+    Allowed(Result<Option<String>, RemoteControlError>),
     CopyReport,
     OpenLogFolder,
-    Open(Section),
+    Open(Side),
 }
 
 pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
     match msg {
         Msg::Results(results) => {
-            app.readiness.statuses.extend(results);
             let state = &mut app.readiness;
+            state.running = false;
+            for (check, status) in results.states {
+                state.readiness.set(check, status);
+            }
             if state
                 .marked
-                .is_some_and(|check| !matches!(state.status(check), Status::Failed(_)))
+                .is_some_and(|check| !state.status(check).is_failed())
             {
                 state.marked = None;
             }
             Vec::new()
         }
         Msg::CheckAgain => {
-            app.readiness.statuses.clear();
             app.readiness.marked = None;
-            Vec::new()
+            refresh(app)
         }
-        Msg::Act(Action::Allow) => Vec::new(),
-        Msg::Act(Action::ChooseAudio) => open_settings(app, SettingsPage::Audio),
+        Msg::Act(Fix::Allow) => {
+            let state = &mut app.readiness;
+            state
+                .readiness
+                .set(Check::RemoteControl, CheckState::Checking);
+            vec![Effect::AllowRemoteControl]
+        }
+        Msg::Act(Fix::ChooseDevice) => open_settings(app, SettingsPage::Audio),
+        Msg::Act(Fix::ChooseController) => open_settings(app, SettingsPage::Gamepads),
+        Msg::Allowed(answer) => allowed(app, answer),
         Msg::CopyReport => {
             app.readiness.copied_at = Some(app.now);
             vec![Effect::Copy(crate::ui::screens::diagnostics::report(app))]
@@ -156,19 +90,72 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
         Msg::OpenLogFolder => vec![Effect::OpenFolder(
             crate::logging::log_dir().display().to_string(),
         )],
-        Msg::Open(section) => {
-            app.readiness.marked = app.readiness.first_failure(section);
+        Msg::Open(side) => {
+            app.readiness.marked = app.readiness.readiness.first_failed(side);
             open_settings(app, SettingsPage::Help)
+        }
+    }
+}
+
+pub fn refresh(app: &mut App) -> Vec<Effect> {
+    let state = &mut app.readiness;
+    if state.running {
+        return Vec::new();
+    }
+    state.running = true;
+    let in_room = app.host.is_open() || app.guest.is_some();
+    let checks: Vec<Check> = Check::HOST
+        .iter()
+        .chain(Check::GUEST.iter())
+        .copied()
+        .filter(|check| !(in_room && *check == Check::ControllerChosen))
+        .collect();
+    for check in &checks {
+        state.readiness.set(*check, CheckState::Checking);
+    }
+    vec![Effect::CheckReadiness {
+        checks,
+        microphone: app.settings.audio.microphone.clone(),
+        output: app.settings.audio.speaker.clone(),
+        chosen: app.settings.input.pad.clone(),
+        saved: app.host.restore_tokens.input().is_some(),
+        pads: !in_room,
+    }]
+}
+
+fn allowed(app: &mut App, answer: Result<Option<String>, RemoteControlError>) -> Vec<Effect> {
+    match answer {
+        Ok(token) => {
+            let mut effects = Vec::new();
+            if let Some(token) = token {
+                app.host.restore_tokens.set_input(Some(token));
+                effects.push(Effect::SaveRestoreTokens(app.host.restore_tokens.clone()));
+            }
+            app.readiness.running = false;
+            effects.extend(refresh(app));
+            effects
+        }
+        Err(err) => {
+            tracing::info!(error = %err, "remote control not allowed");
+            let failure = match err {
+                RemoteControlError::Refused => Failure::RemoteControlRefused,
+                RemoteControlError::Unavailable(_) => Failure::RemoteControlUnavailable,
+            };
+            let state = &mut app.readiness;
+            state
+                .readiness
+                .set(Check::RemoteControl, CheckState::Failed(failure));
+            Vec::new()
         }
     }
 }
 
 pub fn row_id(check: Check) -> iced_core::widget::Id {
     match check {
-        Check::JoinAudio => {
-            settings::row_id(&format!("{} {}", t!("readiness-join"), view::label(check)))
+        Check::GuestAudio => {
+            settings::row_id(&format!("{} {}", t!("readiness-join"), label(check)))
         }
-        _ => settings::row_id(view::label(check)),
+        _ => settings::row_id(label(check)),
     }
 }
 

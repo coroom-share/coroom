@@ -21,6 +21,7 @@ impl Backend {
             net: net_options(&options, settings),
             source: host_source(request.source),
             share: request.share,
+            input_token: request.input_token,
             video: host_video(settings),
             codec: codec_preference(video.codec),
             encoder: video.encoder.backend(),

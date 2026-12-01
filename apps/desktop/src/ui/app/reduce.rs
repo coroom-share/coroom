@@ -165,7 +165,11 @@ impl App {
             Message::Chat(msg) => chat::update(self, msg),
             Message::Update(msg) => updates::update(self, msg),
             Message::WindowFocused(focused) => {
-                chat::update(self, chat::Msg::WindowFocused(focused))
+                let mut effects = chat::update(self, chat::Msg::WindowFocused(focused));
+                if focused && self.screen == Screen::Main && self.page == Page::Home {
+                    effects.extend(readiness::refresh(self));
+                }
+                effects
             }
             Message::WindowOccluded(hidden) => {
                 self.window_hidden = hidden;

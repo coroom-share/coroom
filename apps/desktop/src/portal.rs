@@ -70,6 +70,8 @@ pub struct RestoreTokens {
     screen: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     window: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    input: Option<String>,
 }
 
 impl RestoreTokens {
@@ -104,8 +106,16 @@ impl RestoreTokens {
         *self.slot_mut(kind) = token.filter(|token| !token.is_empty());
     }
 
+    pub fn input(&self) -> Option<&str> {
+        self.input.as_deref()
+    }
+
+    pub fn set_input(&mut self, token: Option<String>) {
+        self.input = token.filter(|token| !token.is_empty());
+    }
+
     pub fn is_empty(&self) -> bool {
-        self.screen.is_none() && self.window.is_none()
+        self.screen.is_none() && self.window.is_none() && self.input.is_none()
     }
 
     pub fn save(&self, path: &Path) -> Result<(), String> {

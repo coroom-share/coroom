@@ -1,4 +1,23 @@
 use super::*;
+use crate::ui::readiness;
+
+const PADS_SETTLE: Duration = Duration::from_millis(300);
+
+fn connected_pads(
+    chosen: &coroom_session::input::gamepad::PadChoice,
+) -> Vec<coroom_session::input::gamepad::ConnectedPad> {
+    use coroom_session::input::gamepad::{GamepadCapture, NoLink};
+    match GamepadCapture::spawn(Arc::new(NoLink), chosen.clone()) {
+        Ok(capture) => {
+            thread::sleep(PADS_SETTLE);
+            capture.pads()
+        }
+        Err(err) => {
+            tracing::info!(error = %err, "controllers cannot be read for the checks");
+            Vec::new()
+        }
+    }
+}
 
 impl Backend {
     pub(crate) fn execute_system(&mut self, effect: Effect, app: &App) {
@@ -17,6 +36,32 @@ impl Backend {
                     }
                 });
             }
+            Effect::CheckReadiness {
+                checks,
+                microphone,
+                output,
+                chosen,
+                saved,
+                pads,
+            } => self.spawn("readiness", move |notify| {
+                let input = coroom_session::readiness::ReadinessInput {
+                    controllers: if pads {
+                        connected_pads(&chosen)
+                    } else {
+                        Vec::new()
+                    },
+                    microphone,
+                    output,
+                    chosen,
+                    remote_control_saved: saved,
+                };
+                let readiness = coroom_session::readiness::run(&checks, &input);
+                notify(Message::Readiness(readiness::Msg::Results(readiness)));
+            }),
+            Effect::AllowRemoteControl => self.spawn("remote-control", |notify| {
+                let answer = coroom_session::readiness::allow_remote_control();
+                notify(Message::Readiness(readiness::Msg::Allowed(answer)));
+            }),
             Effect::RunDoctor => self.spawn("diagnostics", |notify| {
                 let lines = crate::doctor::report().unwrap_or_else(|err| vec![err]);
                 notify(Message::Event(Event::Doctor(lines)));

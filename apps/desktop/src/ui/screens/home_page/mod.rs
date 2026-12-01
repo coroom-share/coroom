@@ -24,6 +24,7 @@ use crate::ui::readiness;
 use crate::ui::screens::friends::{self, Msg as FriendsMsg};
 use crate::ui::screens::guest;
 use crate::ui::stats;
+use coroom_session::readiness as checks;
 
 mod presence;
 pub(crate) mod shots;

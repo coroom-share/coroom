@@ -29,7 +29,8 @@ no longer valid (`coroom_session::capture::RestoreTokenSink`).
 
 - `REMEMBERS_SHARE_PERMISSION`: whether this system remembers the share permission across runs: on
   Linux through the portal; on Windows capture does not ask.
-- `RestoreTokens { screen, window }`: `load(path)` (no file, or one that cannot be understood,
+- `RestoreTokens { screen, window, input }`: `input` is the remote control permission saved by
+  "Allow" in Help and diagnostics (`input()`, `set_input(token)`); `load(path)` (no file, or one that cannot be understood,
   logged, means no tokens: the portal asks again and the answer is saved over it; unknown fields
   are ignored), `get(kind)`, `set(kind, token)` (`None` forgets it; an empty token is no token),
   `is_empty`, `save(path)`: written with permissions 0600 to a temporary file that is renamed,

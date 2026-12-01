@@ -66,7 +66,8 @@ impl Backend {
         tracing::info!(source = ?request.source, share = ?request.share.kind, "switching the source");
         self.spawn("source", move |notify| {
             let on_token = restore_token_sink(request.share.kind, Arc::clone(&notify));
-            let switched = share_source(source, &request.share, video, on_token).and_then(
+            let input = request.input_token.clone();
+            let switched = share_source(source, &request.share, input, video, on_token).and_then(
                 |(capturer, share)| {
                     control
                         .switch_capture(capturer, share.map(coroom_session::remote::eis_provider))

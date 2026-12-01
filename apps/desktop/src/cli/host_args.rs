@@ -147,6 +147,9 @@ impl HostArgs {
                 HostSourceArg::None => Source::Nothing,
             },
             share: coroom_session::capture::ShareChoice::default(),
+            input_token: coroom_desktop::portal::load_restore_tokens()
+                .input()
+                .map(str::to_owned),
             video: LoopbackConfig {
                 width: self.width,
                 height: self.height,

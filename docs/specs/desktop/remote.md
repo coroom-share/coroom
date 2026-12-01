@@ -111,7 +111,7 @@ Network; `None` = the system's) and, in development only, media without SFrame.
 ## host (`host`)
 
 `HostOptions`: network, video source (with `Source::Screen`, screen or application and the target
-if the UI picked it), video (`frames` stops after sending that many), forced codec and encoder
+if the UI picked it), the saved remote control token (`input_token`), video (`frames` stops after sending that many), forced codec and encoder
 backend (`None`: negotiated / the best that works), permissions for each guest who joins, guests
 joining muted (no voice until given), gamepads as keys on Windows instead of the virtual gamepad
 driver, game audio and voice, and friends to invite as soon as the room exists (`--invite`).
@@ -126,7 +126,9 @@ driver, game audio and voice, and friends to invite as soon as the room exists (
   `coroom_session::capture::RestoreTokenSink`), input and audio. `start_prepared_host` connects to
   the server and creates the room.
 - `share_source`: capture of the choice (when the room opens or when the source changes with it
-  open) and, on Linux, the EIS connection of its portal session for keyboard and mouse.
+  open) and, on Linux, the EIS connection of its portal session for keyboard and mouse, opened with
+  the saved remote control token so the portal does not ask again
+  (`capture::share_capturer_with_input`).
 
 ## guest (`join`, `invitation`, `headless`)
 
