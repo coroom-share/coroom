@@ -3,6 +3,9 @@ use iced_widget::{column, row};
 
 pub(super) fn live_amount(app: &App) -> f32 {
     let motion = &app.host.motion;
+    if held(app) {
+        return 0.0;
+    }
     if motion.live_since.is_some() {
         return 1.0;
     }

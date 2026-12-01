@@ -42,6 +42,16 @@ With the room open, on the same page:
   kick) that only opens or closes on a click.
 - **Audio and voice** (what is sent, microphone and output), **quality**, who else to invite and,
   on the right, the room chat.
+- **Room failures** (`alert.rs`, texts in `room-notices.ftl`): one inline notice at the top of
+  the room page, the first of the notices. If the failure lasts over `NOTIFY_AFTER` (3 s) the same
+  text goes once as a desktop notification (`Effect::RoomNotify`); a final state reached after
+  that is told at once. The notice leaves by itself when the failure ends.
+  - `ServerLost`: "Server lost. Retrying…" (the room stays open); final `ServerUnreachable`:
+    "Server unreachable." + "Close the room" (asks first, as the header button does).
+  - `EncoderStopped`: "Video encoder stopped. Restarting…"; while it or `EncoderFailed` lasts the
+    live clock pauses (it resumes where it stopped) and the card border and "Streaming" badge go
+    idle. Final `EncoderFailed`: "Video encoder failed." + "Choose automatic", which sets the
+    encoder setting to Automatic and applies it.
 
 ## files
 
@@ -53,6 +63,7 @@ child modules use `super::*`.
 | `choice.rs` | Pre-room choices: `REFRESH`, `SourceChoice`, `ShareMode`, `TargetOption`, `Pick`/`pick`, `ShareOptions`, `AudioRow`, `PadSlot`, `PadMode` |
 | `room.rs` | Open-room data: `Room`, `GuestAction`, `JoinRequest`, `Person`, `Fold`, `LeavingGuest`, `LeavingRequest`, `RoomMotion`, `Takeover`, `Sharing` |
 | `state.rs` | `State`, the screen state, and its accessors |
+| `alert.rs` | Room failures: `HostAlert`, `Alerting`, `raise`, `clear`, `alert_tick`, live clock pause |
 | `msg.rs` | `Msg`, every user action of the screen |
 | `update.rs`, `update_room.rs` | `update`: messages before the room and inside it |
 | `actions.rs` | Actions from other screens: `offer_handoff`, `accept_handoff`, `refresh`, `on_friends`, `on_join_requested` |
@@ -69,7 +80,7 @@ child modules use `super::*`.
 
 ## tests
 
-- Unit (private items): `host/tests/` — picker, preview, refresh, requests, live, people, video, codecs.
+- Unit (private items): `host/tests/` — picker, preview, refresh, requests, live, people, video, codecs, alert.
 - Integration (public API, shared helpers in `apps/desktop/tests/common/host.rs`):
   `tests/host_room.rs`, `host_guests.rs`, `host_handoff.rs`, `host_share.rs`,
   `host_share_audio.rs`, `host_voices.rs`.

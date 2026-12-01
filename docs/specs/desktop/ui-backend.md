@@ -18,7 +18,7 @@ no doc comments: documentation lives in this spec.
 | `execute*.rs` | `execute` split by effect family: account, friends, devices, avatars and lobby; the open room (host, voice, hand-over, devices); the guest; system (settings, diagnostics, mic test, versions, links, share options, video support) |
 | `host.rs`, `join.rs` | starting the host room; joining, the local probe, finishing it |
 | `session.rs` | the running session: lobby start and stop, source switch, preview visibility, video changes, chat |
-| `jobs.rs` | event forwarding, stats, jobs on their own threads, chat notifications |
+| `jobs.rs` | event forwarding, stats, jobs on their own threads, desktop notifications |
 | `live.rs` | `Live`, detached closes and the exit wait |
 | `mic.rs` | the microphone test and its level meter |
 | `options.rs` | `StartGate`, option builders (account, network, share, join) |
@@ -57,8 +57,10 @@ no doc comments: documentation lives in this spec.
 - `lobby_event`: account events that arrive through a room's signaling (friends' presence and
   activity, join requests, invitations) are passed on like the lobby's; the server does not keep
   invitations, so one arriving with a room open is only seen through here.
-- Chat notifications: on Linux through the notifications portal (GNOME and KDE style them, also in
-  Flatpak), always the same one, so a burst of messages does not stack. On Windows none yet: WinRT
+- Desktop notifications (`desktop_notification(id, title, body)`): chat messages (`ChatNotify`,
+  id `chat`) and host room failures that last over 3 s (`RoomNotify`, id `room`, title "Coroom").
+  On Linux through the notifications portal (GNOME and KDE style them, also in Flatpak); each id
+  is always the same notification, so a burst does not stack. On Windows none yet: WinRT
   toasts need a registered AppUserModelID (a Start menu shortcut or a registry key) for the loose
   executable and another path for MSIX; until decided, only the log.
 

@@ -81,9 +81,13 @@ pub fn next_tick(app: &App) -> Option<Instant> {
         consider((at + COPIED).max(soon));
     }
     if room_visible(app)
+        && !held(app)
         && let Some(since) = motion.live_since
     {
         consider(second(since));
+    }
+    if let Some(at) = alert_deadline(app) {
+        consider(at);
     }
     next
 }

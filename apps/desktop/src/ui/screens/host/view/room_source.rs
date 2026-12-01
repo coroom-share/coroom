@@ -93,10 +93,7 @@ pub(super) fn room_source_card<'a>(app: &'a App, room: &'a Room) -> Element<'a, 
             )
             .into()
         });
-    let seconds = state
-        .motion
-        .live_since
-        .map(|since| app.now.saturating_duration_since(since).as_secs());
+    let seconds = live_seconds(app);
     let pilot = ui::reserve([live_tag(seconds.unwrap_or(0))], seconds.map(live_tag));
     let title: Element<'a, Message> = if narrow {
         ui::strong(title).wrapping(Wrapping::WordOrGlyph).into()

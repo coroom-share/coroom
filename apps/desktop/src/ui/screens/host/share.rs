@@ -25,9 +25,8 @@ pub(super) fn on_shared(app: &mut App, sharing: Option<&Sharing>) {
 }
 
 pub fn live_label(app: &App) -> Option<String> {
-    let since = app.host.motion.live_since?;
     app.host.room.as_ref()?;
-    let seconds = app.now.saturating_duration_since(since).as_secs();
+    let seconds = live_seconds(app)?;
     Some(format!("{} {}", t!("host-live"), stats::elapsed(seconds)))
 }
 

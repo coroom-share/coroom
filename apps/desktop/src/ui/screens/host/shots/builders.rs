@@ -95,5 +95,24 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
         }
         settle(app);
     }),
+    ("09-room-encoder-stopped", |app| {
+        alerted(app, &[HostAlert::EncoderStopped])
+    }),
+    ("09-room-encoder-failed", |app| {
+        alerted(app, &[HostAlert::EncoderStopped, HostAlert::EncoderFailed]);
+    }),
+    ("09-room-server-lost", |app| {
+        alerted(app, &[HostAlert::ServerLost])
+    }),
+    ("09-room-server-unreachable", |app| {
+        alerted(app, &[HostAlert::ServerLost, HostAlert::ServerUnreachable]);
+    }),
     ("10-stop-sharing", host_stop_dialog),
 ];
+
+fn alerted(app: &mut App, alerts: &[HostAlert]) {
+    host_room(app);
+    for alert in alerts {
+        super::super::raise(app, *alert);
+    }
+}

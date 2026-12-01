@@ -9,7 +9,8 @@ use coroom_transport::quic::Path;
 use std::time::Duration;
 
 use super::{
-    Msg, Person, ShareMode, ShareOptions, SourceChoice, TargetOption, offer_handoff, settle,
+    HostAlert, Msg, Person, ShareMode, ShareOptions, SourceChoice, TargetOption, offer_handoff,
+    settle,
 };
 use crate::ui::app::{App, Dialog, Event, HostVoice, Message, Page};
 use crate::ui::settings::QualityPreset;

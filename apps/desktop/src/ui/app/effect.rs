@@ -43,6 +43,7 @@ pub enum Effect {
         title: String,
         body: String,
     },
+    RoomNotify(String),
     Sound(SoundEvent),
     PickSound(SoundEvent),
     SetVoiceMuted {

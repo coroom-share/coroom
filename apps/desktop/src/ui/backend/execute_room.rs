@@ -38,7 +38,10 @@ impl Backend {
             Effect::SendChat(text) => self.send_chat(text),
             Effect::ClearChat => self.clear_chat(),
             Effect::ChatNotify { title, body } => self.spawn("notice", move |_| {
-                chat_notification(&title, &body);
+                desktop_notification("chat", &title, &body);
+            }),
+            Effect::RoomNotify(body) => self.spawn("notice", move |_| {
+                desktop_notification("room", "Coroom", &body);
             }),
             Effect::Sound(event) => {
                 if let Some(request) = crate::ui::sound::playback(&app.settings, event) {

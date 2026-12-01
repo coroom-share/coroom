@@ -44,6 +44,20 @@ Also used by the Video page of Settings, so both show the same texts.
 - `chroma_hint(app)`, `hdr_hint(app)`: the same for the app's `video_support` and chosen codec.
   Test `host/tests/codecs.rs::the_app_hints_follow_the_chosen_codec`.
 
+## room failures (`alert.rs`)
+
+| Item | What it does | Test |
+|---|---|---|
+| `HostAlert` | `ServerLost`, `ServerUnreachable`, `EncoderStopped`, `EncoderFailed` | `host/tests/alert.rs` |
+| `HostAlert::text`, `HostAlert::action` | The notice (at most 8 words) and its only button: "Close the room" (`Msg::Stop`) or "Choose automatic" (`Msg::AutomaticEncoder`) | `host/tests/alert.rs::a_failed_encoder_offers_the_automatic_one`, `host/tests/alert.rs::a_short_server_loss_says_nothing_outside_the_room_page` |
+| `HostAlert::tone`, `HostAlert::encoder` | Error tone when final, warning while retrying; whether it is an encoder failure | `host/tests/alert.rs::a_stopped_encoder_pauses_the_live_clock_and_notifies_after_three_seconds` |
+| `Alerting` | The current failure, since when, whether it was notified, and since when the live clock is held | same |
+| `raise(app, alert)`, `clear(app, encoder)` | Show or change the failure (keeping its start); end the encoder or server one, resuming the live clock | same |
+| `alert_tick(app)` | `Effect::RoomNotify` once the failure lasts `NOTIFY_AFTER` (3 s) | same |
+| `alert_deadline(app)` | When the notification is due, for `next_tick` | same |
+| `held(app)`, `live_seconds(app)` | The live clock is paused; its seconds, frozen while held | same |
+| `NOTIFY_AFTER` | 3 s | same |
+
 ## view
 
 - `person_id(person)`: the widget id of a person's row (`person-me`, `person-<guest>`), used to

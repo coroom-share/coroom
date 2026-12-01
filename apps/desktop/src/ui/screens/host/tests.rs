@@ -69,6 +69,7 @@ fn friend(id: u64, name: &str, online: bool) -> Friend {
     }
 }
 
+mod alert;
 mod codecs;
 mod live;
 mod people;

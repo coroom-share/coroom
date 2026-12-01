@@ -42,6 +42,7 @@ use crate::ui::stats;
 use crate::ui::video::{VideoFeed, video_view};
 
 mod actions;
+mod alert;
 mod choice;
 mod codecs;
 mod events;
@@ -61,6 +62,7 @@ mod video;
 mod view;
 
 pub use actions::*;
+pub use alert::*;
 pub use choice::*;
 pub use codecs::*;
 pub use events::*;

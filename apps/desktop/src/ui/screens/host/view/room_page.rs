@@ -71,7 +71,7 @@ pub(super) fn chat_panel(app: &App) -> Element<'_, Message> {
 }
 
 pub(super) fn room_view<'a>(app: &'a App, room: &'a Room) -> Element<'a, Message> {
-    let mut notices = Vec::new();
+    let mut notices: Vec<Element<'a, Message>> = alert_banner(app).into_iter().collect();
     if let Some(relay) = &room.relay {
         notices.push(ui::banner(
             Tone::Warning,

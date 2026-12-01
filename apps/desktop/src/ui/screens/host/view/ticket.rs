@@ -81,6 +81,7 @@ pub(super) fn code_sign<'a>(app: &App, code: Option<&str>) -> Element<'a, Messag
 pub(super) fn room_badge<'a>(app: &App, room: &Room, steady: bool) -> Element<'a, Message> {
     let badge = |variant: usize| -> Element<'a, Message> {
         match variant {
+            0 if held(app) => ui::status_badge(Tone::Neutral, t!("host-streaming")),
             0 => ui::status_badge(Tone::Success, t!("host-streaming")),
             1 => ui::status_badge(Tone::Neutral, t!("host-mode-voice-only")),
             2 => ui::status_badge(Tone::Neutral, t!("host-waiting-guests")),

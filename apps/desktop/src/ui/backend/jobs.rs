@@ -132,7 +132,7 @@ pub(crate) fn spawn_job(
     }
 }
 
-pub(crate) fn chat_notification(title: &str, body: &str) {
+pub(crate) fn desktop_notification(id: &str, title: &str, body: &str) {
     #[cfg(target_os = "linux")]
     {
         use ashpd::desktop::notification::{Notification, NotificationProxy, Priority};
@@ -148,7 +148,7 @@ pub(crate) fn chat_notification(title: &str, body: &str) {
                             .map_err(|err| err.to_string())?;
                         proxy
                             .add_notification(
-                                "chat",
+                                id,
                                 Notification::new(title)
                                     .body(body)
                                     .priority(Priority::Normal),
@@ -167,8 +167,8 @@ pub(crate) fn chat_notification(title: &str, body: &str) {
     }
     #[cfg(not(target_os = "linux"))]
     {
-        let _ = (title, body);
-        tracing::debug!("chat notification: not available on this system yet");
+        let _ = (id, title, body);
+        tracing::debug!("desktop notification: not available on this system yet");
     }
 }
 

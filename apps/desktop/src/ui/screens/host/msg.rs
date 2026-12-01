@@ -47,4 +47,5 @@ pub enum Msg {
     ChangeSource(bool),
     ApplySource,
     Expand(Person),
+    AutomaticEncoder,
 }

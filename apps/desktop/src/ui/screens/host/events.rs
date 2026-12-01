@@ -10,7 +10,10 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                 room.preview_unavailable = true;
             }
         }
-        Event::HostEnded(reason) => return on_ended(app, reason),
+        Event::HostEnded(reason) => {
+            app.host.alerting = Alerting::default();
+            return on_ended(app, reason);
+        }
         Event::HandedOver(result) => match result {
             Ok(code) if app.host.room.is_some() => {
                 app.carried_mute = app.host.room.as_ref().map(|room| room.voice.mic_muted);

@@ -28,6 +28,7 @@ pub struct State {
     pub moving_to: Option<String>,
     pub takeover: Takeover,
     pub motion: RoomMotion,
+    pub alerting: Alerting,
 }
 
 impl State {

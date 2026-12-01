@@ -119,6 +119,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
             }
         }
         Msg::Stop => app.dialog = Some(Dialog::StopSharing),
+        Msg::AutomaticEncoder => return use_automatic_encoder(app),
         Msg::Pause(paused) => {
             if let Some(room) = app.host.room.as_mut() {
                 room.paused = paused;

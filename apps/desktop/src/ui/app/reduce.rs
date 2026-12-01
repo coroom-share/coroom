@@ -90,6 +90,7 @@ impl App {
                 self.chat.tick(now);
                 home::tick(self);
                 host::tick(self);
+                effects.extend(host::alert_tick(self));
                 effects.extend(settings_screen::tick(self));
                 if self.page == Page::Host
                     && self.screen == Screen::Main
