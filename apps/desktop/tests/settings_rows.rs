@@ -4,7 +4,7 @@ mod support;
 use support::*;
 
 #[test]
-fn no_row_changes_size_when_a_value_changes() {
+fn rows_keep_their_size_on_the_server_page() {
     let Some(mut shots) = shots() else {
         return;
     };
@@ -31,6 +31,13 @@ fn no_row_changes_size_when_a_value_changes() {
             }),
         )],
     );
+}
+
+#[test]
+fn rows_keep_their_size_on_the_audio_page() {
+    let Some(mut shots) = shots() else {
+        return;
+    };
     steady(
         &mut shots,
         "17-settings-audio",
@@ -90,6 +97,13 @@ fn no_row_changes_size_when_a_value_changes() {
             ),
         ],
     );
+}
+
+#[test]
+fn rows_keep_their_size_on_the_video_room_and_notification_pages() {
+    let Some(mut shots) = shots() else {
+        return;
+    };
     steady(
         &mut shots,
         "17-settings-video",
@@ -137,6 +151,13 @@ fn no_row_changes_size_when_a_value_changes() {
             ("notification", settings(Msg::ChatNotifications(false))),
         ],
     );
+}
+
+#[test]
+fn rows_keep_their_size_on_the_remaining_pages() {
+    let Some(mut shots) = shots() else {
+        return;
+    };
     steady(
         &mut shots,
         "19-settings-controllers",

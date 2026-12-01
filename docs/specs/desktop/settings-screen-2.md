@@ -186,7 +186,8 @@ skipped, like the screenshot test):
 - `apps/desktop/tests/settings_sections.rs`: the nine navigation entries are in their order, top to
   bottom; a click on each opens its section, and each section draws its rows (with one row it must
   have according to this spec); the navigation does not move when the section changes.
-- `apps/desktop/tests/settings_rows.rs`: no row changes its rectangle (neither height nor place) when
+- `apps/desktop/tests/settings_rows.rs` (four tests, one per group of pages, so none nears the
+  time limit on a slow machine): no row changes its rectangle (neither height nor place) when
   a value changes, when something starts or stops (the microphone test, changing a shortcut), when an
   error appears in its place or when a new device list arrives. Row ids are read from `Id`'s `Debug`
   text, which `Id` does not otherwise expose.
