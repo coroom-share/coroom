@@ -4,27 +4,15 @@ use iced_widget::column;
 pub(super) fn servers(app: &App) -> Element<'_, Message> {
     let state = &app.login;
     if state.restoring {
-        let mut waiting = column![ui::progress(
-            t!("login-recovering-session-saved"),
-            None,
-            phase(app),
-        )]
-        .spacing(space::XS);
-        if let Some(silent) = silent_for(app) {
-            waiting = waiting.push(silent);
-        }
-        waiting = waiting.push(row![
-            ui::fill(),
-            ui::normal(t!("app-cancel"), Some(on(Msg::CancelWait)))
-        ]);
-        return form_card(waiting);
+        return form_card(waiting(app, t!("login-recovering-session-saved"), None));
     }
     let rows = app
         .settings
         .servers
         .iter()
         .map(|server| {
-            let mut subtitle = server.url.clone();
+            let address = server.url.strip_prefix("https://").unwrap_or(&server.url);
+            let mut subtitle = address.to_owned();
             if let Some(user) = &server.username {
                 subtitle = format!("{subtitle} · {user}");
             }

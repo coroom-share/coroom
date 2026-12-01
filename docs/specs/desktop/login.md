@@ -71,13 +71,17 @@ button, `back`) and the diagnostics. The main action of each step sits bottom ri
 
 ## view
 
-- `view(app)`: the screen. The server list is wider: name and address fit on one line beside the
-  badge and the menu.
+- `view(app)`: the screen. Every step (server list, adding a server, signing in, restoring the
+  session) and its error banner are 440 px wide (`size::NARROW`), as design.md sets for sign-in
+  cards.
 - `header`: the top strip without its own background: "←" (when there is somewhere to go back) and
   the diagnostics. The brand is on the page, once. `on(msg)`; `form_card`: a form card, a single plane
-  with the `FORM_PADDING` margin. `phase`: the waiting bar phase. `silent_for`: "The server is not
-  answering yet (N s)" after a while without answer.
-- `servers` (`view/servers.rs`): the list. Without waiting any more: to the list, to choose another or
+  with the `FORM_PADDING` margin. `phase`: the waiting bar phase. `waiting(app, label, lead)`: the one
+  waiting block of signing in and restoring the session: the label, a full-width bar, "The server
+  is not answering yet (N s)" left-aligned after a while without answer, and the action row (`lead`,
+  then "Cancel" on the right).
+- `servers` (`view/servers.rs`): the list; each row's address goes without the default
+  `https://`, so it fits on one line beside the badge and the menu. Without waiting any more: to the list, to choose another or
   try again. The open account's server is not removed from here: first sign out. Going back to the
   open account (when coming from "Change server") is the bar's "←".
 - `add_server`, `report_row` (`view/add_server.rs`): different versions say who must update, above the

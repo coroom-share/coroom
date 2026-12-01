@@ -71,6 +71,8 @@ glance.
   "Share this" is offered (scene `09-room-join-request-switch`).
 - `tests/disabled_reasons.rs`: the reason shown beside a disabled control (Join on Home, Share
   offline, the host's pause and source buttons) renders in both languages with at most 8 words.
+- `tests/login_width.rs`: every sign-in step is drawn in light mode and no run of the card colour
+  is wider than `size::NARROW` (440 px).
 - `tests/menu`: drop-downs pick on release, the scrollbar of a long menu scrolls, and an open select
   joins its panel to the button with the beak (the column under the button's centre reaches the
   panel fill a beak's height before the columns beside it).

@@ -80,34 +80,6 @@ pub(super) fn sign_in(app: &App) -> Element<'_, Message> {
             .hint(Some(t!("login-appears-in-account-devices")))
             .id("device"),
     ));
-    let main: Element<'_, Message> = if state.busy {
-        row![
-            ui::flat(t!("app-cancel"), Some(on(Msg::CancelWait))),
-            container(ui::progress(
-                if state.invitation {
-                    t!("login-creating-account")
-                } else {
-                    t!("login-starting-session")
-                },
-                None,
-                phase(app),
-            ))
-            .width(Length::Fixed(180.0))
-        ]
-        .spacing(space::S)
-        .align_y(Alignment::Center)
-        .into()
-    } else {
-        ui::primary(
-            if state.invitation {
-                t!("login-create-account")
-            } else {
-                t!("login-sign-in")
-            },
-            submit,
-        )
-        .into()
-    };
     let switch = ui::button_with(
         Kind::Link,
         if state.invitation {
@@ -123,14 +95,26 @@ pub(super) fn sign_in(app: &App) -> Element<'_, Message> {
         Some(on(Msg::ToggleInvitation)),
     )
     .padding(Padding::from([8.0, 0.0]));
-    let mut actions = column![
+    let actions: Element<'_, Message> = if state.busy {
+        let label = if state.invitation {
+            t!("login-creating-account")
+        } else {
+            t!("login-starting-session")
+        };
+        waiting(app, label, Some(switch.into()))
+    } else {
+        let main = ui::primary(
+            if state.invitation {
+                t!("login-create-account")
+            } else {
+                t!("login-sign-in")
+            },
+            submit,
+        );
         row![switch, ui::fill(), main]
             .spacing(space::XS)
             .align_y(Alignment::Center)
-    ]
-    .spacing(space::XS);
-    if let Some(silent) = silent_for(app) {
-        actions = actions.push(row![ui::fill(), silent]);
-    }
+            .into()
+    };
     form_card(form.push(actions))
 }

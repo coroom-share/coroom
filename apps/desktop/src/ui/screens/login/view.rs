@@ -35,14 +35,10 @@ pub fn view(app: &App) -> Element<'_, Message> {
         .push(brand);
     if let Some(error) = &state.error {
         content = content.push(
-            container(ui::banner(Tone::Error, error.as_str(), None)).max_width(size::NARROW + 80.0),
+            container(ui::banner(Tone::Error, error.as_str(), None)).max_width(size::NARROW),
         );
     }
-    let column_width = match state.step {
-        Step::Servers => size::NARROW + 200.0,
-        _ => size::NARROW + 80.0,
-    };
-    content = content.push(container(body).max_width(column_width).width(Length::Fill));
+    content = content.push(container(body).max_width(size::NARROW).width(Length::Fill));
     let body = scrollable(
         container(content)
             .padding(Padding {
@@ -112,10 +108,28 @@ pub(super) fn phase(app: &App) -> f32 {
     app.now.duration_since(since).as_secs_f32() / 1.4
 }
 
-pub(super) fn silent_for(app: &App) -> Option<Element<'_, Message>> {
-    silent_seconds(&app.login, app.now).map(|seconds| {
-        ui::secondary(t!("login-server-yet-not-answers", segundos = seconds))
-            .wrapping(Wrapping::WordOrGlyph)
-            .into()
-    })
+pub(super) fn waiting<'a>(
+    app: &'a App,
+    label: &'a str,
+    lead: Option<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    let mut block = column![ui::progress(label, None, phase(app))].spacing(space::XS);
+    if let Some(seconds) = silent_seconds(&app.login, app.now) {
+        block = block.push(
+            ui::secondary(t!("login-server-yet-not-answers", segundos = seconds))
+                .wrapping(Wrapping::WordOrGlyph)
+                .width(Length::Fill),
+        );
+    }
+    block
+        .push(
+            row![
+                ui::slot(lead),
+                ui::fill(),
+                ui::normal(t!("app-cancel"), Some(on(Msg::CancelWait)))
+            ]
+            .spacing(space::XS)
+            .align_y(Alignment::Center),
+        )
+        .into()
 }
