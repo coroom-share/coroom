@@ -116,11 +116,15 @@ impl Ready {
             Err(_) => match self.window.set_cursor_grab(CursorGrabMode::Confined) {
                 Ok(()) => input.confined = true,
                 Err(err) => {
+                    tracing::warn!(error = %err, "could not capture the cursor");
                     input.capture.grab_failed();
-                    self.app.toast(
-                        coroom_ui::theme::Tone::Warning,
-                        t!("runner-could-not-capture-cursor", err = err),
-                    );
+                    self.app.toast(coroom_ui::theme::Tone::Warning, {
+                        tracing::warn!(
+                            error = tracing::field::display(&(err)),
+                            "runner-could-not-capture-cursor"
+                        );
+                        t!("runner-could-not-capture-cursor").to_owned()
+                    });
                     return;
                 }
             },

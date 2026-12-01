@@ -79,20 +79,12 @@ pub fn status(app: &App) -> (String, Element<'_, Message>) {
             .align_y(Alignment::Center)
             .into(),
         ),
-        Stage::Failed(err) => (
-            t!(
-                "update-failure-about",
-                version = version,
-                err = crate::update::update_text(err)
-            ),
+        Stage::Failed(_) => (
+            t!("update-failure-about", version = version),
             ui::button_with(Kind::Normal, t!("update-retry"), None, Some(on(Msg::Retry))).into(),
         ),
         Stage::InstallFailed(_) => (
-            t!(
-                "update-failure-install-about",
-                version = version,
-                err = crate::update::install_text()
-            ),
+            t!("update-failure-install-about", version = version),
             ui::button_with(Kind::Normal, t!("update-retry"), None, Some(on(Msg::Retry))).into(),
         ),
         Stage::Unwritable(folder) => (
@@ -111,8 +103,8 @@ pub fn status(app: &App) -> (String, Element<'_, Message>) {
             see_button(app),
         ),
         Stage::Idle | Stage::Notice => {
-            let text = if let Some(err) = &state.error {
-                t!("settings-last-check-failure", err = trimmed(err))
+            let text = if state.error.is_some() {
+                t!("settings-last-check-failure").to_owned()
             } else if let Some(at) = app.settings.updates.last_check {
                 let ago = ago_secs(crate::update::unix_now().saturating_sub(at));
                 t!("settings-you-have-last-version", ago = ago)

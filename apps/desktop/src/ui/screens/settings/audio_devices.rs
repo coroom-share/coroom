@@ -72,9 +72,21 @@ pub(super) fn device_switched(
     app.toast(
         Tone::Error,
         if input {
-            t!("settings-could-not-use-microphone", error = reason)
+            {
+                tracing::warn!(
+                    error = tracing::field::display(&(reason)),
+                    "settings-could-not-use-microphone"
+                );
+                t!("settings-could-not-use-microphone").to_owned()
+            }
         } else {
-            t!("settings-could-not-use-output", error = reason)
+            {
+                tracing::warn!(
+                    error = tracing::field::display(&(reason)),
+                    "settings-could-not-use-output"
+                );
+                t!("settings-could-not-use-output").to_owned()
+            }
         },
     );
     let audio = &mut app.settings.audio;

@@ -42,9 +42,6 @@ login-https-only = Coroom solo habla con servidores por https://
 login-passwords-not-match = Las contraseñas no coinciden
 login-it-signature-authority-in = Lo firma una autoridad en la que confía este equipo.
 login-it-see-your-friends-yes = Lo que ven tus amigos; si lo dejas vacío, el de usuario.
-login-could-not-connect-err-check = No se pudo conectar: { $err }.
-login-could-not-recover-session = No se pudo recuperar la sesión guardada: { $err }.
-login-could-not-sign-in = No se pudo iniciar sesión: { $err }.
 login-name-this-device = Nombre de este dispositivo
 login-name-visible = Nombre visible
 login-remove-server = Quitar de la lista
@@ -71,13 +68,13 @@ runner-stream-in-progress = Transmisión de coroom en curso
 runner-this-computer = este equipo
 runner-not-there-is-screen-available-cause-test = no hay pantalla disponible ({ $cause }); prueba las órdenes sin ventana (`coroom --help`)
 runner-could-not-open-window = no se pudo abrir la ventana: { $err }
-runner-could-not-capture-cursor = No se pudo capturar el cursor ({ $err }); sigue en modo escritorio
+runner-could-not-capture-cursor = No se pudo capturar el cursor.
 runner-could-not-create-surface = no se pudo crear la superficie de la ventana: { $err }
 runner-could-not-prepare-gpu = no se pudo preparar la GPU: { $err }
 runner-could-not-prepare-window = no se pudo preparar la ventana: { $err }
 
 settings-could-not-save-settings = no se pudieron guardar los ajustes: { $err }
-settings-could-not-read-settings = No se pudieron leer tus ajustes y se usan los de por defecto; lo que pasó está en el registro, en { $path }
+settings-could-not-read-settings = No se pudieron leer tus ajustes.
 settings-could-not-prepare-settings = no se pudieron preparar los ajustes: { $err }
 settings-could-not-create-err = no se pudo crear { $display }: { $err }
 

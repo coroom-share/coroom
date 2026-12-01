@@ -13,10 +13,10 @@ fn each_relay_problem_shows_its_sentence_and_never_the_raw_text() {
         (RelayProblem::Stopped(RAW.into()), true),
     ];
     let mut texts = Vec::new();
-    for (problem, names_the_log) in cases {
+    for (problem, _) in cases {
         let text = relay_text(&problem);
         assert!(!text.contains(RAW), "{problem:?}: {text}");
-        assert_eq!(text.contains(&log), names_the_log, "{problem:?}: {text}");
+        assert!(!text.contains(&log), "{problem:?}: {text}");
         assert!(problem.to_string().len() > 10, "the log keeps the detail");
         texts.push(text);
     }

@@ -2,17 +2,16 @@ use coroom_session::account::{AccountError, FriendChange, FriendError};
 
 pub fn account_text(err: &AccountError) -> String {
     tracing::warn!(error = %err, "account");
-    let path = || crate::logging::log_path().display().to_string();
     match err {
         AccountError::Unreachable(_) => t!("error-server-unreachable").to_owned(),
-        AccountError::Certificate(_) => t!("error-certificate", path = path()),
+        AccountError::Certificate(_) => t!("error-certificate").to_owned(),
         AccountError::InvalidAddress(_) => t!("error-address").to_owned(),
         AccountError::Credentials => t!("error-credentials").to_owned(),
         AccountError::TooManyAttempts => t!("error-too-many-attempts").to_owned(),
         AccountError::NameTaken => t!("error-name-taken").to_owned(),
         AccountError::Invitation => t!("error-invitation").to_owned(),
-        AccountError::Server(_) => t!("error-server-failed", path = path()),
-        AccountError::Local(_) => t!("error-saved-account", path = path()),
+        AccountError::Server(_) => t!("error-server-failed").to_owned(),
+        AccountError::Local(_) => t!("error-saved-account").to_owned(),
     }
 }
 

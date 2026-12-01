@@ -103,7 +103,7 @@ pub(super) fn online_now(app: &App) -> Element<'_, Message> {
     let body: Element<'_, Message> = match &app.friends {
         Load::Idle | Load::Loading => ui::secondary(t!("home-loading")).into(),
         Load::Failed(err) => row![
-            ui::secondary(t!("home-load-failed-detail", err = err)).wrapping(Wrapping::WordOrGlyph),
+            ui::secondary(err.as_str()).wrapping(Wrapping::WordOrGlyph),
             ui::button_with(
                 Kind::Link,
                 t!("home-retry"),

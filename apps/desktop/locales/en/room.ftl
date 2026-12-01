@@ -75,7 +75,7 @@ room-controller-not-looks = You are not sending any controller: “{ $name }” 
 room-controller-choose = You are not sending any controller: { $count } are connected. Choose which one.
 room-controller-waiting = Sending “{ $name }” as player { $slot }: waiting for { $host } to respond…
 room-controller-without-response = { $host } isn’t responding to your controller (“{ $name }”): your input may not be reaching them. Leave the room and join again.
-room-controller-failure-host = “{ $name }” isn’t reaching the game: { $host }’s computer couldn’t create your controller. { $host } has to fix it on their computer; what happened is in their Coroom log.
+room-controller-failure-host = “{ $name }” isn’t reaching the game.
 room-controller-pause-host = “{ $name }” isn’t reaching the game right now: { $host } has paused guests’ keyboard and controllers, or isn’t sharing anything.
 room-controller-pause-away = “{ $name }” is idle while you’re not viewing the room.
 room-controller-as-is-which = You are sending “{ $name }” as player { $slot }, as is.
@@ -110,7 +110,7 @@ room-controller-change = Change
 room-controller-pick = Choose controller
 room-controller-given-you-send = The host gave you the controller as player { $slot }: you are sending “{ $name }”.
 room-controller-short-without-response = The host isn’t responding to your controller
-room-controller-short-failure-host = Your controller isn’t arriving: failure on the host’s computer
+room-controller-short-failure-host = Your controller isn’t reaching the game.
 room-controller-short-pause-host = Your controller is paused by the host
 
 room-direct = Direct

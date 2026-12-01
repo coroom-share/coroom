@@ -98,10 +98,7 @@ pub(crate) fn lobby_ui_event(event: LobbyEvent) -> Option<Event> {
         LobbyEvent::SendFailed(Some(err)) => {
             tracing::warn!(error = %err, "could not ask to join");
             Event::JoinRequestFailed {
-                message: t!(
-                    "backend-could-not-ask-join",
-                    err = t!("error-server-unreachable")
-                ),
+                message: t!("error-server-unreachable").to_owned(),
             }
         }
         LobbyEvent::Signal(message) => match message {

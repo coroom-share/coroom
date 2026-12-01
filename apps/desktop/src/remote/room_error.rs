@@ -42,20 +42,19 @@ impl std::error::Error for RoomError {}
 
 impl RoomError {
     pub fn user_text(&self) -> String {
-        let path = || crate::logging::log_path().display().to_string();
         match self {
             RoomError::Config(_) => t!("error-server-settings").to_owned(),
-            RoomError::Identity(_) => t!("error-identity", path = path()),
+            RoomError::Identity(_) => t!("error-identity").to_owned(),
             RoomError::NoEncoder { .. } => t!("error-no-encoder").to_owned(),
             RoomError::Capture(CaptureError::PermissionDenied) => {
                 t!("error-capture-denied").to_owned()
             }
             RoomError::Capture(CaptureError::TargetLost) => t!("error-capture-lost").to_owned(),
             RoomError::Capture(CaptureError::Unsupported(_)) => {
-                t!("error-capture-unsupported", path = path())
+                t!("error-capture-unsupported").to_owned()
             }
             RoomError::Capture(CaptureError::Backend(_)) | RoomError::TestSource(_) => {
-                t!("error-unknown", path = path())
+                t!("error-unknown").to_owned()
             }
             RoomError::Session(err) => session_text(err),
         }
@@ -63,18 +62,17 @@ impl RoomError {
 }
 
 pub fn session_text(err: &SessionError) -> String {
-    let path = || crate::logging::log_path().display().to_string();
     match err.kind() {
         ErrorKind::Network => t!("error-server-unreachable").to_owned(),
         ErrorKind::Rejected => t!("error-server-rejected").to_owned(),
-        ErrorKind::Media => t!("error-media", path = path()),
-        ErrorKind::Encryption => t!("error-encryption", path = path()),
+        ErrorKind::Media => t!("error-media").to_owned(),
+        ErrorKind::Encryption => t!("error-encryption").to_owned(),
         ErrorKind::Chat => match err {
             SessionError::Chat(err) => chat_text(err),
-            _ => t!("error-unknown", path = path()),
+            _ => t!("error-unknown").to_owned(),
         },
         ErrorKind::Removed | ErrorKind::RoomClosed | ErrorKind::Internal => {
-            t!("error-unknown", path = path())
+            t!("error-unknown").to_owned()
         }
     }
 }
@@ -82,12 +80,8 @@ pub fn session_text(err: &SessionError) -> String {
 pub fn chat_text(err: &ChatError) -> String {
     match err {
         ChatError::Empty => t!("chat-error-empty").to_owned(),
-        ChatError::TooLong { chars } => {
-            t!(
-                "chat-error-too-long",
-                max = CHAT_TEXT_MAX_CHARS,
-                chars = chars
-            )
+        ChatError::TooLong { .. } => {
+            t!("chat-error-too-long", max = CHAT_TEXT_MAX_CHARS)
         }
         ChatError::ControlCharacters => t!("chat-error-control").to_owned(),
         ChatError::TooFast { wait_secs } => t!("chat-error-too-fast", wait = wait_secs),
@@ -95,21 +89,15 @@ pub fn chat_text(err: &ChatError) -> String {
         ChatError::NoHost => t!("chat-error-no-host").to_owned(),
         ChatError::NoKeys => t!("chat-still-not-available").to_owned(),
         ChatError::Ended => t!("chat-error-ended").to_owned(),
-        ChatError::Failed(_) => {
-            t!(
-                "chat-error-failed",
-                path = crate::logging::log_path().display().to_string()
-            )
-        }
+        ChatError::Failed(_) => t!("chat-error-failed").to_owned(),
     }
 }
 
 pub fn relay_text(problem: &RelayProblem) -> String {
-    let path = || crate::logging::log_path().display().to_string();
     match problem {
         RelayProblem::Disabled => t!("error-relay-disabled").to_owned(),
         RelayProblem::QuotaExceeded(_) => t!("error-relay-quota").to_owned(),
-        RelayProblem::Unusable(_) => t!("error-relay-unusable", path = path()),
-        RelayProblem::Stopped(_) => t!("error-relay-stopped", path = path()),
+        RelayProblem::Unusable(_) => t!("error-relay-unusable").to_owned(),
+        RelayProblem::Stopped(_) => t!("error-relay-stopped").to_owned(),
     }
 }

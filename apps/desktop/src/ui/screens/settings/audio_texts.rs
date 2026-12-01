@@ -1,37 +1,25 @@
 use super::*;
 
 pub(crate) fn audio_error_text(err: &AudioError) -> String {
-    let path = || crate::logging::log_path().display().to_string();
     match err {
         AudioError::DeviceLost => t!("settings-audio-error-disconnected").to_owned(),
         AudioError::NoSuchDevice(name) => {
             t!("settings-audio-error-not-exists", name = name.as_str())
         }
         AudioError::Stopped => t!("settings-audio-error-stopped").to_owned(),
-        AudioError::Unsupported(_) => t!("settings-audio-error-not-available", path = path()),
-        AudioError::Codec(_) => t!("settings-audio-error-codec", path = path()),
-        AudioError::Backend(_) => t!("settings-audio-error-system", path = path()),
+        AudioError::Unsupported(_) => t!("settings-audio-error-not-available").to_owned(),
+        AudioError::Codec(_) => t!("settings-audio-error-codec").to_owned(),
+        AudioError::Backend(_) => t!("settings-audio-error-system").to_owned(),
         AudioError::BufferTooSmall { .. } => t!("settings-audio-error-internal").to_owned(),
     }
 }
 
 pub(crate) fn audio_issue_text(issue: &AudioIssue) -> String {
     match issue {
-        AudioIssue::MicUnavailable(err) => {
-            t!(
-                "settings-microphone-not-opened",
-                error = audio_error_text(err)
-            )
-        }
-        AudioIssue::MicLost(err) => {
-            t!("settings-microphone-stopped", error = audio_error_text(err))
-        }
-        AudioIssue::SpeakerUnavailable(err) => {
-            t!("settings-output-not-opened", error = audio_error_text(err))
-        }
-        AudioIssue::SpeakerLost(err) => {
-            t!("settings-output-stopped", error = audio_error_text(err))
-        }
+        AudioIssue::MicUnavailable(_) => t!("settings-microphone-not-opened").to_owned(),
+        AudioIssue::MicLost(_) => t!("settings-microphone-stopped").to_owned(),
+        AudioIssue::SpeakerUnavailable(_) => t!("settings-output-not-opened").to_owned(),
+        AudioIssue::SpeakerLost(_) => t!("settings-output-stopped").to_owned(),
     }
 }
 
@@ -69,13 +57,10 @@ pub(super) fn devices_freshness(app: &App) -> Element<'_, Message> {
     let state = &app.settings_page;
     let lead = t!("settings-devices-update");
     let (glyph, class, tip) = match (&state.audio_error, state.audio_updated_at) {
-        (Some(err), _) => (
+        (Some(_), _) => (
             Icon::Warning,
             SvgClass::Tone(Tone::Warning),
-            t!(
-                "settings-could-not-update-ready",
-                err = audio_error_text(err)
-            ),
+            t!("settings-could-not-update-ready").to_owned(),
         ),
         (None, Some(at)) => (
             Icon::Refresh,

@@ -35,10 +35,7 @@ pub fn home_banner(app: &App) -> Option<Element<'_, Message>> {
             Tone::Error,
             Icon::CircleAlert,
             t!("update-could-not-download", version = version),
-            t!(
-                "update-could-not-download-text",
-                err = capitalized(&crate::update::update_text(&err))
-            ),
+            capitalized(&crate::update::update_text(&err)),
             vec![
                 ui::button_with(Kind::Normal, t!("update-retry"), None, Some(on(Msg::Retry)))
                     .into(),
@@ -48,10 +45,7 @@ pub fn home_banner(app: &App) -> Option<Element<'_, Message>> {
             Tone::Error,
             Icon::CircleAlert,
             t!("update-could-not-install-title", version = version),
-            t!(
-                "update-could-not-install-text",
-                err = capitalized(&crate::update::install_text())
-            ),
+            t!("update-could-not-install-text").to_owned(),
             vec![
                 ui::button_with(Kind::Normal, t!("update-retry"), None, Some(on(Msg::Retry)))
                     .into(),
@@ -75,21 +69,16 @@ pub(super) fn capitalized(text: &str) -> String {
     }
 }
 
-pub fn protocol_banner<'a>(app: &'a App, host: &str, gap: ProtocolGap) -> Element<'a, Message> {
+pub fn protocol_banner<'a>(app: &'a App, gap: ProtocolGap) -> Element<'a, Message> {
     match gap {
-        ProtocolGap::ServerOlder { server, client } => notice(
+        ProtocolGap::ServerOlder { .. } => notice(
             Tone::Error,
             Icon::Server,
             t!("update-server-old").to_owned(),
-            t!(
-                "update-server-old-text",
-                host = host,
-                server = server,
-                client = client
-            ),
+            t!("update-server-old-text").to_owned(),
             Vec::new(),
         ),
-        ProtocolGap::ClientOlder { server, client } => {
+        ProtocolGap::ClientOlder { .. } => {
             let updater = &app.update.updater;
             let action: Element<'a, Message> = match updater.stage() {
                 _ if updater.release().is_none() || !updater.installs() => see_button(app),
@@ -114,14 +103,7 @@ pub fn protocol_banner<'a>(app: &'a App, host: &str, gap: ProtocolGap) -> Elemen
                 )),
                 _ => None,
             }
-            .unwrap_or_else(|| {
-                t!(
-                    "update-app-old-text",
-                    host = host,
-                    server = server,
-                    client = client
-                )
-            });
+            .unwrap_or_else(|| t!("update-app-old-text").to_owned());
             notice(
                 Tone::Warning,
                 Icon::Warning,

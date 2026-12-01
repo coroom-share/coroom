@@ -37,7 +37,7 @@ use crate::remote::{
 mod execute;
 
 mod failures;
-use failures::{failed, log_path, session_failed};
+use failures::{failed, session_failed};
 
 mod execute_room;
 

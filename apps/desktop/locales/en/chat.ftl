@@ -40,10 +40,10 @@ chat-you-cleared-chat = You cleared the chat for everyone
 chat-host-empty-chat = The host cleared the chat
 
 chat-error-empty = The message is empty.
-chat-error-too-long = The message is too long: at most { $max } characters (it has { $chars }).
+chat-error-too-long = Too long: at most { $max } characters.
 chat-error-control = The message can only contain text.
-chat-error-too-fast = You’re going too fast: wait { $wait } s before sending another message.
+chat-error-too-fast = Too fast. Wait { $wait } s.
 chat-error-opening = Chat isn’t available yet: the room is opening.
 chat-error-no-host = Chat isn’t available yet: connecting to the host.
 chat-error-ended = The session has ended.
-chat-error-failed = The message couldn’t be sent; what happened is in the log at { $path }
+chat-error-failed = The message couldn’t be sent.

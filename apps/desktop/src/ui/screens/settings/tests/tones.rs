@@ -72,7 +72,7 @@ fn notification_tones_are_chosen_picked_and_tested() {
             .sound_error
             .as_ref()
             .is_some_and(|(_, error)| !error.contains("no portal")
-                && error.contains(&crate::logging::log_path().display().to_string()))
+                && error == t!("settings-tone-could-not-choose"))
     );
     let tone = dir.path().join("tone.wav");
     std::fs::write(&tone, Builtin::Bells.wav()).expect("write");

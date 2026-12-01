@@ -87,8 +87,7 @@ pub(super) fn pad_line<'a>(app: &'a App, status: &'a GuestStatus) -> Element<'a,
             Tone::Error,
             t!(
                 "host-controller-without-create",
-                name = status.name.as_str(),
-                problem = problem.as_str()
+                name = status.name.as_str()
             ),
             Some((t!("host-copy-reason"), Message::Copy(problem.clone()))),
         ),

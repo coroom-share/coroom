@@ -107,7 +107,8 @@ fn raw_errors_stay_out_of_the_lines_and_go_to_the_report() {
         relay_reason: Some("handshake timed out".into()),
         ..Route::default()
     };
-    let log = crate::logging::log_path().display().to_string();
-    assert!(relay_why(&route).is_some_and(|why| why.contains(&log)));
+    let why = relay_why(&route).unwrap_or_default();
+    assert!(why.contains(t!("diagnostics-reason-other")), "{why}");
+    assert!(!why.contains("handshake"), "{why}");
     assert_eq!(relay_detail(&route).as_deref(), Some("handshake timed out"));
 }

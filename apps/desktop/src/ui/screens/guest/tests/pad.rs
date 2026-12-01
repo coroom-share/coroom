@@ -113,16 +113,14 @@ fn your_pad_says_what_you_send_or_why_it_does_not_reach_the_game() {
     assert_eq!(broken.problem, Some(PadProblem::HostFailed));
     assert_eq!(broken.tone, Tone::Error);
     assert!(
-        broken.text.contains("isn’t reaching the game")
-            && !broken.text.contains("/dev/uinput")
-            && broken.text.contains("has to fix it"),
+        broken.text.contains("isn’t reaching the game") && !broken.text.contains("/dev/uinput"),
         "{}",
         broken.text
     );
     assert_eq!(last_toast(&app), Some(broken.text.clone()));
     assert_eq!(
         hint(&app).as_deref(),
-        Some("Your controller isn’t arriving: failure on the host’s computer")
+        Some(t!("room-controller-short-failure-host"))
     );
     app.toasts.clear();
     pads(&mut app, vec![pad.clone()], failed);

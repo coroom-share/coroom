@@ -114,10 +114,7 @@ pub(super) fn relay_why(route: &Route) -> Option<String> {
         )
     });
     if failed == 0 || worked > 0 {
-        return Some(t!(
-            "diagnostics-reason-other",
-            path = crate::logging::log_path().display().to_string()
-        ));
+        return Some(t!("diagnostics-reason-other").to_owned());
     }
     let silent = count(|outcome| matches!(outcome, CandidateOutcome::NoResponse));
     let untried = count(|outcome| matches!(outcome, CandidateOutcome::Cancelled));

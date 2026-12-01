@@ -23,16 +23,15 @@ no doc comments: documentation lives in this spec.
 | `mic.rs` | the microphone test and its level meter |
 | `options.rs` | `StartGate`, option builders (account, network, share, join) |
 | `restore.rs` | session restore, the lobby loop, video requests and small conversions |
-| `failures.rs` | `failed(err)`, `session_failed(err)`, `log_path()`: what a failed action shows |
+| `failures.rs` | `failed(err)`, `session_failed(err)`: what a failed action shows |
 
 ## threads and jobs
 
 - `spawn` runs a job on its own named thread (`coroom-<name>`); `spawn_or` also calls `on_panic`
-  with a sentence when it panics (the room or the guest session: `backend-failure-internal`, the
-  task and the log path; the panic text goes to the log), so the screen never keeps waiting, and
+  with a sentence when it panics (the room or the guest session: `backend-failure-internal` with the task; the panic text goes to the log), so the screen never keeps waiting, and
   returns the thread for whoever must wait for it.
 - Failed actions never put raw error text on screen: `failed(err)` logs it and shows the generic
-  `error-unknown` sentence with the log path (settings save, forgetting credentials, saving screen
+  `error-unknown` sentence (settings save, forgetting credentials, saving screen
   permissions, opening a folder); `session_failed(err)` shows the sentence of the `SessionError`
   kind (`remote::session_text`: permissions, kick, pause, invite, app audio, clearing the chat);
   hand-over failures, the system picker and the target list use the room and capture sentences
@@ -42,10 +41,10 @@ no doc comments: documentation lives in this spec.
   or, naming the log, a relay that could not be used or stopped forwarding) on the guest toast, the
   host room and the diagnostics. A guest controller the host could not create says so without the
   host's raw reason; the session logs that reason when the status arrives. A session warning toasts the
-  sentence of its `SessionWarning` (`remote::warning_text`, `warnings.ftl`; failures name the log).
+  sentence of its `SessionWarning` (`remote::warning_text`, `warnings.ftl`; short sentences without paths).
   Why a controller goes
   converted is a `PadNote`: the guest's notice and the host's row each give their own sentence
-  (`remote::guest_pad_note`, `remote::host_pad_note`; the host's own failures name the log).
+  (`remote::guest_pad_note`, `remote::host_pad_note`; the host's own failures in a short sentence).
 - `save_settings` writes in the background (settings also change mid-session: a video setting, a
   known peer) except with `blocking`, used on the closing paths since the process ends right after.
   Two saves never overlap: the previous one is awaited first (so nobody writes the same temporary
@@ -136,8 +135,8 @@ Tests are under `ui::backend::tests`.
 
 ## tests
 
-`backend/tests.rs` and `tests/runs.rs`: a panicking job reports itself with the task and the log
-path, never the panic text; `backend/failures.rs`: raw errors become the generic sentence, session
+`backend/tests.rs` and `tests/runs.rs`: a panicking job reports itself with the task, never the
+panic text; `backend/failures.rs`: raw errors become the generic sentence, session
 errors their kind's; the start deadline (a late start is dropped,
 a timely one leaves no notice); `close_within`; a session that ends by itself leaves its slot
 without taking its replacement; the exit waits for `Live` values and returns on its deadline.

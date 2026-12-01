@@ -42,9 +42,6 @@ login-https-only = Coroom only talks to servers over https://
 login-passwords-not-match = The passwords don’t match
 login-it-signature-authority-in = It’s signed by an authority this computer trusts.
 login-it-see-your-friends-yes = What your friends see; if left empty, your username is used.
-login-could-not-connect-err-check = Couldn’t connect: { $err }.
-login-could-not-recover-session = Couldn’t restore the saved session: { $err }.
-login-could-not-sign-in = Couldn’t sign in: { $err }.
 login-name-this-device = Name of this device
 login-name-visible = Display name
 login-remove-server = Remove from list
@@ -71,13 +68,13 @@ runner-stream-in-progress = Coroom stream in progress
 runner-this-computer = this computer
 runner-not-there-is-screen-available-cause-test = no display available ({ $cause }); try the windowless commands (`coroom --help`)
 runner-could-not-open-window = couldn’t open the window: { $err }
-runner-could-not-capture-cursor = Couldn’t capture the cursor ({ $err }); staying in desktop mode
+runner-could-not-capture-cursor = Couldn’t capture the cursor.
 runner-could-not-create-surface = couldn’t create the window surface: { $err }
 runner-could-not-prepare-gpu = couldn’t set up the GPU: { $err }
 runner-could-not-prepare-window = couldn’t set up the window: { $err }
 
 settings-could-not-save-settings = couldn’t save the settings: { $err }
-settings-could-not-read-settings = Your settings couldn’t be read, so the defaults are in use; what happened is in the log at { $path }
+settings-could-not-read-settings = Your settings couldn’t be read.
 settings-could-not-prepare-settings = couldn’t prepare the settings: { $err }
 settings-could-not-create-err = couldn’t create { $display }: { $err }
 

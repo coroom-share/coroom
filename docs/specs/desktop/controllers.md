@@ -24,8 +24,8 @@ Items carry no doc comments: documentation lives in this spec.
 | `Seen` | When | Shown |
 |---|---|---|
 | `Looking` | no snapshot yet | "Looking for controllers…" |
-| `Unreadable` | capture failed | error notice, "What happened is in the log." |
-| `Nothing` | no controller seen | warning "Coroom doesn't see any controller" and three generic reasons: another app may have it open; over Bluetooth, try a cable; the manufacturer's driver may be missing |
+| `Unreadable` | capture failed | error notice "Coroom can’t read controllers here." |
+| `Nothing` | no controller seen | warning "Coroom doesn't see any controller" and three short possible causes (another app has it open, Bluetooth, a missing driver), with no fix advice |
 | `Pads` | one or more | one row per controller: name, bus (USB / Bluetooth) and state |
 
 Row states: `Active` "sending to the room" (success); `Ready` "ready" (info) with "Use this one";

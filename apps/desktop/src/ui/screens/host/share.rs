@@ -45,9 +45,21 @@ pub fn on_share_options(app: &mut App, options: ShareOptions) {
         && known != Some(err)
     {
         let text = if options.source == SourceChoice::App {
-            t!("host-could-not-list-windows", error = err)
+            {
+                tracing::warn!(
+                    error = tracing::field::display(&(err)),
+                    "host-could-not-list-windows"
+                );
+                t!("host-could-not-list-windows").to_owned()
+            }
         } else {
-            t!("host-could-not-list-monitors", error = err)
+            {
+                tracing::warn!(
+                    error = tracing::field::display(&(err)),
+                    "host-could-not-list-monitors"
+                );
+                t!("host-could-not-list-monitors").to_owned()
+            }
         };
         app.toast(Tone::Warning, text);
     }
@@ -86,7 +98,13 @@ pub fn on_share_picked(
             return effects;
         }
         Ok(None) => {}
-        Err(err) => app.toast(Tone::Warning, t!("host-could-not-open-picker", error = err)),
+        Err(err) => app.toast(Tone::Warning, {
+            tracing::warn!(
+                error = tracing::field::display(&(err)),
+                "host-could-not-open-picker"
+            );
+            t!("host-could-not-open-picker").to_owned()
+        }),
     }
     Vec::new()
 }

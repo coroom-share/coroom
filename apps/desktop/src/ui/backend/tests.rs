@@ -64,14 +64,7 @@ fn a_panicking_job_reports_instead_of_vanishing() {
         "the panic text goes to the log: {reason}"
     );
     assert!(reason.contains("room"), "{reason}");
-    assert_eq!(
-        reason,
-        t!(
-            "backend-failure-internal",
-            task = "room",
-            path = super::log_path()
-        )
-    );
+    assert_eq!(reason, t!("backend-failure-internal", task = "room"));
 }
 
 #[test]

@@ -68,7 +68,7 @@ pub fn pad_status(app: &App, state: &State, now: Instant) -> Option<PadStatus> {
             return problem(
                 Tone::Error,
                 PadProblem::HostFailed,
-                t!("room-controller-failure-host", name = name, host = host),
+                t!("room-controller-failure-host", name = name),
             );
         }
         Some(HostPadState::Paused) => {

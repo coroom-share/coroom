@@ -72,7 +72,7 @@ What is shown, the same for the screen and the report:
   except when that reason only counts the candidates that errored ("1 of 4 addresses failed", with
   the other three unanswered or untried, reads as if three had worked): then it says none worked and
   what happened to each, which is what the list below shows. A reason of any other kind is not
-  shown: the sentence points to the log. `relay_detail(route)` is that reason, scrubbed, for the
+  shown: the sentence only says it was for another reason. `relay_detail(route)` is that reason, scrubbed, for the
   report. Test: `ui::screens::diagnostics::tests::route::raw_errors_stay_out_of_the_lines_and_go_to_the_report`.
 - `guest_rtt`: the guest's RTT with the host: QUIC's in the stats or, before the video, the one
   measured on entering. `guest_lines`, `guest_metrics`, `host_guest_lines`, `host_guest_metrics`:

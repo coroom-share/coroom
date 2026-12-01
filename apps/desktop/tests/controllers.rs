@@ -101,7 +101,7 @@ fn each_controller_says_how_it_is_connected_and_what_happens() {
     let busy = line("Pad C").expect("pad c");
     assert_eq!(busy.tone, Tone::Error);
     assert!(
-        busy.detail.contains("another app has it open"),
+        busy.detail.contains("couldn’t be opened"),
         "{}",
         busy.detail
     );

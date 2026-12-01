@@ -136,8 +136,5 @@ impl Settings {
 }
 
 fn unreadable() -> String {
-    t!(
-        "settings-could-not-read-settings",
-        path = crate::logging::log_path().display().to_string()
-    )
+    t!("settings-could-not-read-settings").to_owned()
 }

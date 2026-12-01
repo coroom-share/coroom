@@ -84,7 +84,7 @@ fn a_failed_enumeration_is_explained_once() {
     let warnings = app
         .toasts
         .iter()
-        .filter(|t| t.text.contains("sin acceso a la pantalla"))
+        .filter(|t| t.text == t!("host-could-not-list-monitors"))
         .count();
     assert_eq!(warnings, 1, "{:?}", app.toasts);
     assert!(!app.host.system_picks());

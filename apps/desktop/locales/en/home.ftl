@@ -2,7 +2,7 @@ home-update-available = A new version of Coroom is available: { $version } (you 
 home-update-see = See the new version
 home-relay-disabled = This server has no relay: only the direct connection between computers will work.
 home-relay-usage = You’ve used { $percent } % of the relay this month ({ $used } of { $quota }). At 100 % only the direct connection will work.
-home-offline-reason = No connection to the server: you can’t share or join rooms until it’s back. Coroom retries on its own.
+home-offline-reason = No connection to the server.
 home-hosting-reason = Your room is open: close it to join another.
 home-back-to-room = Back to the room
 
@@ -14,7 +14,7 @@ home-see-room = View my room
 home-join-title = Join with a code
 home-join-text = The host gives it to you.
 home-code-length = The code has { $length } characters
-home-code-invalid = That isn’t a room code (no “0”, “1”, “I” or “O”)
+home-code-invalid = That isn’t a room code.
 home-enter = Join
 
 home-room-closed = Your room is closed
@@ -41,7 +41,6 @@ home-online-now-empty = None of your friends are online right now.
 home-online-face = { $name } · { $status }
 home-online-more = and { $count } more
 home-see-friends = View friends
-home-load-failed-detail = Could not load the friends list: { $err }
 
 home-invite-title = { $name } invites you to their room
 home-invite-expires = Expires in

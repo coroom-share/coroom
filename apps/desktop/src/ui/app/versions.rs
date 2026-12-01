@@ -129,7 +129,13 @@ impl App {
             }
             Err(err) => {
                 if manual {
-                    self.toast(Tone::Warning, t!("app-could-not-check-err", err = err));
+                    self.toast(Tone::Warning, {
+                        tracing::warn!(
+                            error = tracing::field::display(&(err)),
+                            "app-could-not-check-err"
+                        );
+                        t!("app-could-not-check-err").to_owned()
+                    });
                 }
                 self.update.error = Some(err);
                 Vec::new()

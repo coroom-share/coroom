@@ -28,11 +28,11 @@ pub(in crate::ui::screens::settings) fn audio(app: &App) -> Element<'_, Message>
             ui::select_fixed(mics, mic, |c| on(Msg::Microphone(c)), DEVICE_SELECT_WIDTH),
         ),
     ];
-    if let Load::Failed(err) = &state.audio_devices {
+    if let Load::Failed(_) = &state.audio_devices {
         device_rows.push(
             container(ui::banner(
                 Tone::Warning,
-                t!("settings-could-not-list-devices", err = err),
+                t!("settings-could-not-list-devices"),
                 None,
             ))
             .padding(Padding::from([8.0, 12.0]))

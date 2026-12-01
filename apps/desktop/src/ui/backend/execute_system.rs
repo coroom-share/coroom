@@ -145,8 +145,7 @@ impl Backend {
                     tracing::warn!(error = %err, "could not open a link");
                     notify(Message::Event(Event::Failed(t!(
                         "backend-could-not-open-url-err",
-                        url = url,
-                        path = log_path()
+                        url = url
                     ))));
                 }
             }),

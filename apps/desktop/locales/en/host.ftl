@@ -22,9 +22,9 @@ host-choose-in-picker-system = Choose in the system picker…
 host-still-not-you-have-chosen-monitor = You haven’t chosen a monitor yet
 host-still-not-you-have-chosen-window = You haven’t chosen a window yet
 host-yes-not-you-choose-now = If you don’t choose now, the system asks you when the room opens.
-host-could-not-open-picker = Couldn’t open the system picker: { $error }
-host-could-not-list-monitors = Couldn’t list the monitors: { $error }
-host-could-not-list-windows = Couldn’t list the windows: { $error }
+host-could-not-open-picker = Couldn’t open the system picker.
+host-could-not-list-monitors = Couldn’t list the monitors.
+host-could-not-list-windows = Couldn’t list the windows.
 host-could-not-list-monitors-title = Couldn’t list the monitors
 host-could-not-list-windows-title = Couldn’t list the windows
 
@@ -61,7 +61,7 @@ host-option-fps = fps
 host-option-codec = codec
 host-saved-for-next-room = Saved for the next room
 host-video-room-changed = Room video changed: { $valor }.
-host-could-not-change-video = Couldn’t change the room video: { $error }
+host-could-not-change-video = Couldn’t change the room video.
 
 host-advanced = Advanced
 host-advanced-folded = Resolution, fps, codec, 4:4:4 chroma and HDR
@@ -112,4 +112,3 @@ host-open-room = Open the room
 host-open-room-and-invite = Open the room and invite
 host-opening-room = Opening the room… (if the system asks, choose what to share in its dialog)
 host-checking-codecs = Checking which video codecs work on this computer… (only the first time and when drivers change; a few seconds)
-host-could-not-open-room = Couldn’t open the room: { $error }

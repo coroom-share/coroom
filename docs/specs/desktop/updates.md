@@ -20,8 +20,7 @@ each with its tone (information, warning or error).
   automatically". `on(msg)` wraps it.
 - `update(app, msg)`: what each button does.
 - `version(app)`: the known version, for the texts. `release_url(app)`: the new version's page (or
-  the releases page). `trimmed(err)`: an error without its final full stop (the surrounding text puts
-  its own). `megabytes(bytes)`: whole megabytes, as in the sketch ("61 MB").
+  the releases page). `megabytes(bytes)`: whole megabytes, as in the sketch ("61 MB").
 
 ## buttons
 
@@ -34,7 +33,7 @@ each with its tone (information, warning or error).
 - `home_banner(app)`: the home notice, when there is one to show.
 - `capitalized(text)`: the text with its first letter upper case (an error that opens the sentence).
 - Failures show `update::update_text(err)` (the `errors.ftl` sentence of the `UpdateError` kind)
-  and installs that failed `update::install_text()` (a generic sentence with the log path; the
+  and installs that failed `update::install_text()` (a generic sentence; the
   saved reason only goes to the log): never the raw text. The producers give the kind: Flatpak's
   own install failure and the zip staging are `Install`, the portal and runtime set-up `Other`.
 - `protocol_banner(app, host, gap)`: the different-versions notice for the server `host`. Without

@@ -91,10 +91,7 @@ impl Runner {
                     tracing::warn!(error = %err, "the last update did not install");
                     app.toast(
                         coroom_ui::theme::Tone::Error,
-                        t!(
-                            "update-could-not-install",
-                            path = crate::logging::log_path().display()
-                        ),
+                        t!("update-could-not-install").to_owned(),
                     );
                 }
             }

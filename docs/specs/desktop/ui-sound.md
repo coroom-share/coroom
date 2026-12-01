@@ -44,7 +44,7 @@ asked to join whoever invites).
   before reading the rest; `WavError` says why not. `check_tone` validates a chosen file.
 - The picker: the `FileChooser` portal on Linux (also in Flatpak), `IFileOpenDialog` on Windows
   (WAV only). `pick_checked` returns the checked file or an error in words for the notice row (a picker
-  failure says where the log is; its raw text goes to the log);
+  failure gives a short sentence; its raw text goes to the log);
   `file_uri_to_path` decodes `file://` URIs (`%XX` included; `None` for non-local ones).
 - Nothing of this runs on the UI thread: `play` and `pick_checked` run in backend jobs and block.
 

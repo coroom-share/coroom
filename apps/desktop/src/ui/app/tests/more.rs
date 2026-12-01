@@ -118,7 +118,11 @@ fn update_checks_are_scheduled_and_answered() {
         result: Err("no network".to_owned()),
         at: 1_790_000_100,
     }));
-    assert!(app.toasts.iter().any(|t| t.text.contains("no network")));
+    assert!(
+        app.toasts
+            .iter()
+            .any(|t| t.text == t!("app-could-not-check-err") && !t.text.contains("no network"))
+    );
     assert!(app.update.updater.release().is_some());
     assert_eq!(app.settings.updates.last_check, Some(1_790_000_000));
     app.settings.updates.check = false;

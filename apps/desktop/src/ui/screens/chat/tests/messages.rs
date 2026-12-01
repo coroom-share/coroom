@@ -111,7 +111,7 @@ fn sending_waits_for_the_echo_and_shows_errors() {
         app.chat
             .error
             .as_deref()
-            .is_some_and(|e| e.contains("going too fast: wait 3 s"))
+            .is_some_and(|e| e.contains("Wait 3 s"))
     );
     assert_eq!(app.chat.draft.text().trim(), "hello");
     app.update(Message::Chat(Msg::Edit(text_editor::Action::Edit(

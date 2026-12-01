@@ -25,10 +25,13 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
             Err(err) => {
                 app.host.handoff = None;
                 app.host.handing_over = false;
-                app.toast(
-                    Tone::Warning,
-                    t!("host-could-not-hand-over-room", error = err),
-                );
+                app.toast(Tone::Warning, {
+                    tracing::warn!(
+                        error = tracing::field::display(&(err)),
+                        "host-could-not-hand-over-room"
+                    );
+                    t!("host-could-not-hand-over-room").to_owned()
+                });
             }
         },
 
@@ -43,10 +46,13 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                             valor = encoding_phrase(&app.settings.video)
                         ),
                     ),
-                    Err(err) => app.toast(
-                        Tone::Warning,
-                        t!("host-could-not-change-video", error = err),
-                    ),
+                    Err(err) => app.toast(Tone::Warning, {
+                        tracing::warn!(
+                            error = tracing::field::display(&(err)),
+                            "host-could-not-change-video"
+                        );
+                        t!("host-could-not-change-video").to_owned()
+                    }),
                 }
             }
         }
@@ -129,10 +135,7 @@ pub(super) fn on_start_failed(app: &mut App, err: String) -> Vec<Effect> {
         return Vec::new();
     }
     if takeover == Takeover::Opening {
-        app.toast(
-            Tone::Warning,
-            t!("host-could-not-open-room", error = err.as_str()),
-        );
+        app.toast(Tone::Warning, err.clone());
         return vec![Effect::ReplyHandoff(None)];
     }
     app.host.error = Some(err);

@@ -48,10 +48,7 @@ fn mic_test_failures_are_explained() {
     assert_eq!(effects, [Effect::MicTest(None)]);
     assert_eq!(
         app.settings_page.mic_test_error.as_deref(),
-        Some(
-            "The test stopped because of the microphone: there is no device named \
-             “Example microphone”"
-        )
+        Some(t!("settings-test-stopped-microphone"))
     );
     app.update(Message::Settings(Msg::MicTest(true)));
     app.update(Message::Event(Event::MicLevel(Err(MicTestError::Speaker(
@@ -59,7 +56,7 @@ fn mic_test_failures_are_explained() {
     )))));
     assert_eq!(
         app.settings_page.mic_test_error.as_deref(),
-        Some("The test stopped because of the output: the device is no longer connected")
+        Some(t!("settings-test-stopped-output"))
     );
 }
 
@@ -94,11 +91,7 @@ fn a_device_that_does_not_open_in_the_room_is_reverted_and_explained() {
     assert_eq!(app.flush_settings(), Some(Effect::SaveSettings));
     let toast = app.toasts.last().expect("toast");
     assert_eq!(toast.tone, Tone::Error);
-    assert_eq!(
-        toast.text,
-        "Couldn’t use that microphone: the device is no longer connected. The previous one is \
-         selected again."
-    );
+    assert_eq!(toast.text, t!("settings-could-not-use-microphone"));
     app.update(Message::Settings(Msg::Speaker(choice(
         Some("out-b".into()),
         "Example output",
@@ -129,22 +122,16 @@ fn audio_issues_in_the_room_are_explained() {
     use coroom_session::audio::AudioError;
     assert_eq!(
         audio_issue_text(&AudioIssue::MicLost(AudioError::DeviceLost)),
-        "The microphone stopped working: the device is no longer connected. Choose another in \
-         Settings or in the room panel so people can keep hearing you."
+        t!("settings-microphone-stopped")
     );
     let text = audio_issue_text(&AudioIssue::SpeakerUnavailable(AudioError::Backend(
         "no answer".into(),
     )));
-    assert!(
-        text.contains("the audio system reported an error"),
-        "{text}"
-    );
+    assert_eq!(text, t!("settings-output-not-opened"));
     assert!(
         !text.contains("no answer"),
         "the raw error stays in the log: {text}"
     );
-    let log = crate::logging::log_path().display().to_string();
-    assert!(text.contains(&log), "it says where the log is: {text}");
     for err in [
         AudioError::Unsupported("no PipeWire".into()),
         AudioError::Codec("bad packet".into()),
@@ -152,7 +139,7 @@ fn audio_issues_in_the_room_are_explained() {
     ] {
         let text = audio_error_text(&err);
         assert!(
-            text.contains(&log) && !text.contains(&err.to_string()),
+            !text.is_empty() && !text.contains(&err.to_string()),
             "{text}"
         );
     }

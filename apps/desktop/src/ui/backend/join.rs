@@ -132,7 +132,7 @@ impl Backend {
                         if finished {
                             notify(Message::Event(Event::GuestEnded(failure.map(|err| {
                                 tracing::warn!(error = %err, "the test stopped");
-                                GuestEnd::other(t!("backend-test-stopped-err", path = log_path()))
+                                GuestEnd::other(t!("backend-test-stopped-err").to_owned())
                             }))));
                             return;
                         }
@@ -169,7 +169,7 @@ impl Backend {
             summary: Some(summary),
             error: failure.map(|err| {
                 tracing::warn!(error = %err, "the test stopped");
-                t!("backend-test-stopped-err", path = log_path())
+                t!("backend-test-stopped-err").to_owned()
             }),
         })
     }

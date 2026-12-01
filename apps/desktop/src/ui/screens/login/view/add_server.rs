@@ -35,7 +35,7 @@ pub(super) fn add_server(app: &App) -> Element<'_, Message> {
             form = form.push(
                 row![
                     icon_with(Icon::CircleAlert, 16.0, SvgClass::Tone(Tone::Error)),
-                    ui::secondary(t!("login-could-not-connect-err-check", err = err))
+                    ui::secondary(err.as_str())
                         .class(TextClass::Tone(Tone::Error))
                         .wrapping(Wrapping::WordOrGlyph)
                         .width(Length::Fill),
@@ -50,9 +50,9 @@ pub(super) fn add_server(app: &App) -> Element<'_, Message> {
                 .align_y(Alignment::Center),
             );
         }
-        Probe::Done { url, probe } => {
+        Probe::Done { probe, .. } => {
             gap = crate::update::protocol_gap(probe.protocol)
-                .map(|gap| crate::ui::screens::updates::protocol_banner(app, &host_of(url), gap));
+                .map(|gap| crate::ui::screens::updates::protocol_banner(app, gap));
             report = probe_report(app, probe);
             if gap.is_some() {
                 report.truncate(1);

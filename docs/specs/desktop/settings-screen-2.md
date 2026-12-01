@@ -34,8 +34,7 @@ Continues `settings-screen.md`.
   unless someone chose another meanwhile; then that one is sent) and the reason is explained; the
   room not using that device leaves it chosen for the next one.
 - `audio_error_text(err)`: an audio device error in interface words, by kind (`AudioError`): the
-  device is gone, does not exist, stopped, or (unsupported, codec or audio system) a sentence that
-  names where the log is; the raw text never reaches the screen. It is logged where the error
+  device is gone, does not exist, stopped, or (unsupported, codec or audio system) a generic sentence; the raw text never reaches the screen. It is logged where the error
   arrives: the device list (`Event::AudioDevices` carries the `AudioError`), the microphone test, a
   device switch in the room, and the session's audio issues (logged by the session).
   `audio_issue_text(issue)`: the notice of a microphone or output that does not work in the room.

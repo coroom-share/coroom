@@ -176,7 +176,6 @@ fn partial_and_broken_files_fall_back_to_defaults() {
     let (loaded, warning) = Settings::load(&path);
     assert_eq!(loaded, Settings::default());
     let warning = warning.expect("a notice");
-    assert!(warning.contains("the defaults"), "{warning}");
     let file = path.display().to_string();
     assert!(
         !warning.contains(&file),
@@ -186,8 +185,5 @@ fn partial_and_broken_files_fall_back_to_defaults() {
         !warning.contains("TOML"),
         "the parser message stays in the log: {warning}"
     );
-    assert!(
-        warning.contains(&crate::logging::log_path().display().to_string()),
-        "{warning}"
-    );
+    assert_eq!(warning, t!("settings-could-not-read-settings"));
 }

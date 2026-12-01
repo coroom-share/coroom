@@ -48,7 +48,7 @@ pub(super) fn setup(app: &App) -> Element<'_, Message> {
     let error = state.error.as_ref().map(|error| {
         container(ui::banner(
             Tone::Error,
-            t!("host-could-not-open-room", error = error),
+            error.clone(),
             Some((t!("host-retry"), on(Msg::Start))),
         ))
         .padding(Padding {

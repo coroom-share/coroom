@@ -22,9 +22,9 @@ host-choose-in-picker-system = Elige en el selector del sistema…
 host-still-not-you-have-chosen-monitor = Todavía no has elegido monitor
 host-still-not-you-have-chosen-window = Todavía no has elegido ventana
 host-yes-not-you-choose-now = Si no eliges ahora, el sistema te lo pregunta al abrir la sala.
-host-could-not-open-picker = No se pudo abrir el selector del sistema: { $error }
-host-could-not-list-monitors = No se pudieron listar los monitores: { $error }
-host-could-not-list-windows = No se pudieron listar las ventanas: { $error }
+host-could-not-open-picker = No se pudo abrir el selector del sistema.
+host-could-not-list-monitors = No se pudieron listar los monitores.
+host-could-not-list-windows = No se pudieron listar las ventanas.
 host-could-not-list-monitors-title = No se pudieron listar los monitores
 host-could-not-list-windows-title = No se pudieron listar las ventanas
 
@@ -61,7 +61,7 @@ host-option-fps = fps
 host-option-codec = códec
 host-saved-for-next-room = Guardado para la próxima sala
 host-video-room-changed = Vídeo de la sala cambiado: { $valor }.
-host-could-not-change-video = No se pudo cambiar el vídeo de la sala: { $error }
+host-could-not-change-video = No se pudo cambiar el vídeo.
 
 host-advanced = Avanzado
 host-advanced-folded = Resolución, fps, códec, croma 4:4:4 y HDR
@@ -112,4 +112,3 @@ host-open-room = Abrir la sala
 host-open-room-and-invite = Abrir la sala e invitar
 host-opening-room = Abriendo la sala… (si el sistema lo pide, elige qué compartir en su diálogo)
 host-checking-codecs = Comprobando qué códecs de vídeo funcionan en este equipo… (solo la primera vez y al cambiar los drivers; unos segundos)
-host-could-not-open-room = No se pudo abrir la sala: { $error }

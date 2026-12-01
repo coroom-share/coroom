@@ -114,8 +114,7 @@ pub(crate) fn spawn_job(
                 tracing::error!(task, error = %err, "a job panicked");
                 inner(Message::Event(on_panic(t!(
                     "backend-failure-internal",
-                    task = task,
-                    path = super::log_path()
+                    task = task
                 ))));
             }
         });
@@ -123,10 +122,9 @@ pub(crate) fn spawn_job(
         Ok(handle) => Some(handle),
         Err(err) => {
             tracing::error!(task = name, error = %err, "could not start a job");
-            notify(Message::Event(Event::Failed(t!(
-                "backend-could-not-start-task",
-                path = super::log_path()
-            ))));
+            notify(Message::Event(Event::Failed(
+                t!("backend-could-not-start-task").to_owned(),
+            )));
             None
         }
     }

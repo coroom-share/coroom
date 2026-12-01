@@ -7,10 +7,7 @@ pub fn pick_checked() -> Result<Option<PathBuf>, String> {
 pub fn checked(picked: Result<Option<PathBuf>, String>) -> Result<Option<PathBuf>, String> {
     let picked = picked.map_err(|error| {
         tracing::warn!(%error, "could not open the file chooser");
-        t!(
-            "settings-tone-could-not-choose",
-            path = crate::logging::log_path().display().to_string()
-        )
+        t!("settings-tone-could-not-choose").to_owned()
     })?;
     if let Some(file) = &picked {
         check_tone(file)?;

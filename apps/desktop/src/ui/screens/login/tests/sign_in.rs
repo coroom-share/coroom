@@ -26,10 +26,7 @@ fn the_sign_in_form_validates_before_asking_the_server() {
     assert!(!app.login.busy);
     assert_eq!(
         app.login.error,
-        Some(t!(
-            "login-could-not-sign-in",
-            err = "wrong username or password"
-        ))
+        Some("wrong username or password".to_owned())
     );
     app.update(Message::Login(Msg::ToggleInvitation));
     app.update(Message::Login(Msg::Password("short".into())));
@@ -132,10 +129,7 @@ fn a_wait_can_be_cancelled_and_its_late_answer_is_dropped() {
     );
     app.login.busy = true;
     app.update(Message::Event(Event::SignedIn(Err("no".into()))));
-    assert_eq!(
-        app.login.error,
-        Some(t!("login-could-not-sign-in", err = "no"))
-    );
+    assert_eq!(app.login.error, Some("no".to_owned()));
 }
 
 #[test]

@@ -17,7 +17,6 @@ pub fn guest_pad_note(note: PadNote) -> Option<String> {
 }
 
 pub fn host_pad_note(note: PadNote) -> Option<String> {
-    let path = || crate::logging::log_path().display().to_string();
     let text = match note {
         PadNote::NoRawInterface => t!("host-pad-note-no-raw-interface"),
         PadNote::NoPermission => t!("host-pad-note-no-permission"),
@@ -27,10 +26,10 @@ pub fn host_pad_note(note: PadNote) -> Option<String> {
         PadNote::NotAGamepad => t!("host-pad-note-not-a-gamepad"),
         PadNote::NeedsKeyboardMouse => t!("host-pad-note-needs-keyboard-mouse"),
         PadNote::HostCouldNotCreate => {
-            return Some(t!("host-pad-note-host-could-not-create", path = path()));
+            return Some(t!("host-pad-note-host-could-not-create").to_owned());
         }
         PadNote::PassthroughStopped => {
-            return Some(t!("host-pad-note-passthrough-stopped", path = path()));
+            return Some(t!("host-pad-note-passthrough-stopped").to_owned());
         }
         PadNote::Unknown => return None,
     };

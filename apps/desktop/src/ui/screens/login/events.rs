@@ -61,7 +61,7 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
             if state.restoring && state.server.is_some() {
                 state.restoring = false;
                 state.step = Step::SignIn;
-                state.error = Some(t!("login-could-not-recover-session", err = err));
+                state.error = Some(err.clone());
             } else if state.restoring {
                 state.restoring = false;
                 state.step = if app.settings.servers.is_empty() {
@@ -69,9 +69,9 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                 } else {
                     Step::Servers
                 };
-                state.error = Some(t!("login-could-not-recover-session", err = err));
+                state.error = Some(err.clone());
             } else {
-                state.error = Some(t!("login-could-not-sign-in", err = err));
+                state.error = Some(err);
             }
             Vec::new()
         }

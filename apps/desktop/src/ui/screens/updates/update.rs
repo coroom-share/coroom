@@ -55,10 +55,6 @@ pub(super) fn release_url(app: &App) -> String {
     )
 }
 
-pub(super) fn trimmed(err: &str) -> &str {
-    err.trim().trim_end_matches('.')
-}
-
 pub(super) fn megabytes(bytes: u64) -> u64 {
     (bytes as f64 / 1e6).round() as u64
 }

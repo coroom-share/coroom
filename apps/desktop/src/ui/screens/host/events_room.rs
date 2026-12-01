@@ -100,7 +100,7 @@ pub(super) fn on_ended(app: &mut App, reason: Option<String>) -> Vec<Effect> {
     host.changing_source = false;
     host.motion = RoomMotion::default();
     if let Some(reason) = reason {
-        app.toast(Tone::Error, t!("host-room-closed-reason", reason = reason));
+        app.toast(Tone::Error, reason);
     } else if was_open {
         app.toast(Tone::Info, t!("host-you-have-let-share"));
     }
@@ -143,7 +143,13 @@ pub(super) fn on_source_switched(app: &mut App, result: Result<(), String>) -> V
             }
             set_changing(app, false);
         }
-        Err(err) => app.toast(Tone::Warning, t!("host-could-not-change-font", error = err)),
+        Err(err) => app.toast(Tone::Warning, {
+            tracing::warn!(
+                error = tracing::field::display(&(err)),
+                "host-could-not-change-font"
+            );
+            t!("host-could-not-change-font").to_owned()
+        }),
     }
     Vec::new()
 }

@@ -148,7 +148,7 @@ credentials go to the keyring (`crate::account`).
   `Notifications::chat_message`: off stays off, an own file keeps playing and, otherwise, the usual
   bell.
 - `load(path)`: reads the settings from `path`; when missing, the defaults; when damaged or unreadable, the
-  defaults and a sentence for the notice that names where the log is (to warn without failing to
+  defaults and a short sentence for the notice (to warn without failing to
   start); the parser or system message and the file path go to the log, never to the screen. `save(path)`: saves to `path` (through a
   temporary file that is renamed).
 - `remember_server(server)`: remembers `server` as the last used. `forget_server(url)`.

@@ -84,10 +84,7 @@ fn picked_files_are_checked_in_the_picker_task() {
         !error.contains("no portal"),
         "the raw error stays in the log: {error}"
     );
-    assert!(
-        error.contains(&crate::logging::log_path().display().to_string()),
-        "{error}"
-    );
+    assert_eq!(error, t!("settings-tone-could-not-choose"));
     let dir = tempfile::tempdir().expect("directory");
     assert!(checked(Ok(Some(dir.path().join("missing.wav")))).is_err());
     let wav = dir.path().join("tone.wav");

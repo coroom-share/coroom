@@ -34,11 +34,7 @@ fn each_note_has_its_own_sentence_on_both_sides() {
         assert!(!mine.contains(note.wire()), "{note:?}: {mine}");
         assert!(!guest.contains(&mine), "{note:?}: {mine}");
         assert!(!host.contains(&theirs), "{note:?}: {theirs}");
-        let host_failure = matches!(
-            note,
-            PadNote::HostCouldNotCreate | PadNote::PassthroughStopped
-        );
-        assert_eq!(theirs.contains(&log), host_failure, "{note:?}: {theirs}");
+        assert!(!theirs.contains(&log), "{note:?}: {theirs}");
         guest.push(mine);
         host.push(theirs);
     }

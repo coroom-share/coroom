@@ -2,7 +2,7 @@ home-update-available = Hay una versión nueva de coroom: { $version } (tienes l
 home-update-see = Ver la versión nueva
 home-relay-disabled = Este servidor no tiene relay: solo funcionará la conexión directa entre equipos.
 home-relay-usage = Has usado el { $percent } % del relay este mes ({ $used } de { $quota }). Al llegar al 100 % solo funcionará la conexión directa.
-home-offline-reason = Sin conexión con el servidor: no puedes compartir ni entrar en salas hasta que vuelva. coroom lo reintenta solo.
+home-offline-reason = Sin conexión con el servidor.
 home-hosting-reason = Tienes tu sala abierta: ciérrala para entrar en otra.
 home-back-to-room = Volver a la sala
 
@@ -14,7 +14,7 @@ home-see-room = Ver mi sala
 home-join-title = Unirse con código
 home-join-text = Te lo pasa el anfitrión.
 home-code-length = El código tiene { $length } caracteres
-home-code-invalid = Ese código no es de una sala (sin «0», «1», «I» ni «O»)
+home-code-invalid = Eso no es un código de sala.
 home-enter = Entrar
 
 home-room-closed = Tu sala está cerrada
@@ -41,7 +41,6 @@ home-online-now-empty = Ninguno de tus amigos está conectado ahora.
 home-online-face = { $name } · { $status }
 home-online-more = y { $count } más
 home-see-friends = Ver amigos
-home-load-failed-detail = No se pudo cargar la lista de amigos: { $err }
 
 home-invite-title = { $name } te invita a su sala
 home-invite-expires = Caduca en

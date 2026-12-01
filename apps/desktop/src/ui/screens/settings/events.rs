@@ -44,12 +44,19 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                     tracing::warn!(error = ?err, "the microphone test stopped");
                     state.mic_test = None;
                     state.mic_test_error = Some(match &err {
-                        MicTestError::Mic(err) => t!(
-                            "settings-test-stopped-microphone",
-                            err = audio_error_text(err)
-                        ),
+                        MicTestError::Mic(err) => {
+                            tracing::warn!(
+                                error = tracing::field::display(&(audio_error_text(err))),
+                                "settings-test-stopped-microphone"
+                            );
+                            t!("settings-test-stopped-microphone").to_owned()
+                        }
                         MicTestError::Speaker(err) => {
-                            t!("settings-test-stopped-output", err = audio_error_text(err))
+                            tracing::warn!(
+                                error = tracing::field::display(&(audio_error_text(err))),
+                                "settings-test-stopped-output"
+                            );
+                            t!("settings-test-stopped-output").to_owned()
                         }
                     });
                     return vec![Effect::MicTest(None)];

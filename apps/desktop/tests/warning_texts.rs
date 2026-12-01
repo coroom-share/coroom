@@ -67,35 +67,32 @@ fn all() -> Vec<(SessionWarning, bool)> {
 }
 
 #[test]
-fn each_warning_has_its_own_sentence_and_failures_name_the_log() {
+fn each_warning_has_its_own_sentence_and_no_path() {
     let log = coroom_desktop::logging::log_path().display().to_string();
     let mut texts = Vec::new();
-    for (warning, names_log) in all() {
+    for (warning, _) in all() {
         let text = warning_text(&warning);
         assert!(!text.is_empty(), "{warning:?}");
-        assert_eq!(text.contains(&log), names_log, "{warning:?}: {text}");
+        assert!(!text.contains(&log), "{warning:?}: {text}");
         assert!(!texts.contains(&text), "{warning:?}: {text}");
         texts.push(text);
     }
 }
 
 #[test]
-fn warnings_name_the_guest_and_their_numbers() {
+fn warnings_name_the_guest() {
     let pad = warning_text(&SessionWarning::PadNotCreated {
         who: "Bea".into(),
         slot: 2,
     });
-    assert!(pad.contains("Bea") && pad.contains("player 2"), "{pad}");
+    assert!(pad.contains("Bea"), "{pad}");
     let limit = warning_text(&SessionWarning::GuestVideoLimit {
         who: "Bea".into(),
         width: 1920,
         height: 1080,
         fps: 60,
     });
-    assert!(
-        limit.contains("1920×1080") && limit.contains("60"),
-        "{limit}"
-    );
+    assert!(limit.contains("Bea"), "{limit}");
     let nameless = warning_text(&SessionWarning::GuestJoinFailed { who: String::new() });
     assert!(nameless.starts_with("A guest"), "{nameless}");
 }
