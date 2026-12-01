@@ -82,7 +82,7 @@ pub(super) fn alert_layer<'a>(app: &'a App, state: &'a State) -> Option<Element<
         container(
             iced_widget::column![alert_view(alert), ui::slot(menu)]
                 .spacing(space::XS)
-                .align_x(Alignment::End),
+                .align_x(Alignment::Center),
         )
         .width(Length::Fill)
         .height(Length::Fill)
@@ -103,12 +103,14 @@ pub fn alert_view<'a>(alert: Alert) -> Element<'a, Message> {
     if alert.retrying() {
         line = line.push(icon_with(Icon::Refresh, 14.0, SvgClass::Overlay));
     }
+    let menu = matches!(alert, Alert::AudioLost { .. });
     line = line.push(
         text(alert.text())
             .size(type_size::SECONDARY)
             .font(coroom_ui::font::SEMIBOLD)
             .class(TextClass::Overlay)
-            .wrapping(Wrapping::None),
+            .wrapping(Wrapping::None)
+            .width(if menu { Length::Fill } else { Length::Shrink }),
     );
     let mut padding = Padding::from([4.0, 12.0]);
     if let Some((label, message)) = alert.action() {
@@ -136,6 +138,11 @@ pub fn alert_view<'a>(alert: Alert) -> Element<'a, Message> {
     }
     container(line)
         .padding(padding)
+        .width(if menu {
+            Length::Fixed(DEVICE_MENU_WIDTH)
+        } else {
+            Length::Shrink
+        })
         .height(Length::Fixed(PILL_HEIGHT))
         .center_y(Length::Fixed(PILL_HEIGHT))
         .class(ContainerClass::OverlayPill)

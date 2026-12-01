@@ -99,7 +99,7 @@ No use outside `ui::screens::guest` (left as is): `State::bar_hidden`, `State::p
 | Item | What it does | Test |
 |---|---|---|
 | `device_choices(app, input)` | The listed audio devices of that direction, for the "Choose" list | `guest/tests/devices.rs::a_lost_speaker_is_said_over_the_video_and_offers_the_devices` |
-| `DEVICE_MENU_WIDTH` | Width of the list under the pill (300 px) | `tests/shots.rs` (scene `15-audio-choose`) |
+| `DEVICE_MENU_WIDTH` | Width of the audio pill and of the list under it (340 px), so both stay centred and the beak meets "Choose" | `tests/shots.rs` (scene `15-audio-choose`) |
 | `MENU_ACTION_WIDTH` | Fixed width of "Choose" (88 px): the list aligns with the pill's right edge and its beak points at the button's centre | `tests/shots.rs` (scene `15-audio-choose`) |
 | `State::audio_lost`, `State::device_menu` | Which direction was lost (`Some(true)` input), and whether the list is open | `guest/tests/devices.rs::a_lost_speaker_is_said_over_the_video_and_offers_the_devices` |
 

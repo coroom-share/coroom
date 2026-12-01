@@ -3,7 +3,7 @@ use crate::ui::app::{AudioDevice, Load};
 use coroom_session::remote::audio::AudioIssue;
 use iced_widget::column;
 
-pub const DEVICE_MENU_WIDTH: f32 = 300.0;
+pub const DEVICE_MENU_WIDTH: f32 = 340.0;
 
 pub(super) fn audio_issue(app: &mut App, issue: &AudioIssue) -> Vec<Effect> {
     let lost = match issue {
