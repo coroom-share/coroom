@@ -22,15 +22,9 @@ pub(super) fn connecting<'a>(app: &'a App, state: &'a State) -> Element<'a, Mess
         step(
             link,
             t!("room-connection-with-host"),
-            state.path.map(|path| {
-                let text = match path {
-                    Path::Direct => t!("room-direct-between-two-computers"),
-                    Path::Relayed => t!("room-by-relay-server"),
-                };
-                match state.remote {
-                    Some(remote) => format!("{text} · {remote}"),
-                    None => text.to_owned(),
-                }
+            state.path.map(|path| match path {
+                Path::Direct => t!("room-direct-between-two-computers").to_owned(),
+                Path::Relayed => t!("room-by-relay-server").to_owned(),
             }),
             state.trying_paths().then(|| spinner(app, state)),
         ),

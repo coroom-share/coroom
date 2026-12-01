@@ -88,13 +88,13 @@ settings-now-without-animations = currently no animations
 settings-only-fades-short = Only short fades, no movement or scaling
 settings-always-full = Always full, even if the system asks for less
 
-settings-version-and-protocol = Version { $version } · protocol { $protocol }
-settings-game-remote-with-friends = Remote play with friends, end-to-end encrypted (MLS, SFrame and HPKE).
+settings-version-and-protocol = Version { $version }
+settings-game-remote-with-friends = Remote play with friends, end-to-end encrypted.
 settings-notes-is-version = Release notes
 settings-versions = Updates
 settings-state-updates = Status
 settings-auto-without-check = Turn on “Check for new versions” to enable it.
-settings-auto-msix = This package (MSIX) can’t update itself: download each new version from its page.
+settings-auto-msix = This version can’t update itself: download each new one from its page.
 settings-auto-without-package = This copy of Coroom doesn’t come from a self-updating package: it only notifies you about new versions.
 settings-checking = Checking…
 settings-check-now = Check now

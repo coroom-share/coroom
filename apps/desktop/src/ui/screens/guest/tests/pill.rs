@@ -67,7 +67,7 @@ fn the_pill_follows_route_level_and_reconnection() {
     set_added(&mut app, 82, 0.2, 61.0);
     assert_eq!(
         pill_label(&app),
-        ("61 ms · Relay · CGNAT".to_owned(), Some(Tone::Warning))
+        ("61 ms · Relay · provider network".to_owned(), Some(Tone::Warning))
     );
     set_added(&mut app, 131, 4.0, 95.0);
     assert_eq!(
@@ -75,7 +75,7 @@ fn the_pill_follows_route_level_and_reconnection() {
         ("95 ms · Relay · loss 4 %".to_owned(), Some(Tone::Error))
     );
     set_added(&mut app, 131, 0.2, 95.0);
-    assert_eq!(pill_label(&app).0, "95 ms · Relay · CGNAT");
+    assert_eq!(pill_label(&app).0, "95 ms · Relay · provider network");
     app.update(Message::Event(Event::Guest(SessionEvent::Reconnecting {
         attempt: 1,
         of: 5,

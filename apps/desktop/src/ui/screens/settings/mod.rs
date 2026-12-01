@@ -6,7 +6,6 @@ use coroom_session::capture::ShareKind;
 use coroom_session::codec::Codec;
 use coroom_session::input::gamepad::PadChoice;
 use coroom_session::remote::audio::{AudioIssue, DeviceSwitchError};
-use coroom_transport::proto::PROTOCOL_VERSION;
 use coroom_transport::proto::api::Devices;
 use coroom_ui::Element;
 use coroom_ui::icon::{Icon, icon_with};

@@ -10,14 +10,13 @@ pub(super) fn probe_report<'a>(app: &'a App, probe: &'a ServerProbe) -> Vec<Elem
             ui::strong(format!(
                 "{} {}",
                 if probe.name.is_empty() {
-                    "Servidor"
+                    t!("account-server")
                 } else {
                     probe.name.as_str()
                 },
                 probe.version
             ))
             .wrapping(Wrapping::WordOrGlyph),
-            ui::secondary(t!("login-protocol", protocol = probe.protocol))
         ]
         .spacing(2)
         .width(Length::Fill),

@@ -18,7 +18,8 @@ the keys arrive. "See it already" skips the wait.
 Then the **video** (it fades in over the last frame; with the rail to the left in a window):
 
 - The **latency pill**, always visible at the top left ("14 ms · Direct", "61 ms · Relay ·
-  CGNAT", "Reconnecting", "Offline"): the RTT of the link with the scale used by the host screen and
+  provider network", "Reconnecting", "Offline"; no address, id or protocol name, which stay in
+  Diagnostics): the RTT of the link with the scale used by the host screen and
   Diagnostics. In full screen it shows with the bar, and for `PILL_FLASH` when the level changes.
   Its two segments keep the widest width they showed so the bar and the overlay copies match.
 - The **top bar**, sliding down when the pointer moves and leaving after `motion::BAR_HIDE`: the

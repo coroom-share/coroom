@@ -88,13 +88,13 @@ settings-now-without-animations = ahora sin animaciones
 settings-only-fades-short = Solo fundidos cortos, sin desplazamientos ni escalas
 settings-always-full = Siempre completas, aunque el sistema pida menos
 
-settings-version-and-protocol = Versión { $version } · protocolo { $protocol }
-settings-game-remote-with-friends = Juego remoto con amigos, cifrado de extremo a extremo (MLS, SFrame y HPKE).
+settings-version-and-protocol = Versión { $version }
+settings-game-remote-with-friends = Juego remoto con amigos, cifrado de extremo a extremo.
 settings-notes-is-version = Notas de esta versión
 settings-versions = Actualizaciones
 settings-state-updates = Estado
 settings-auto-without-check = Enciende «Buscar versiones nuevas» para poder activarlo.
-settings-auto-msix = Este paquete (MSIX) no puede actualizarse solo: cada versión nueva se baja de su página.
+settings-auto-msix = Esta versión no puede actualizarse sola: baja cada versión nueva de su página.
 settings-auto-without-package = Esta copia de coroom no viene de un paquete que se actualice solo: aquí solo se avisa de las versiones nuevas.
 settings-checking = Buscando…
 settings-check-now = Buscar ahora

@@ -6,50 +6,29 @@ pub(super) fn pad_line<'a>(app: &'a App, status: &'a GuestStatus) -> Element<'a,
     let max = coroom_session::input::max_gamepads();
     let slots = pad_choices(app.settings.input.preferred_slot, max);
     let current = PadSlot(status.permissions.gamepad_slot);
-    let (name, note, badge) = match &status.gamepad {
+    let (name, note) = match &status.gamepad {
         None => (
             t!("host-yet-not-has-connected-no-controller").to_owned(),
             None,
-            None,
         ),
-        Some(pad) => {
-            let transport = match pad.transport {
-                PadTransport::Hid => "HID",
-                PadTransport::XInput => "XInput",
-                PadTransport::Converted => t!("host-only-converted"),
-            };
-            (
-                match (status.gamepad_problem.is_some(), pad.raw) {
-                    (true, _) => t!("host-their-controller-name", name = pad.name.as_str()),
-                    (false, true) => t!(
-                        "host-their-controller-as-is-which",
-                        name = pad.name.as_str()
-                    ),
-                    (false, false) => {
-                        t!("host-their-controller-converted", name = pad.name.as_str())
-                    }
-                },
-                pad.note
-                    .and_then(crate::remote::host_pad_note)
-                    .map(|note| t!("host-goes-converted-note", note = note)),
-                Some(format!(
-                    "{:04x}:{:04x} · {transport}",
-                    pad.vendor, pad.product
-                )),
-            )
-        }
+        Some(pad) => (
+            match (status.gamepad_problem.is_some(), pad.raw) {
+                (true, _) => t!("host-their-controller-name", name = pad.name.as_str()),
+                (false, true) => t!(
+                    "host-their-controller-as-is-which",
+                    name = pad.name.as_str()
+                ),
+                (false, false) => {
+                    t!("host-their-controller-converted", name = pad.name.as_str())
+                }
+            },
+            pad.note
+                .and_then(crate::remote::host_pad_note)
+                .map(|note| t!("host-goes-converted-note", note = note)),
+        ),
     };
-    let pad_badge = |label: String| ui::status_badge(Tone::Neutral, label);
     let texts = column![
-        row![
-            ui::body(t!("host-controller")),
-            ui::reserve(
-                [pad_badge("8888:8888 · XInput".to_owned())],
-                badge.map(pad_badge)
-            ),
-        ]
-        .spacing(space::XS)
-        .align_y(Alignment::Center),
+        ui::body(t!("host-controller")),
         ui::one_line(name, ui::caption).width(Length::Fill),
         ui::reserve(
             [ui::caption(" ").into()],

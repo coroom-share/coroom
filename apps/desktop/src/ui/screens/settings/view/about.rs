@@ -29,11 +29,7 @@ pub(in crate::ui::screens::settings) const BRAND_ICON: f32 = 40.0;
 pub(in crate::ui::screens::settings) fn about(app: &App) -> Element<'_, Message> {
     let texts = column![
         ui::heading("coroom"),
-        ui::body(t!(
-            "settings-version-and-protocol",
-            version = app.version,
-            protocol = PROTOCOL_VERSION
-        )),
+        ui::body(t!("settings-version-and-protocol", version = app.version)),
         help(t!("settings-game-remote-with-friends")),
     ]
     .spacing(2)

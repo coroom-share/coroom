@@ -5,9 +5,7 @@ use std::time::{Duration, Instant};
 use coroom_session::audio::GameCapture;
 use coroom_session::audio::apps::{AppFilter, PlayingApp, normalize};
 use coroom_session::capture::{CaptureTarget, PickedShare, ShareChoice, ShareKind};
-use coroom_session::remote::{
-    CandidateOutcome, GuestStatus, PadTransport, QualityLevel, SessionEvent,
-};
+use coroom_session::remote::{CandidateOutcome, GuestStatus, QualityLevel, SessionEvent};
 use coroom_session::{GuestId, Permissions};
 use coroom_ui::Element;
 use coroom_ui::animate::{Collapse, Shift};
