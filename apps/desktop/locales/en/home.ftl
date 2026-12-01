@@ -1,7 +1,7 @@
 home-update-available = A new version of Coroom is available: { $version } (you have { $current }).
 home-update-see = See the new version
 home-relay-disabled = This server has no relay: only the direct connection between computers will work.
-home-relay-usage = You’ve used { $percent } % of the relay this month ({ $used } of { $quota }). At 100 % only the direct connection will work.
+home-relay-usage = You’ve used { $percent }% of the relay this month ({ $used } of { $quota }). At 100% only the direct connection will work.
 home-offline-reason = No connection to the server.
 home-hosting-reason = Your room is open: close it to join another.
 home-back-to-room = Back to the room

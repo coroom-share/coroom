@@ -61,7 +61,8 @@ fn the_copied_report_has_no_addresses_nor_names() {
     assert!(text.contains(t!("diagnostics-result-without-response")));
     assert!(text.contains(t!("diagnostics-anon-private")), "{text}");
     assert!(text.contains(t!("diagnostics-stage-network")));
-    assert!(text.contains("94,0 Mbit/s"), "{text}");
+    let mbit = format!("94{}0 Mbit/s", t!("number-decimal"));
+    assert!(text.contains(&mbit), "{text}");
     assert!(text.contains(t!("diagnostics-report-path-relay")));
 }
 

@@ -1,3 +1,5 @@
+use coroom_desktop::l10n;
+use coroom_desktop::t;
 use coroom_desktop::ui::stats::*;
 
 fn widest(forms: &[&str]) -> usize {
@@ -12,18 +14,54 @@ fn fits(text: &str, forms: &[&str]) -> bool {
     text.chars().count() <= widest(forms)
 }
 
+fn in_language(language: &str, id: &str, values: &[(&str, String)]) -> Option<String> {
+    let bundle = l10n::bundle(language)?;
+    l10n::render_with(&bundle, id, Some(&l10n::args(values)))
+}
+
 #[test]
-fn numbers_use_a_decimal_comma() {
-    assert_eq!(number(1.25, 2), "1,25");
+fn numbers_use_the_decimal_mark_of_the_ui_language() {
+    let d = t!("number-decimal");
+    assert_eq!(number(1.25, 2), format!("1{d}25"));
     assert_eq!(number(3.0, 0), "3");
-    assert_eq!(number(-0.5, 1), "-0,5");
+    assert_eq!(number(-0.5, 1), format!("-0{d}5"));
+    assert_eq!(
+        in_language("en", "number-decimal", &[]).as_deref(),
+        Some(".")
+    );
+    assert_eq!(
+        in_language("es", "number-decimal", &[]).as_deref(),
+        Some(",")
+    );
+    let value = [("value", "34".to_owned())];
+    assert_eq!(
+        in_language("en", "number-percent", &value).as_deref(),
+        Some("34%")
+    );
+    assert_eq!(
+        in_language("es", "number-percent", &value).as_deref(),
+        Some("34 %")
+    );
+}
+
+#[test]
+fn english_reads_a_decimal_point() {
+    if l10n::system_language() == "en" {
+        assert_eq!(kbps(9_500.0), "9.5 Mbit/s");
+        assert_eq!(bytes(12_400_000_000), "12.40 GB");
+        assert_eq!(percent(34.0), "34.0%");
+    }
 }
 
 #[test]
 fn the_widest_forms_are_real_forms() {
-    assert_eq!([ms(88.8), ms(888.0)], MS_WIDEST);
-    assert_eq!([kbps(888.0), kbps(88_800.0), kbps(888_000.0)], KBPS_WIDEST);
-    assert_eq!([percent(88.8)], PERCENT_WIDEST);
+    let spanish = |text: String| text.replace(t!("number-decimal"), ",");
+    assert_eq!([ms(88.8), ms(888.0)].map(spanish), MS_WIDEST);
+    assert_eq!(
+        [kbps(888.0), kbps(88_800.0), kbps(888_000.0)].map(spanish),
+        KBPS_WIDEST
+    );
+    assert!(fits(&percent(88.8), &PERCENT_WIDEST));
     assert_eq!(latency(888.0).0, LATENCY_WIDEST);
     assert_eq!(clock(599).chars().count(), CLOCK_WIDEST.chars().count());
 }

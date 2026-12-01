@@ -107,3 +107,6 @@ grants-view-only = view only
 grants-keyboard-mouse = keyboard and mouse
 grants-controller-slot = controller as player { $slot }
 grants-voice = voice
+
+number-decimal = .
+number-percent = { $value }%

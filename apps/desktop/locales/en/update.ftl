@@ -14,9 +14,9 @@ update-could-not-install = Couldn’t install the new version.
 update-could-not-install-title = Couldn’t install Coroom { $version }
 update-could-not-install-text = It won’t download again by itself.
 
-update-downloading = Downloading Coroom { $version } · { $percent } % of { $size } MB
-update-downloading-without-size = Downloading Coroom { $version } · { $percent } %
-update-in-pause = Download of Coroom { $version } paused while a room is open ({ $percent } %).
+update-downloading = Downloading Coroom { $version } · { $percent }% of { $size } MB
+update-downloading-without-size = Downloading Coroom { $version } · { $percent }%
+update-in-pause = Download of Coroom { $version } paused while a room is open ({ $percent }%).
 update-ready-about = Coroom { $version } is ready. It will be used on restart or the next time you open Coroom.
 update-failure-about = Couldn’t download Coroom { $version }.
 update-failure-install-about = Couldn’t install Coroom { $version }.

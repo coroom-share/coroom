@@ -1,7 +1,7 @@
 use coroom_session::remote::QualityLevel;
 
 pub fn number(value: f64, decimals: usize) -> String {
-    format!("{value:.decimals$}").replace('.', ",")
+    format!("{value:.decimals$}").replace('.', crate::t!("number-decimal"))
 }
 
 pub fn ms(value: f64) -> String {
@@ -75,7 +75,7 @@ pub fn latency(rtt_ms: f64) -> (String, QualityLevel) {
 pub const LATENCY_WIDEST: &str = "888 ms";
 
 pub fn percent(value: f64) -> String {
-    format!("{} %", number(value, 1))
+    crate::t!("number-percent", value = number(value, 1))
 }
 
 pub fn bytes(value: u64) -> String {
@@ -96,17 +96,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn numbers_read_in_spanish() {
-        assert_eq!(ms(12.34), "12,3 ms");
+    fn numbers_read_in_the_ui_language() {
+        let d = crate::t!("number-decimal");
+        assert_eq!(ms(12.34), format!("12{d}3 ms"));
         assert_eq!(ms(140.4), "140 ms");
         assert_eq!(ms(f64::NAN), "—");
         assert_eq!(kbps(850.0), "850 kbit/s");
-        assert_eq!(kbps(8_400.0), "8,4 Mbit/s");
+        assert_eq!(kbps(8_400.0), format!("8{d}4 Mbit/s"));
         assert_eq!(kbps(120_000.0), "120 Mbit/s");
-        assert_eq!(percent(0.25), "0,2 %");
-        assert_eq!(bytes(1_500_000), "1,5 MB");
-        assert_eq!(bytes(8_200_000_000), "8,20 GB");
-        assert_eq!(p50_p95(3_200, 4_100), "3,2 ms / 4,1 ms");
+        assert_eq!(
+            percent(0.25),
+            crate::t!("number-percent", value = format!("0{d}2"))
+        );
+        assert_eq!(bytes(1_500_000), format!("1{d}5 MB"));
+        assert_eq!(bytes(8_200_000_000), format!("8{d}20 GB"));
+        assert_eq!(p50_p95(3_200, 4_100), format!("3{d}2 ms / 4{d}1 ms"));
         assert_eq!(elapsed(0), "0:00");
         assert_eq!(elapsed(724), "12:04");
         assert_eq!(elapsed(3_723), "1:02:03");
