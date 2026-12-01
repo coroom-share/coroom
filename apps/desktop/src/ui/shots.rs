@@ -132,7 +132,7 @@ const RAIL_BUILDERS: &[(&str, Builder)] = &[
 
 pub(crate) type Unit = (&'static str, &'static [(&'static str, Builder)]);
 
-pub const UNITS: [&str; 10] = [
+pub const UNITS: [&str; 11] = [
     "login",
     "home",
     "friends",
@@ -143,9 +143,10 @@ pub const UNITS: [&str; 10] = [
     "diagnostics",
     "rail",
     "controllers",
+    "readiness",
 ];
 
-fn units() -> [Unit; 10] {
+fn units() -> [Unit; 11] {
     [
         (UNITS[0], LOGIN_BUILDERS),
         (UNITS[1], home::shots::BUILDERS),
@@ -157,6 +158,7 @@ fn units() -> [Unit; 10] {
         (UNITS[7], diagnostics::shots::BUILDERS),
         (UNITS[8], RAIL_BUILDERS),
         (UNITS[9], super::controllers::shots::BUILDERS),
+        (UNITS[10], super::readiness::shots::BUILDERS),
     ]
 }
 

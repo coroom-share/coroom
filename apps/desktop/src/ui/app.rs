@@ -18,6 +18,7 @@ use iced_widget::{container, row};
 use super::avatars;
 use super::controllers;
 use super::notify;
+use super::readiness;
 use super::screens::updates;
 use super::screens::{
     account, chat, diagnostics, friends, guest, home, host, login, settings as settings_screen,
@@ -95,6 +96,7 @@ pub struct App {
     pub guest: Option<guest::State>,
     pub settings_page: settings_screen::State,
     pub controllers: Option<controllers::Snapshot>,
+    pub readiness: readiness::State,
     pub account_page: account::State,
     pub diagnostics: diagnostics::State,
     pub chat: chat::State,

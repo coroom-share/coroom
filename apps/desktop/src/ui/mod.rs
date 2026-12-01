@@ -7,6 +7,7 @@ pub mod focus;
 pub mod grants;
 pub mod notify;
 pub mod pacing;
+pub mod readiness;
 pub mod runner;
 pub mod screens;
 pub mod settings;

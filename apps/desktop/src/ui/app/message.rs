@@ -22,6 +22,7 @@ pub enum Message {
     Guest(guest::Msg),
     Settings(settings_screen::Msg),
     Controllers(controllers::Msg),
+    Readiness(readiness::Msg),
     Account(account::Msg),
     Avatar(avatars::Msg),
     Diagnostics(diagnostics::Msg),

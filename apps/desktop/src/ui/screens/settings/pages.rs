@@ -5,6 +5,7 @@ pub const AUDIO_REFRESH: Duration = Duration::from_secs(3);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum SettingsPage {
     #[default]
+    Help,
     Network,
     Audio,
     Video,
@@ -17,7 +18,8 @@ pub enum SettingsPage {
 }
 
 impl SettingsPage {
-    pub const ALL: [SettingsPage; 9] = [
+    pub const ALL: [SettingsPage; 10] = [
+        SettingsPage::Help,
         SettingsPage::Network,
         SettingsPage::Audio,
         SettingsPage::Video,
@@ -31,6 +33,7 @@ impl SettingsPage {
 
     pub fn label(self) -> &'static str {
         match self {
+            SettingsPage::Help => t!("readiness-page"),
             SettingsPage::Network => t!("settings-server-and-network"),
             SettingsPage::Audio => t!("settings-audio-and-voice"),
             SettingsPage::Video => t!("settings-video"),
@@ -45,6 +48,7 @@ impl SettingsPage {
 
     pub(super) fn icon(self) -> Icon {
         match self {
+            SettingsPage::Help => Icon::Stethoscope,
             SettingsPage::Network => Icon::Server,
             SettingsPage::Audio => Icon::Headphones,
             SettingsPage::Video => Icon::Monitor,

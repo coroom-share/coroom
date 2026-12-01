@@ -97,6 +97,7 @@ pub fn click(at: Point) -> [(UiEvent, Point); 3] {
 
 pub fn expected_row(page: SettingsPage) -> &'static str {
     match page {
+        SettingsPage::Help => "Screen capture works",
         SettingsPage::Network => "Relay usage this month",
         SettingsPage::Audio => "Game volume",
         SettingsPage::Video => "Default quality",

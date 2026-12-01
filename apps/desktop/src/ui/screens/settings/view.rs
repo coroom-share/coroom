@@ -88,6 +88,7 @@ pub fn view(app: &App) -> Element<'_, Message> {
     .width(Length::Fixed(NAV_WIDTH))
     .height(Length::Fill);
     let content: Element<'_, Message> = match state.page {
+        SettingsPage::Help => crate::ui::readiness::page(app),
         SettingsPage::Network => network(app),
         SettingsPage::Audio => audio(app),
         SettingsPage::Video => video(app),

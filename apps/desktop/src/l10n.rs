@@ -26,6 +26,7 @@ macro_rules! catalogs {
             include_str!(concat!("../locales/", $language, "/errors.ftl")),
             include_str!(concat!("../locales/", $language, "/warnings.ftl")),
             include_str!(concat!("../locales/", $language, "/room-notices.ftl")),
+            include_str!(concat!("../locales/", $language, "/readiness.ftl")),
         ])),+]
     };
 }
