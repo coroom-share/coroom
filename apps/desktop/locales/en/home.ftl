@@ -14,7 +14,7 @@ home-see-room = View my room
 home-join-title = Join with a code
 home-join-text = The host gives it to you.
 home-code-length = The code has { $length } characters
-home-code-invalid = That isn’t a room code.
+home-code-invalid = Codes have no “0”, “1”, “I” or “O”.
 home-enter = Join
 
 home-room-closed = Your room is closed

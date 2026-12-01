@@ -14,7 +14,7 @@ home-see-room = Ver mi sala
 home-join-title = Unirse con código
 home-join-text = Te lo pasa el anfitrión.
 home-code-length = El código tiene { $length } caracteres
-home-code-invalid = Eso no es un código de sala.
+home-code-invalid = Los códigos no llevan “0”, “1”, “I”, “O”.
 home-enter = Entrar
 
 home-room-closed = Tu sala está cerrada
