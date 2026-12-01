@@ -7,8 +7,7 @@ Components, motion and do's and don'ts of the visual system. Principles and colo
 
 36 px high, 14 px semibold text, 8 px radius, 8 × 16 px padding, an optional 16 px icon first.
 
-- **Primary**: accent background. One per block: the action the block exists for ("Share",
-  "Join").
+- **Primary**: accent background, for the action the view exists for (see "One per view").
 - **Normal**: the tinted neutral (`button`); darker on hover and more when pressed.
 - **Flat and link**: no background; the translucent veil on hover. A link has accent text.
 - **Destructive**: filled (red, white text) only to close the room and leave; soft (faint red
@@ -18,6 +17,26 @@ Components, motion and do's and don'ts of the visual system. Principles and colo
   back with a spring). Disabled: `button` background and `text-disabled` text.
 - **Over the video**: transparent with light text; light text at 18 % on hover; accent background
   when active.
+
+### One per view
+
+A view shows at most one primary button at a time, the action it exists for; every other button,
+in cards, rows, tickets or banners, is normal, flat or a link. Home: Share ("Back to the room" while
+visiting). Friends: "Send request" while the add-friend form is open, otherwise none ("Add friend",
+"Accept" and "Ask to join" are normal). Add server: "Check", or the step that follows it ("Trust",
+"Continue", or the banner's update action when the versions do not match). A dialog is its own view
+and has its own primary. Highlighting something that needs an answer now is the ticket's job (see
+"The ticket"), not a second primary.
+
+### Option buttons and their panel
+
+Every button that opens a list of options (a select, a menu button, "Choose", "Change", "Add") has
+a beak: a small triangle in the panel's own fill and border, its tip at the button and under its
+centre, joining the button to the panel so it is clear where the options come from. The panel
+leaves the beak's height (8 px, 16 px wide) between itself and the button, pointing up when it opens
+below and down when it opens above, and the beak stays clear of the panel's rounded corners. All
+drop-downs get it from `coroom_ui::release`; a panel a screen builds under a button wraps itself in
+`coroom_ui::beak::with_beak`.
 
 ## Chips
 
@@ -121,7 +140,7 @@ scales or staggers); KDE's animation speed factor multiplies durations, and 0 an
 - Put room codes in signage cells, in groups of three.
 - Use a ticket, with its perforation and stub, for what leads into a room: an invitation, joining
   with a code, your own room's code.
-- Keep one primary button per block.
+- Keep one primary button per view.
 - Reserve the space of what appears and disappears, so nothing moves.
 - Respect reduced motion and the system's animation factor.
 - Follow each platform's conventions: GNOME and KDE on the desktop, Material 3 with dynamic color

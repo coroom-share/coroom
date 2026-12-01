@@ -35,11 +35,7 @@ pub fn view<'a>(app: &'a App) -> Element<'a, Message> {
     let header = row![
         container(ui::slot(count)).width(Length::Fill),
         ui::button_with(
-            if state.adding {
-                Kind::Normal
-            } else {
-                Kind::Primary
-            },
+            Kind::Normal,
             if state.adding {
                 t!("home-add-friend-close")
             } else {

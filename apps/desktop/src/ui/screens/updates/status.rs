@@ -73,7 +73,7 @@ pub fn status(app: &App) -> (String, Element<'_, Message>) {
             t!("update-ready-about", version = version),
             row![
                 news_button(app),
-                restart_button(app, t!("update-restart-and-update"))
+                restart_button(app, t!("update-restart-and-update"), Kind::Primary)
             ]
             .spacing(space::XS)
             .align_y(Alignment::Center)
@@ -100,7 +100,7 @@ pub fn status(app: &App) -> (String, Element<'_, Message>) {
                     current = app.version
                 ),
             },
-            see_button(app),
+            see_button(app, Kind::Primary),
         ),
         Stage::Idle | Stage::Notice => {
             let text = if state.error.is_some() {

@@ -103,7 +103,7 @@ pub(super) fn join_ticket(
         })
         .height(height);
     let enter = ui::button_with(
-        if ready { Kind::Primary } else { Kind::Normal },
+        Kind::Normal,
         t!("home-enter"),
         Some(Icon::LogIn),
         (real && ready).then(|| on(Msg::Join)),

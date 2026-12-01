@@ -52,7 +52,7 @@ pub(super) fn add_server(app: &App) -> Element<'_, Message> {
         }
         Probe::Done { probe, .. } => {
             gap = crate::update::protocol_gap(probe.protocol)
-                .map(|gap| crate::ui::screens::updates::protocol_banner(app, gap));
+                .map(|gap| crate::ui::screens::updates::protocol_banner(app, gap, Kind::Primary));
             report = probe_report(app, probe);
             if gap.is_some() {
                 report.truncate(1);
@@ -71,7 +71,7 @@ pub(super) fn add_server(app: &App) -> Element<'_, Message> {
         .spacing(space::XS)
         .align_y(Alignment::Center);
     actions = match &state.probe {
-        Probe::Done { .. } if gap.is_some() => actions.push(check(Kind::Primary)),
+        Probe::Done { .. } if gap.is_some() => actions.push(check(Kind::Normal)),
         Probe::Done { probe, .. } if probe.untrusted.is_some() && !state.trusted => {
             actions.push(check(Kind::Normal)).push(ui::button_with(
                 Kind::Primary,

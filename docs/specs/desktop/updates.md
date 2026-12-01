@@ -24,19 +24,22 @@ each with its tone (information, warning or error).
 
 ## buttons
 
-- `restart_button`: "Restart and update" (or "Update and restart"), disabled with a room open and with
-  its reason on hover. `news_button`, `see_button`, `folder_button`: the other actions.
+- `restart_button(app, label, kind)`: "Restart and update" (or "Update and restart"), disabled with a
+  room open and with its reason on hover. `news_button`, `see_button(app, kind)`, `folder_button`: the
+  other actions. `kind` is primary only where the update is what the view exists for (Settings →
+  Updates, Add server with different versions); on Home it is normal, since Share is its primary.
 - `notice`: a notice with icon, title, text and actions on the right (the one in the sketch).
 
 ## banners
 
-- `home_banner(app)`: the home notice, when there is one to show.
+- `home_banner(app)`: the home notice, when there is one to show; its buttons are normal.
 - `capitalized(text)`: the text with its first letter upper case (an error that opens the sentence).
 - Failures show `update::update_text(err)` (the `errors.ftl` sentence of the `UpdateError` kind)
   and installs that failed `update::install_text()` (a generic sentence; the
   saved reason only goes to the log): never the raw text. The producers give the kind: Flatpak's
   own install failure and the zip staging are `Install`, the portal and runtime set-up `Other`.
-- `protocol_banner(app, host, gap)`: the different-versions notice for the server `host`. Without
+- `protocol_banner(app, host, gap, kind)`: the different-versions notice for the server `host`, its
+  action of the button `kind` (normal on Home, primary on Add server, where "Check" turns normal). Without
   knowing the new version yet, or when this copy does not install by itself, the action is the new
   version's page (or the releases page). While the new version downloads the text says so (with its
   percentage), not that an update is needed: it is already happening.

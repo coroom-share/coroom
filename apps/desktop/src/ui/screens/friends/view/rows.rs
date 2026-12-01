@@ -25,7 +25,7 @@ pub(super) fn requests<'a>(app: &'a App, friends: &'a Friends) -> Option<Element
                     (!busy).then(|| on(Msg::Decline(request.id))),
                 )
                 .into(),
-                ui::primary(
+                ui::normal(
                     t!("home-accept"),
                     (!busy).then(|| on(Msg::Accept(request.id))),
                 )
@@ -69,7 +69,7 @@ pub(super) fn action_samples<'a>() -> Vec<Element<'a, Message>> {
     vec![
         ui::button_with(Kind::Normal, t!("home-invite"), None, None).into(),
         ui::button_with(
-            Kind::Primary,
+            Kind::Normal,
             t!("home-ask-to-join"),
             Some(Icon::LogIn),
             None,
@@ -94,7 +94,7 @@ pub(super) fn friend_row<'a>(app: &'a App, friend: &'a Friend) -> Element<'a, Me
             )
         } else {
             ui::button_with(
-                Kind::Primary,
+                Kind::Normal,
                 t!("home-ask-to-join"),
                 Some(Icon::LogIn),
                 (!home::server_down(app)).then(|| on_home(HomeMsg::AskToJoin(friend.id))),

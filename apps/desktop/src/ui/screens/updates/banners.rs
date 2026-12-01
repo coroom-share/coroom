@@ -28,7 +28,7 @@ pub fn home_banner(app: &App) -> Option<Element<'_, Message>> {
             },
             vec![
                 news_button(app),
-                restart_button(app, t!("update-restart-and-update")),
+                restart_button(app, t!("update-restart-and-update"), Kind::Normal),
             ],
         )),
         HomeNotice::Failed(err) => Some(notice(
@@ -69,7 +69,7 @@ pub(super) fn capitalized(text: &str) -> String {
     }
 }
 
-pub fn protocol_banner<'a>(app: &'a App, gap: ProtocolGap) -> Element<'a, Message> {
+pub fn protocol_banner<'a>(app: &'a App, gap: ProtocolGap, kind: Kind) -> Element<'a, Message> {
     match gap {
         ProtocolGap::ServerOlder { .. } => notice(
             Tone::Error,
@@ -81,12 +81,12 @@ pub fn protocol_banner<'a>(app: &'a App, gap: ProtocolGap) -> Element<'a, Messag
         ProtocolGap::ClientOlder { .. } => {
             let updater = &app.update.updater;
             let action: Element<'a, Message> = match updater.stage() {
-                _ if updater.release().is_none() || !updater.installs() => see_button(app),
-                Stage::Ready => restart_button(app, t!("update-update-and-restart")),
+                _ if updater.release().is_none() || !updater.installs() => see_button(app, kind),
+                Stage::Ready => restart_button(app, t!("update-update-and-restart"), kind),
                 Stage::Downloading(progress) => bar(*progress, false),
                 Stage::Paused(progress) => bar(*progress, true),
                 _ => ui::button_with(
-                    Kind::Primary,
+                    kind,
                     t!("update-download-and-update"),
                     Some(Icon::Download),
                     (!updater.room_open()).then(|| on(Msg::UpdateNow)),

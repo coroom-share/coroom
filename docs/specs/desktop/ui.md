@@ -64,3 +64,10 @@ glance.
   narrow and 4K; the rail narrows or widens with the size), and the room chat is filled, emptied and
   written again. A tree that does not match its widget panics when measured ("Downcast on stateless
   state"), as happened when the chat was emptied.
+- `tests/one_primary.rs`: one primary button per view. Every scene of Home, Friends and Login is
+  drawn and the regions filled with the primary accent (`accent_bg`) the height of a button are
+  counted: there is at most one. Share is the primary of Home, "Send request" that of Friends with
+  the form open (none otherwise), and the update or version banners use normal buttons on Home.
+- `tests/menu`: drop-downs pick on release, the scrollbar of a long menu scrolls, and an open select
+  joins its panel to the button with the beak (the column under the button's centre reaches the
+  panel fill a beak's height before the columns beside it).

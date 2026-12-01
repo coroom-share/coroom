@@ -90,7 +90,7 @@ pub(super) fn tray_entry<'a>(
 
 pub(super) fn enter_stub<'a>(code: &str, blocked: bool, hosting: bool) -> Element<'a, Message> {
     let button = ui::button_with(
-        Kind::Primary,
+        Kind::Normal,
         t!("home-enter"),
         Some(Icon::LogIn),
         (!blocked).then(|| on(Msg::Accept(code.to_owned()))),

@@ -128,7 +128,7 @@ groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on inp
 - `code_input`, `join_ticket` (`view/join.rs`): the code field (the usual text field with large
   semibold text, like the code in the room, read letter by letter); joining as a ticket: title and
   field in the body, then the stub with "Join", off until the code is whole and belongs to a room,
-  primary from then. Title and explanation take one fixed-height line each so the field always sits
+  normal (Share is the view's only primary). Title and explanation take one fixed-height line each so the field always sits
   at the same height; the ticket margin plus what the side block lacks keeps both titles level; the
   stub stays at the field's height in every state; what must be said about the field (code error,
   why joining is not possible) goes beside it when the ticket is page-wide, below otherwise; inside

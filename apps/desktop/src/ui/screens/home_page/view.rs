@@ -85,7 +85,11 @@ pub(super) fn notices(app: &App) -> (Option<Element<'_, Message>>, Vec<Element<'
     let mut client_older = false;
     let mut blocking = None;
     if let Some((_, gap)) = &app.update.protocol {
-        blocking = Some(crate::ui::screens::updates::protocol_banner(app, *gap));
+        blocking = Some(crate::ui::screens::updates::protocol_banner(
+            app,
+            *gap,
+            Kind::Normal,
+        ));
         client_older = matches!(gap, crate::update::ProtocolGap::ClientOlder { .. });
     } else if server_down(app) {
         blocking = Some(ui::banner(

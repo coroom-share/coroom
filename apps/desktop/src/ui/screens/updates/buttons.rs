@@ -1,10 +1,10 @@
 use super::*;
 use iced_widget::column;
 
-pub(super) fn restart_button<'a>(app: &App, label: &'a str) -> Element<'a, Message> {
+pub(super) fn restart_button<'a>(app: &App, label: &'a str, kind: Kind) -> Element<'a, Message> {
     let can = app.update.updater.can_restart();
     let button = ui::button_with(
-        Kind::Primary,
+        kind,
         label,
         Some(Icon::RotateCcw),
         can.then(|| on(Msg::Restart)),
@@ -26,9 +26,9 @@ pub(super) fn news_button<'a>(app: &App) -> Element<'a, Message> {
     .into()
 }
 
-pub(super) fn see_button<'a>(app: &App) -> Element<'a, Message> {
+pub(super) fn see_button<'a>(app: &App, kind: Kind) -> Element<'a, Message> {
     ui::button_with(
-        Kind::Primary,
+        kind,
         t!("settings-see-version-new"),
         Some(Icon::ExternalLink),
         Some(Message::OpenUrl(release_url(app))),
