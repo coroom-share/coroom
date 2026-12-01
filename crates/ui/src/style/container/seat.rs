@@ -28,7 +28,7 @@ impl Theme {
             ContainerClass::SeatEmpty { side, on } => {
                 let (line, number) = match on {
                     Surface::Overlay => (p.overlay_text.alpha(0.42), p.overlay_text_secondary),
-                    _ => (p.border_strong.color(), p.text_secondary),
+                    _ => (p.outline.color(), p.text_secondary),
                 };
                 Style {
                     text_color: Some(number.color()),

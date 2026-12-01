@@ -83,13 +83,18 @@ impl progress_bar::Catalog for Theme {
     fn style(&self, class: &Self::Class<'_>) -> progress_bar::Style {
         let p = &self.palette;
         let bar = match *class {
-            ProgressClass::Accent => p.accent_bg,
+            ProgressClass::Accent => p.focus,
             ProgressClass::Tone(tone) => self.tone(tone).solid,
         };
+        let planes: Vec<_> = [p.window, p.card, p.dialog]
+            .into_iter()
+            .chain(Tone::ALL.map(|tone| self.tone(tone).soft))
+            .collect();
+        let line = |color| graphic_on_all(color, &planes);
         progress_bar::Style {
-            background: Background::Color(p.button.color()),
-            bar: Background::Color(bar.color()),
-            border: outline(Color::TRANSPARENT, 0.0, radius::PILL),
+            background: Background::Color(Color::TRANSPARENT),
+            bar: Background::Color(line(bar).color()),
+            border: outline(line(p.outline).color(), 1.0, radius::PILL),
         }
     }
 }

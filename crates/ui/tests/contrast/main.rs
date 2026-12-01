@@ -8,6 +8,7 @@ mod planes;
 mod surfaces;
 mod switches;
 mod text;
+mod tracks;
 
 fn hsl(h: f32, s: f32, l: f32) -> Rgb {
     let c = (1.0 - (2.0 * l - 1.0).abs()) * s;

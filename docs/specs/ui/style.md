@@ -139,7 +139,10 @@ barely departs from the card), stronger on hover and the accent ring when open.
   solid brought to 3:1 on the dark panel over a white video and on a toast, in both modes),
   `Disabled` (the icon of a disabled control, in `text-disabled`).
 - Rule: border colour, full fill.
-- `ProgressClass`: `Accent` (default) or `Tone(tone)`; track is the button colour, pill radius.
+- `ProgressClass`: `Accent` (default, filled in `focus`) or `Tone(tone)` (the tone's solid); the
+  track is empty with a 1 px `outline` rule and a pill radius. Rule and fill are brought to 3:1
+  against the window, card, dialog and every notice's soft background, so the length and the
+  filled part both show wherever the bar sits.
 
 ## style::slider
 - `SliderClass`: `Accent` (default; on window or card: accent rail, button-like handle),

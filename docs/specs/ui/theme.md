@@ -78,8 +78,8 @@ GNOME accents and a sample of hues (`tests/contrast.rs`).
 | card, card_hover, dialog | cards/rows/fields; card under the mouse; dialogs and menus |
 | text, text_secondary, text_disabled | main; secondary (subtitles, hints); disabled (also AA: you must be able to read why it is disabled) |
 | border | thin low-contrast card rule and separators |
-| border_strong | stronger outline accompanying something already visible: free seat, field, hovered card |
-| outline | what a control draws alone and must show by itself (3:1 against window, card, rail, dialog): empty slider track, off switch, disabled outline, ticket dots |
+| border_strong | stronger outline accompanying something already visible: field, hovered card |
+| outline | what a control draws alone and must show by itself (3:1 against window, card, rail, dialog): empty slider track, progress and meter track, free seat, off switch, disabled outline, ticket dots |
 | placeholder | empty-field example text: AA on `card` but much fainter than the value |
 | focus | focused field border and focus ring |
 | button, button_hover, button_pressed | normal button states |
