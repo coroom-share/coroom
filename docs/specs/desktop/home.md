@@ -136,9 +136,9 @@ groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on inp
   normal (Share is the view's only primary). Title and explanation take one fixed-height line each so the field always sits
   at the same height; the ticket margin plus what the side block lacks keeps both titles level; the
   stub stays at the field's height in every state; what must be said about the field (code error,
-  or why "Join" is disabled: the own room open, inside someone else's room, the server offline, the
-  code not whole yet) goes beside it when the ticket is page-wide, below otherwise. Offline, the
-  share block says why at its foot instead of the room's state.
+  or why "Join" is disabled: the own room open, inside someone else's room, the code not whole yet)
+  goes beside it when the ticket is page-wide, below otherwise. Offline is said once, by the notice
+  at the top of the page, not again beside Share or Join.
 - `tray`, `tray_entry`, `enter_stub`, `ticket_body`, `invitation_ticket` (`view/tray.rs`): the tray is
   always there with its title. An entry grows and drops when arriving (`entered` 0 to 1) and folds
   when leaving (`left` 0 to 1); the space below is inside it, so folded it takes nothing. The stub's

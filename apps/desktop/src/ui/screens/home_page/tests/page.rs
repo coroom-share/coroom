@@ -111,8 +111,9 @@ fn a_disabled_join_says_why_next_to_it() {
         online: false,
     }));
     assert_eq!(
-        join_reason(&app).as_deref(),
-        Some(t!("home-offline-reason"))
+        join_reason(&app),
+        None,
+        "offline is said once, by the notice at the top"
     );
 }
 

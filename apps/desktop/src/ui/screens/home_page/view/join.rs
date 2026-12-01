@@ -37,8 +37,6 @@ pub(crate) fn join_reason(app: &App) -> Option<String> {
         t!("home-hosting-reason").to_owned()
     } else if app.guest.is_some() {
         t!("home-visiting-reason").to_owned()
-    } else if server_down(app) {
-        t!("home-offline-reason").to_owned()
     } else if !is_valid_room_code(&app.home.code) && app.home.code_error.is_none() {
         t!("home-code-reason", length = ROOM_CODE_LEN)
     } else {

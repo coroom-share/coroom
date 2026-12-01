@@ -49,9 +49,8 @@ pub(super) fn share_block(app: &App, real: bool, height: Length) -> Element<'_, 
                 header = header.push(label);
             }
             let (tone, text) = room_state(app);
-            let state: Element<'_, Message> = if blocked {
-                reason(t!("home-offline-reason"))
-            } else if !open && app.readiness.pending(checks::Side::Host) {
+            let state: Element<'_, Message> = if !open && app.readiness.pending(checks::Side::Host)
+            {
                 readiness::pending_line(checks::Side::Host)
             } else {
                 row![
