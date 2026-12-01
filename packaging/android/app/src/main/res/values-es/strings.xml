@@ -13,17 +13,17 @@
     <string name="unit_percent">%1$s %%</string>
     <string name="unit_mbits">%1$s Mbit/s</string>
 
-    <string name="startup_starting">Preparando coroom…</string>
+    <string name="startup_starting">Preparando Coroom…</string>
     <string name="startup_resuming">Recuperando la sesión guardada…</string>
-    <string name="startup_failed_title">coroom no pudo arrancar</string>
+    <string name="startup_failed_title">Coroom no pudo arrancar</string>
     <string name="resume_failed_title">No se pudo recuperar la sesión</string>
     <string name="resume_failed_body">%1$s\n\nComprueba que el servidor esté en marcha y que el teléfono tenga red, y vuelve a intentarlo.</string>
     <string name="resume_other_account">Iniciar sesión de nuevo</string>
-    <string name="error_native_missing">Falta la parte nativa de coroom (libcoroom_android.so) para este teléfono. Instala un paquete completo de la app.</string>
+    <string name="error_native_missing">Falta la parte nativa de Coroom (libcoroom_android.so) para este teléfono. Instala un paquete completo de la app.</string>
     <string name="error_keystore">No se pudo abrir el almacén de claves de este dispositivo.</string>
-    <string name="error_bridge_not_ready">coroom todavía está arrancando; vuelve a intentarlo en un momento.</string>
+    <string name="error_bridge_not_ready">Coroom todavía está arrancando; vuelve a intentarlo en un momento.</string>
     <string name="error_bridge_call">Falló la parte nativa de Coroom.</string>
-    <string name="error_bridge_answer">La parte nativa de coroom contestó algo que la app no entiende. Actualiza la app.</string>
+    <string name="error_bridge_answer">La parte nativa de Coroom contestó algo que la app no entiende. Actualiza la app.</string>
 
     <string name="tab_home">Inicio</string>
     <string name="tab_friends">Amigos</string>

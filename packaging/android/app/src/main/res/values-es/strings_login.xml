@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="login_title">Bienvenido a coroom</string>
+    <string name="login_title">Bienvenido a Coroom</string>
     <string name="login_intro">Conéctate al servidor de tu grupo. La dirección te la da quien lo administra.</string>
     <string name="login_session_lost_title">Vuelve a iniciar sesión</string>
     <string name="login_session_lost_body">La clave con la que este teléfono guardaba tu sesión ya no está (pasa al restaurar una copia o al borrar los datos de seguridad). Tu cuenta sigue igual: entra otra vez.</string>
@@ -36,7 +36,7 @@
     <string name="trust_title_trusted">Certificado confiado</string>
     <string name="trust_title_rejected">No te conectes</string>
     <string name="trust_body">Es la primera vez que te conectas. Compara esta huella con la que te pase quien administra el servidor.</string>
-    <string name="trust_body_trusted">coroom recordará esta huella y te avisará si el servidor cambia de certificado.</string>
+    <string name="trust_body_trusted">Coroom recordará esta huella y te avisará si el servidor cambia de certificado.</string>
     <string name="trust_body_rejected">Si la huella no coincide, alguien podría estar haciéndose pasar por el servidor. Avisa a quien lo administra.</string>
     <string name="trust_reason">Motivo: %1$s</string>
     <string name="trust_reject">No coincide</string>

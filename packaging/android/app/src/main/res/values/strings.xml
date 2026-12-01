@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">coroom</string>
+    <string name="app_name" translatable="false">Coroom</string>
 
     <string name="action_join">Join</string>
     <string name="action_cancel">Cancel</string>

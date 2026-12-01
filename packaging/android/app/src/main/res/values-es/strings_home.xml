@@ -4,7 +4,7 @@
     <string name="home_greeting">Hola, %1$s</string>
     <string name="home_server_online">Conectado a %1$s</string>
     <string name="home_server_connecting">Conectando con %1$s…</string>
-    <string name="home_server_offline">Sin conexión con %1$s: coroom vuelve a intentarlo solo</string>
+    <string name="home_server_offline">Sin conexión con %1$s: Coroom vuelve a intentarlo solo</string>
     <string name="home_join_title">Unirme a una sala</string>
     <string name="home_join_code">Código de la sala</string>
     <string name="home_join_placeholder">K7Q 2MZ</string>
@@ -16,9 +16,9 @@
     <string name="room_live">En vivo</string>
     <string name="home_friends_online">Amigos conectados</string>
     <string name="home_friends_online_empty">Ninguno de tus amigos está conectado ahora.</string>
-    <string name="home_friends_none_body">Agrega a tus amigos por su nombre de usuario de coroom para ver aquí quién está conectado y entrar en sus salas.</string>
+    <string name="home_friends_none_body">Agrega a tus amigos por su nombre de usuario de Coroom para ver aquí quién está conectado y entrar en sus salas.</string>
     <string name="home_offline_title">Sin conexión con el servidor</string>
-    <string name="home_offline_body">No se puede saber quién está conectado. coroom vuelve a intentarlo solo; mientras tanto puedes entrar con un código.</string>
+    <string name="home_offline_body">No se puede saber quién está conectado. Coroom vuelve a intentarlo solo; mientras tanto puedes entrar con un código.</string>
     <string name="home_pad_hint">Mando conectado: %1$s. En la sala llega como mando de Xbox, con vibración.</string>
     <string name="home_pad_hint_no_rumble">Mando conectado: %1$s. En la sala llega como mando de Xbox.</string>
 </resources>
