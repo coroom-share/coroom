@@ -135,7 +135,8 @@ barely departs from the card), stronger on hover and the accent ring when open.
 
 ## style::icon
 - `SvgClass` (monochrome icons tinted): `Text` (default), `Secondary`, `Accent`, `OnAccent`
-  (primary button), `OnDestructive`, `Tone(tone)`, `Overlay`.
+  (primary button), `OnDestructive`, `Tone(tone)`, `Overlay`, `Disabled` (the icon of a disabled
+  control, in `text-disabled`).
 - Rule: border colour, full fill.
 - `ProgressClass`: `Accent` (default) or `Tone(tone)`; track is the button colour, pill radius.
 

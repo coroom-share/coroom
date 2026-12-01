@@ -15,6 +15,7 @@ pub enum SvgClass {
     OnDestructive,
     Tone(Tone),
     Overlay,
+    Disabled,
 }
 
 impl svg::Catalog for Theme {
@@ -34,6 +35,7 @@ impl svg::Catalog for Theme {
             SvgClass::OnDestructive => p.on_destructive,
             SvgClass::Tone(tone) => self.tone(tone).text,
             SvgClass::Overlay => p.overlay_text,
+            SvgClass::Disabled => p.text_disabled,
         };
         svg::Style {
             color: Some(color.color()),

@@ -36,7 +36,7 @@ pub(super) fn composer(app: &App, look: Look) -> Element<'_, Message> {
             if ready && !empty {
                 SvgClass::OnAccent
             } else {
-                SvgClass::Secondary
+                SvgClass::Disabled
             },
         )))
         .width(Length::Fixed(size::CONTROL))

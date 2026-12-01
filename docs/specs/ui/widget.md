@@ -27,7 +27,8 @@ room code as signage (`code_cells`) and the ticket (`ticket`). All public items 
 - `Kind`: Primary (main action), Normal, Flat, Link (flat with the accent), Destructive,
   DestructiveFlat, DestructiveSoft (faint red background: dangerous actions that are not close or
   leave). Maps to a `ButtonClass` and to the icon's `SvgClass` (OnAccent, OnDestructive, Accent,
-  Tone(Error), Text).
+  Tone(Error), Text); `glyph(enabled)` gives that icon class, or `Disabled` when the button has no
+  `on_press`, so the icon dims with its label.
 - `button_with(kind, label, leading, on_press)`: text button with an optional leading icon
   (size::ICON, gap XS). Without `on_press` it is disabled. Padding 8×16, content height
   `CONTROL - 16`.

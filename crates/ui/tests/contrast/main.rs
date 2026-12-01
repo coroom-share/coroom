@@ -3,6 +3,7 @@ use iced_core::{Background, Color};
 
 mod controls;
 mod fields;
+mod icons;
 mod planes;
 mod surfaces;
 mod switches;

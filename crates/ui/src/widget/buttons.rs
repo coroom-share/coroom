@@ -4,7 +4,7 @@ use iced_widget::{center, container, row, text, tooltip};
 use crate::Element;
 use crate::animate::button;
 use crate::font::{SEMIBOLD, UI};
-use crate::icon::{Icon, icon, icon_with};
+use crate::icon::{Icon, icon_with};
 use crate::style::{ButtonClass, ContainerClass, SvgClass};
 use crate::theme::Tone;
 use crate::tokens::{size, space as gap, text as type_size};
@@ -35,7 +35,10 @@ impl Kind {
         }
     }
 
-    fn icon(self) -> SvgClass {
+    pub fn glyph(self, enabled: bool) -> SvgClass {
+        if !enabled {
+            return SvgClass::Disabled;
+        }
         match self {
             Kind::Primary => SvgClass::OnAccent,
             Kind::Destructive => SvgClass::OnDestructive,
@@ -54,7 +57,7 @@ pub fn button_with<'a, M: Clone + 'a>(
 ) -> Button<'a, M> {
     let label = text(label).size(type_size::BODY).font(SEMIBOLD);
     let content: Element<'a, M> = match leading {
-        Some(leading) => row![icon_with(leading, size::ICON, kind.icon()), label]
+        Some(leading) => row![icon_with(leading, size::ICON, kind.glyph(on_press.is_some())), label]
             .spacing(gap::XS)
             .align_y(Alignment::Center)
             .into(),
@@ -99,7 +102,11 @@ pub fn icon_button<'a, M: Clone + 'a>(
     description: impl text::IntoFragment<'a>,
     on_press: Option<M>,
 ) -> Element<'a, M> {
-    let control = button(center(icon(glyph, size::ICON)))
+    let control = button(center(icon_with(
+        glyph,
+        size::ICON,
+        Kind::Flat.glyph(on_press.is_some()),
+    )))
         .width(Length::Fixed(size::CONTROL))
         .height(Length::Fixed(size::CONTROL))
         .padding(0)
