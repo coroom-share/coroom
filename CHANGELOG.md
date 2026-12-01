@@ -2,6 +2,29 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.1.0
+
+Problems are caught before a room and said in a few words.
+
+- Settings → Help and diagnostics checks whether this computer can share (remote control, screen
+  capture, video encoder, virtual controllers, audio) and join (controller, video decoder, audio)
+  without opening a room. Home shows "Pending items. Open diagnostics" when a check fails; Share
+  and Join stay enabled. The same page copies a report and opens the log folder.
+- Joining errors appear under the code field, with the code kept: no room with that code, a full
+  room, a server that does not answer, a server whose identity changed.
+- Inside a room each side sees only its own failures, in at most eight words: connection lost and
+  given up, no video, the host's encoder restarting or failed, a controller unplugged, an audio
+  device lost.
+- The room keeps running when the server goes away, for guests on a direct link, and comes back
+  with a new code. A failing video encoder restarts by itself. A lost audio device falls back to
+  the system default.
+- On Windows, Xbox controllers keep being read while Coroom is not the active window.
+- Every error and warning is at most eight words, in English and Spanish, without file paths or
+  advice about other software. Settings mark only what waits for the next room.
+- The side panel sits beside the video. Buttons that open options point at their panel. One
+  primary button per view. Numbers follow the language. Disabled controls say why. Contrast fixes.
+- Android: the same messages, joining errors under the code field, two checks before joining.
+
 ## 1.0.0
 
 First release.
