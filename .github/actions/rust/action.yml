@@ -1,0 +1,69 @@
+name: Rust toolchain and native dependencies
+description: Installs the pinned toolchain, the system packages, the Meson wraps and FFmpeg.
+inputs:
+  components:
+    description: Extra rustup components
+    required: false
+    default: ""
+  targets:
+    description: Extra rustup targets
+    required: false
+    default: ""
+  native:
+    description: Install the system packages, the Meson wraps and FFmpeg
+    required: false
+    default: "true"
+  cache-key:
+    description: Extra key for the cargo cache
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - id: channel
+      shell: bash
+      run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        toolchain: ${{ steps.channel.outputs.channel }}
+        components: ${{ inputs.components }}
+        targets: ${{ inputs.targets }}
+    - uses: Swatinem/rust-cache@v2
+      with:
+        key: ${{ inputs.cache-key }}
+        save-if: ${{ github.ref == 'refs/heads/master' }}
+    - if: inputs.native == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libpipewire-0.3-dev libclang-dev pkg-config mesa-vulkan-drivers libxkbcommon-dev libwayland-dev libva2 libva-drm2 libvpl2 libudev-dev cmake meson ninja-build nasm
+    - if: inputs.native == 'true' && runner.os == 'Windows'
+      uses: ilammy/setup-nasm@v1
+    - if: inputs.native == 'true' && runner.os == 'Linux'
+      uses: actions/cache@v4
+      with:
+        path: third_party/meson-packagecache
+        key: meson-wraps-${{ hashFiles('tools/fetch-meson-wraps.sh') }}
+    - if: inputs.native == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: tools/fetch-meson-wraps.sh
+    - if: inputs.native == 'true'
+      id: ffmpeg
+      shell: bash
+      run: echo "tag=$(sed -n 's/^BTBN_TAG=//p' tools/ffmpeg.lock | tr -d '\r')" >> "$GITHUB_OUTPUT"
+    - if: inputs.native == 'true'
+      uses: actions/cache@v4
+      with:
+        path: third_party/ffmpeg
+        key: ffmpeg-${{ runner.os }}-${{ steps.ffmpeg.outputs.tag }}
+    - if: inputs.native == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: tools/fetch-ffmpeg.sh
+    - if: inputs.native == 'true' && runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        ./tools/fetch-ffmpeg.ps1
+        "$env:GITHUB_WORKSPACE\third_party\ffmpeg\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+        if (-not $env:LIBCLANG_PATH) {
+          "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        }

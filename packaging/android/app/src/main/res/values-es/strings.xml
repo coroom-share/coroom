@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_join">Entrar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="no_value">—</string>
+    <string name="time_now">ahora</string>
+    <string name="time_minutes_ago">hace %1$d min</string>
+    <string name="time_hours_ago">hace %1$d h</string>
+    <string name="unit_ms">%1$s ms</string>
+    <string name="unit_ms_pair">%1$s ms / %2$s ms</string>
+    <string name="unit_percent">%1$s %%</string>
+    <string name="unit_mbits">%1$s Mbit/s</string>
+
+    <string name="startup_starting">Preparando coroom…</string>
+    <string name="startup_resuming">Recuperando la sesión guardada…</string>
+    <string name="startup_failed_title">coroom no pudo arrancar</string>
+    <string name="resume_failed_title">No se pudo recuperar la sesión</string>
+    <string name="resume_failed_body">%1$s\n\nComprueba que el servidor esté en marcha y que el teléfono tenga red, y vuelve a intentarlo.</string>
+    <string name="resume_other_account">Iniciar sesión de nuevo</string>
+    <string name="error_native_missing">Falta la parte nativa de coroom (libcoroom_android.so) para este teléfono. Instala un paquete completo de la app.</string>
+    <string name="error_keystore">No se pudo abrir el almacén de claves de este dispositivo.</string>
+    <string name="error_bridge_not_ready">coroom todavía está arrancando; vuelve a intentarlo en un momento.</string>
+    <string name="error_bridge_call">Falló la parte nativa de Coroom.</string>
+    <string name="error_bridge_answer">La parte nativa de coroom contestó algo que la app no entiende. Actualiza la app.</string>
+
+    <string name="tab_home">Inicio</string>
+    <string name="tab_friends">Amigos</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <string name="message_friend_requested">%1$s quiere agregarte como amigo</string>
+    <string name="message_join_declined">%1$s no puede recibirte ahora</string>
+    <string name="message_join_request_offline">Sin conexión con el servidor para pedir entrar; vuelve a intentarlo en un momento.</string>
+    <string name="message_asked_to_join">Le pediste entrar a %1$s: entrarás en cuanto te acepte.</string>
+    <string name="message_invalid_code">El código de la sala tiene 6 letras y números, como K7Q2MZ.</string>
+    <string name="message_notifications_denied">Sin permiso de notificaciones no se puede avisarte. Puedes darlo en los ajustes del sistema.</string>
+
+    <string name="notification_channel_invitations">Invitaciones a salas</string>
+    <string name="notification_channel_invitations_description">Cuando un amigo te invita a su sala</string>
+    <string name="notification_invited_title">%1$s te invita a su sala</string>
+    <string name="notification_invited_text">Sala %1$s · toca para entrar</string>
+    <string name="time_days_ago">hace %1$d d</string>
+</resources>

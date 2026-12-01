@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="friends_title">Amigos</string>
+    <string name="friends_search">Buscar amigos</string>
+    <string name="friends_search_close">Cerrar la búsqueda</string>
+    <string name="friends_search_label">Buscar por nombre</string>
+    <string name="friends_search_empty">Nadie se llama «%1$s» entre tus amigos.</string>
+    <string name="friends_loading">Cargando tus amigos…</string>
+    <string name="friends_error_title">No se pudo cargar la lista de amigos</string>
+    <string name="friends_empty_title">Todavía no agregaste a nadie</string>
+    <string name="friends_empty_body">Pide a tus amigos su nombre de usuario de coroom y agrégalos con «Agregar amigo».</string>
+    <string name="friends_requests">Solicitudes</string>
+    <string name="friends_request_incoming">\@%1$s te envió una solicitud de amistad</string>
+    <string name="friends_request_outgoing">\@%1$s · esperando respuesta</string>
+    <string name="friends_outgoing">Enviadas</string>
+    <string name="friends_accept">Aceptar</string>
+    <string name="friends_decline">Rechazar</string>
+    <string name="friends_online_count">Conectados · %1$d</string>
+    <string name="friends_offline_count">Desconectados · %1$d</string>
+    <string name="friends_ask_to_join">Pedir entrar</string>
+    <string name="friends_asked">Pedido</string>
+    <string name="friends_more">Más opciones para %1$s</string>
+    <string name="friends_remove">Quitar de amigos</string>
+    <string name="friends_remove_title">¿Quitar a %1$s de tus amigos?</string>
+    <string name="friends_remove_body">Dejarás de ver cuándo se conecta y no podrá invitarte a su sala. Puedes volver a agregarlo cuando quieras.</string>
+    <string name="friends_remove_confirm">Quitar</string>
+    <string name="friends_add">Agregar amigo</string>
+    <string name="friends_add_title">Agregar amigo</string>
+    <string name="friends_add_body">Escribe su nombre de usuario de coroom. Le llegará una solicitud que tiene que aceptar.</string>
+    <string name="friends_add_send">Enviar solicitud</string>
+    <string name="friend_online">En línea</string>
+    <string name="friend_hosting">En su sala</string>
+    <string name="friend_playing">En la sala de otro amigo</string>
+    <string name="friend_offline">Desconectado</string>
+</resources>

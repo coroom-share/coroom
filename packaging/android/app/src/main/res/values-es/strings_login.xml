@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Bienvenido a coroom</string>
+    <string name="login_intro">Conéctate al servidor de tu grupo. La dirección te la da quien lo administra.</string>
+    <string name="login_session_lost_title">Vuelve a iniciar sesión</string>
+    <string name="login_session_lost_body">La clave con la que este teléfono guardaba tu sesión ya no está (pasa al restaurar una copia o al borrar los datos de seguridad). Tu cuenta sigue igual: entra otra vez.</string>
+    <string name="login_server">Dirección del servidor</string>
+    <string name="login_server_placeholder">https://coroom.example.com</string>
+    <string name="login_server_hint">Por ejemplo, https://coroom.example.com</string>
+    <string name="login_server_ok">Servidor comprobado</string>
+    <string name="login_probing">Comprobando el servidor…</string>
+    <string name="login_probe_ok">%1$s %2$s: la conexión directa y el relay funcionarán desde esta red.</string>
+    <string name="login_probe_tcp_only">El UDP no llega desde esta red: la señalización irá por TCP y la conexión directa puede no funcionar.</string>
+    <string name="login_probe_no_udp_server">El servidor no se ve por UDP desde Internet: el relay puede fallar fuera de esta red.</string>
+    <string name="login_probe_failed">No se pudo conectar: %1$s.</string>
+    <string name="login_error_url">Escribe la dirección del servidor, por ejemplo https://coroom.example.com</string>
+    <string name="login_username">Nombre de usuario</string>
+    <string name="login_password">Contraseña</string>
+    <string name="login_password_new">Contraseña nueva</string>
+    <string name="login_password_hint">Al menos 12 caracteres.</string>
+    <string name="login_password_repeat">Repite la contraseña</string>
+    <string name="login_invitation">Código de invitación</string>
+    <string name="login_invitation_hint">El código de un solo uso que te dio quien administra el servidor.</string>
+    <string name="login_display_name">Nombre visible</string>
+    <string name="login_display_name_hint">Lo que ven tus amigos; si lo dejas vacío, el de usuario.</string>
+    <string name="login_error_title">No se pudo entrar</string>
+    <string name="login_error_password_short">La contraseña nueva necesita al menos 12 caracteres.</string>
+    <string name="login_error_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="login_sign_in">Iniciar sesión</string>
+    <string name="login_signing_in">Iniciando sesión…</string>
+    <string name="login_create_account">Crear la cuenta</string>
+    <string name="login_creating">Creando la cuenta…</string>
+    <string name="login_have_invitation">Tengo un código de invitación</string>
+    <string name="login_have_account">Ya tengo cuenta</string>
+    <string name="trust_title">¿Confías en este certificado?</string>
+    <string name="trust_title_trusted">Certificado confiado</string>
+    <string name="trust_title_rejected">No te conectes</string>
+    <string name="trust_body">Es la primera vez que te conectas. Compara esta huella con la que te pase quien administra el servidor.</string>
+    <string name="trust_body_trusted">coroom recordará esta huella y te avisará si el servidor cambia de certificado.</string>
+    <string name="trust_body_rejected">Si la huella no coincide, alguien podría estar haciéndose pasar por el servidor. Avisa a quien lo administra.</string>
+    <string name="trust_reason">Motivo: %1$s</string>
+    <string name="trust_reject">No coincide</string>
+    <string name="trust_accept">Coincide, confiar</string>
+    <string name="trust_accept_anyway">Sí coincide, confiar</string>
+</resources>

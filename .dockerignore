@@ -1,0 +1,15 @@
+.git
+.github
+target
+data
+deploy/.env
+deploy/data
+docs
+packaging
+**/*.pem
+**/*.key
+**/*.crt
+
+artifacts
+upload
+digests

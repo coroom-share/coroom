@@ -1,0 +1,59 @@
+[package]
+name = "coroom-input"
+description = "Input for coroom: capture on the guest and injection on the host."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+default = ["linux-portal", "windows-sendinput", "windows-vhid"]
+linux-portal = ["dep:reis", "dep:ashpd", "dep:tokio", "dep:rustix", "dep:xkbcommon"]
+windows-sendinput = []
+windows-vhid = ["windows-sendinput"]
+
+[dependencies]
+coroom-crypto.workspace = true
+coroom-proto.workspace = true
+crossbeam-channel.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+gilrs.workspace = true
+winit.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { workspace = true, optional = true }
+evdev.workspace = true
+reis = { workspace = true, optional = true }
+rustix = { workspace = true, optional = true }
+tokio = { workspace = true, optional = true, features = ["rt", "sync", "time"] }
+xkbcommon = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+hidapi.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Devices_Properties",
+    "Win32_Foundation",
+    "Win32_Media",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+windows = { workspace = true, features = ["Win32_UI_Input_XboxController"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+coroom-testkit.workspace = true

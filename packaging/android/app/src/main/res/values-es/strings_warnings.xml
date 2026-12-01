@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="warning_a_guest">Un invitado</string>
+    <string name="warning_no_voice">No se pudo iniciar el chat de voz; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_no_voice_processing">La reducción de eco y ruido de la voz está desactivada; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_no_game_audio">No se puede compartir el audio del juego; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_game_audio_mixed">Esta fuente de audio no puede separar una sola aplicación, así que se comparte todo el sonido de este dispositivo.</string>
+    <string name="warning_game_audio_stopped">El audio del juego se detuvo; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_audio_failed">El audio de la sala tiene un problema; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_input_denied">El sistema no permitió controlar este dispositivo, así que el teclado, el ratón y los mandos de los invitados no funcionarán. Vuelve a compartir y permítelo cuando se pida.</string>
+    <string name="warning_input_failed">El teclado, el ratón o el mando no funcionan en esta sala; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_pad_not_created">No se pudo crear el mando de %1$s (jugador %2$d), así que lo que pulsa no llega al juego. Su fila en Personas dice por qué.</string>
+    <string name="warning_guest_input_disabled">No se puede aceptar el teclado, el ratón ni el mando de %1$s porque su enlace seguro de entrada no está listo. Pídele que vuelva a entrar.</string>
+    <string name="warning_host_key_unverified">No se pudo verificar la clave de entrada del anfitrión, así que tu teclado, ratón y mando quedan desactivados en esta sala. Vuelve a entrar; si se repite, alguien podría estar manipulando la sala en el servidor.</string>
+    <string name="warning_input_key_failed">Tu teclado, ratón y mando no se pueden enviar en esta sala; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_encryption">El cifrado de la sala tuvo un problema; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_chat_send_failed">No se pudo enviar el mensaje del chat; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_chat_clear_failed">No se pudo vaciar el chat; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_same_identity">Se rechazó a %1$s: usa la misma identidad que este dispositivo. Cada dispositivo necesita su propio inicio de sesión.</string>
+    <string name="warning_guest_join_failed">%1$s no pudo entrar en la sala; lo que pasó está en el registro (%2$s)</string>
+    <string name="warning_guest_unreachable">%1$s no puede conectarse directamente y la sala no tiene relay. Puede probar con otra red.</string>
+    <string name="warning_guest_unreachable_relay">%1$s no puede conectarse, ni directamente ni por el relay. Puede probar con otra red.</string>
+    <string name="warning_guest_connect_failed">%1$s no pudo terminar de conectarse; lo que pasó está en el registro (%2$s)</string>
+    <string name="warning_guest_video_limit">El dispositivo de %1$s reproduce hasta %2$d×%3$d a %4$d fps; si su imagen va a saltos, baja la resolución o los fotogramas en los ajustes de vídeo.</string>
+    <string name="warning_no_common_codec">Ningún formato de vídeo sirve a la vez para este dispositivo y todos los invitados, así que no se puede enviar la imagen. Revisa los ajustes de vídeo.</string>
+    <string name="warning_video_format_reduced">El vídeo va en un formato de color más simple que el elegido, porque no todos pueden usarlo.</string>
+    <string name="warning_encoder_failed">El codificador de vídeo %1$s no pudo arrancar, así que se prueba otro; lo que pasó está en el registro (%2$s)</string>
+    <string name="warning_capture_stalled">La captura no muestra nada nuevo desde hace %1$d s. Si los invitados ven la imagen congelada, puede que el juego esté en pantalla completa exclusiva: ponlo en ventana sin bordes o comparte otra fuente.</string>
+    <string name="warning_server_notice">El servidor informó de un problema; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_handoff_reply_failed">Tu respuesta no llegó al anfitrión; lo que pasó está en el registro (%1$s)</string>
+    <string name="warning_internal">Algo falló dentro de la aplicación; lo que pasó está en el registro (%1$s)</string>
+</resources>

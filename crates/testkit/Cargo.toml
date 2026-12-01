@@ -1,0 +1,10 @@
+[package]
+name = "coroom-testkit"
+description = "coroom test helpers: timing checks that warn instead of failing."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

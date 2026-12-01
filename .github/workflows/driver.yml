@@ -1,0 +1,143 @@
+name: Virtual gamepad driver
+on:
+  workflow_call:
+    inputs:
+      checks:
+        description: Also run the tests (checks.yml passes true; the release does not)
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Also run the tests (checks.yml passes true; the release does not)
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    name: coroomvhid.dll (${{ matrix.platform }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: drivers/windows-vhid
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        working-directory: .
+        run: echo "VERSION=$(scripts/release.sh version)" >> "$GITHUB_ENV"
+      - name: WDK and SDK (NuGet)
+        run: |
+          nuget restore packages.config -PackagesDirectory packages -NonInteractive
+          $wdf = Get-ChildItem packages -Recurse -Filter wdf.h -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\umdf\\2\.31\\' } | Select-Object -First 1
+          if (-not $wdf) { throw 'The WDK NuGet packages lack UMDF 2.31 (wdf.h)' }
+          Write-Host "WDK (UMDF 2.31): $($wdf.FullName)"
+      - name: Build and sign
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $vs = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+          if (-not $vs) { throw 'No Visual Studio with MSBuild' }
+          $wdk = & $vswhere -latest -products * -requires Component.Microsoft.Windows.DriverKit -property installationPath
+          if (-not $wdk) {
+            & $vswhere -all -products * -format json | Out-Host
+            throw "The Visual Studio install in $vs lacks the Windows Driver Kit component"
+          }
+          Write-Host "Visual Studio: $vs"
+          Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=amd64 -host_arch=amd64'
+          ./build.ps1 -Platform ${{ matrix.platform }} -Configuration Release -Version $env:VERSION -Sign -OutputDir package
+      - name: Check the package
+        run: |
+          $leftover = @(Get-ChildItem Cert:\CurrentUser\My | Where-Object { $_.Subject -eq 'CN=coroom (driver local)' })
+          if ($leftover.Count -ne 0) { throw "The signing certificate is still on the runner: $($leftover.Thumbprint -join ', ')" }
+          $out = "package\${{ matrix.platform }}"
+          $private = @(Get-ChildItem $out -Recurse -Include *.pfx, *.p12, *.pvk, *.key)
+          if ($private.Count -ne 0) { throw "The package carries keys: $($private.Name -join ', ')" }
+          $cer = [Security.Cryptography.X509Certificates.X509Certificate2]::new((Join-Path $out 'coroomvhid.cer'))
+          if ($cer.HasPrivateKey) { throw 'coroomvhid.cer carries the private key' }
+          foreach ($file in 'coroomvhid.dll', 'coroomvhid.cat') {
+            $signature = Get-AuthenticodeSignature (Join-Path $out $file)
+            if ($signature.SignerCertificate.Thumbprint -ne $cer.Thumbprint) { throw "$file is not signed with coroomvhid.cer" }
+            if (-not $signature.TimeStamperCertificate) { throw "$file has no timestamp" }
+            Write-Host "$file signed by $($cer.Subject) ($($cer.Thumbprint)), timestamp by $($signature.TimeStamperCertificate.Subject)"
+          }
+          Get-ChildItem $out | Format-Table Name, Length
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coroomvhid-${{ matrix.platform }}
+          path: drivers/windows-vhid/package/${{ matrix.platform }}
+          if-no-files-found: error
+  smoke:
+    name: Installed driver test (x64)
+    needs: build
+    if: inputs.checks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/rust
+        with:
+          native: "false"
+      - uses: ilammy/setup-nasm@v1
+      - name: Build the test
+        run: cargo test -p coroom-input --test windows_driver --no-run
+      - uses: actions/download-artifact@v7
+        with:
+          name: coroomvhid-x64
+          path: ${{ runner.temp }}/coroomvhid
+      - name: Install
+        run: ./drivers/windows-vhid/install.ps1 -PackageDir "$env:RUNNER_TEMP\coroomvhid"
+      - name: Devices started
+        run: |
+          $devices = @(Get-PnpDevice -PresentOnly | Where-Object { $_.HardwareID -match '^Root\\coroom(vhid|xusb)$' })
+          $devices | Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 200 | Write-Host
+          $control = @($devices | Where-Object { $_.HardwareID -contains 'Root\coroomvhid' })
+          $xusb = @($devices | Where-Object { $_.HardwareID -contains 'Root\coroomxusb' })
+          if ($control.Count -ne 1) { throw "Control devices: $($control.Count) (1 expected)" }
+          if ($xusb.Count -ne 4) { throw "Xbox 360: $($xusb.Count) (4 expected)" }
+          $bad = @($devices | Where-Object { $_.Status -ne 'OK' })
+          if ($bad.Count -ne 0) {
+            $bad | ForEach-Object { Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName DEVPKEY_Device_ProblemCode, DEVPKEY_Device_ProblemStatus } |
+              Format-Table InstanceId, KeyName, Data -AutoSize | Out-String -Width 200 | Write-Host
+            throw "Devices not started: $($bad.InstanceId -join ', ')"
+          }
+      - name: Client against the driver
+        run: cargo test -p coroom-input --test windows_driver -- --ignored --test-threads=1 --nocapture
+      - name: Uninstall
+        run: |
+          ./drivers/windows-vhid/uninstall.ps1
+          $left = @(Get-PnpDevice -ErrorAction SilentlyContinue | Where-Object { $_.HardwareID -match '^Root\\coroom(vhid|xusb)$' })
+          if ($left.Count -ne 0) { throw "Devices left: $($left.InstanceId -join ', ')" }
+          $packages = @(Get-WindowsDriver -Online | Where-Object { (Split-Path -Leaf $_.OriginalFileName) -ieq 'coroomvhid.inf' })
+          if ($packages.Count -ne 0) { throw "Driver packages left in the store: $($packages.Driver -join ', ')" }
+          $certs = @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\LocalMachine\TrustedPublisher | Where-Object { $_.Subject -eq 'CN=coroom (driver local)' })
+          if ($certs.Count -ne 0) { throw "Certificates left: $($certs.Thumbprint -join ', ')" }
+          Write-Host 'Nothing of the driver is left.'
+      - name: Diagnostics
+        if: failure()
+        run: |
+          Get-PnpDevice | Where-Object { $_.HardwareID -match 'coroom' -or $_.InstanceId -match 'coroom|^HID\\' } |
+            Format-Table Status, Class, FriendlyName, InstanceId -AutoSize | Out-String -Width 250 | Write-Host
+          foreach ($log in 'Microsoft-Windows-DriverFrameworks-UserMode/Operational', 'Microsoft-Windows-Kernel-PnP/Configuration') {
+            Write-Host "== $log"
+            Get-WinEvent -LogName $log -MaxEvents 80 -ErrorAction SilentlyContinue |
+              Format-Table TimeCreated, Id, LevelDisplayName, Message -Wrap | Out-String -Width 250 | Write-Host
+          }
+          Write-Host '== System (UMDF, PnP)'
+          Get-WinEvent -FilterHashtable @{ LogName = 'System'; StartTime = (Get-Date).AddHours(-1) } -ErrorAction SilentlyContinue |
+            Where-Object { $_.ProviderName -match 'UserPnp|DriverFrameworks|Kernel-PnP|WUDF' } |
+            Format-Table TimeCreated, ProviderName, Id, Message -Wrap | Out-String -Width 250 | Write-Host
+          $setupapi = "$env:windir\INF\setupapi.dev.log"
+          if (Test-Path $setupapi) { Write-Host '== setupapi.dev.log'; Get-Content $setupapi -Tail 200 }

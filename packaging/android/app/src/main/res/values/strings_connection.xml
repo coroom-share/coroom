@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connection_title">Connection and quality</string>
+    <string name="connection_rtt">Round trip</string>
+    <string name="connection_e2e">End to end</string>
+    <string name="connection_loss">Loss</string>
+    <string name="connection_video">Video</string>
+    <string name="connection_fps">Frames per second</string>
+    <string name="connection_bitrate">Received bitrate</string>
+    <string name="connection_target">Target bitrate</string>
+    <string name="connection_decoder">Decoder</string>
+    <string name="connection_latency_pair">End to end (p50 / p95)</string>
+    <string name="connection_link">Link</string>
+    <string name="connection_route">Route</string>
+    <string name="connection_network">Phone network</string>
+    <string name="connection_input">Input</string>
+    <string name="connection_permissions">Permissions</string>
+    <string name="connection_pad">Your controller</string>
+    <string name="pad_failed">It does not reach the game: the host\'s computer could not create it. The host has to fix it.</string>
+    <string name="pad_paused">It does not reach the game right now: the host paused controllers or is not sharing anything.</string>
+    <string name="pad_none">You have slot %1$d, but no controller is connected to the phone.</string>
+    <string name="pad_not_sent">No controller is being sent.</string>
+    <string name="pad_waiting">“%1$s”: waiting for the host to answer…</string>
+    <string name="pad_raw">“%1$s”, as is.</string>
+    <string name="pad_converted">“%1$s”, converted to Xbox 360.</string>
+    <string name="pad_converted_because">“%1$s”, converted to Xbox 360: %2$s.</string>
+    <string name="pad_notice_failed">Your controller does not reach the game: the host\'s computer could not create it.</string>
+    <string name="pad_notice_paused">Your controller does not reach the game right now: the host paused controllers or is not sharing anything.</string>
+    <string name="pad_notice_none">You have slot %1$d: connect a controller to the phone.</string>
+    <string name="connection_security">Security</string>
+    <string name="connection_safety_number">Safety number (compare it with the host\'s)</string>
+    <string name="connection_footer">End-to-end encrypted with MLS. Stage values are p50 / p95.</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_wifi_band">Wi-Fi %1$s GHz</string>
+    <string name="network_cellular">Mobile data</string>
+    <string name="network_ethernet">Ethernet</string>
+    <string name="network_vpn">VPN</string>
+    <string name="network_none">No network</string>
+
+    <string name="chat_title">Chat</string>
+    <string name="chat_close">Close the chat</string>
+    <string name="chat_empty">No messages yet. Everyone in the room sees what you write here.</string>
+    <string name="chat_placeholder">Write a message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_host_name">%1$s · host</string>
+</resources>

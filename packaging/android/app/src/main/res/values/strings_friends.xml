@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="friends_title">Friends</string>
+    <string name="friends_search">Search friends</string>
+    <string name="friends_search_close">Close search</string>
+    <string name="friends_search_label">Search by name</string>
+    <string name="friends_search_empty">None of your friends is called “%1$s”.</string>
+    <string name="friends_loading">Loading your friends…</string>
+    <string name="friends_error_title">Could not load your friends list</string>
+    <string name="friends_empty_title">You have not added anyone yet</string>
+    <string name="friends_empty_body">Ask your friends for their Coroom username and add them with “Add friend”.</string>
+    <string name="friends_requests">Requests</string>
+    <string name="friends_request_incoming">\@%1$s sent you a friend request</string>
+    <string name="friends_request_outgoing">\@%1$s · waiting for an answer</string>
+    <string name="friends_outgoing">Sent</string>
+    <string name="friends_accept">Accept</string>
+    <string name="friends_decline">Decline</string>
+    <string name="friends_online_count">Online · %1$d</string>
+    <string name="friends_offline_count">Offline · %1$d</string>
+    <string name="friends_ask_to_join">Ask to join</string>
+    <string name="friends_asked">Asked</string>
+    <string name="friends_more">More options for %1$s</string>
+    <string name="friends_remove">Remove friend</string>
+    <string name="friends_remove_title">Remove %1$s from your friends?</string>
+    <string name="friends_remove_body">You will no longer see when they are online and they will not be able to invite you to their room. You can add them again at any time.</string>
+    <string name="friends_remove_confirm">Remove</string>
+    <string name="friends_add">Add friend</string>
+    <string name="friends_add_title">Add friend</string>
+    <string name="friends_add_body">Enter their Coroom username. They will get a request they have to accept.</string>
+    <string name="friends_add_send">Send request</string>
+    <string name="friend_online">Online</string>
+    <string name="friend_hosting">In their room</string>
+    <string name="friend_playing">In another friend\'s room</string>
+    <string name="friend_offline">Offline</string>
+</resources>

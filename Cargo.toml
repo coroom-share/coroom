@@ -1,0 +1,195 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+exclude = ["vendor", "fuzz"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+[workspace.dependencies]
+coroom-proto = { path = "crates/proto" }
+coroom-crypto = { path = "crates/crypto" }
+coroom-transport = { path = "crates/transport" }
+coroom-capture = { path = "crates/capture" }
+coroom-codec = { path = "crates/codec", default-features = false }
+coroom-audio = { path = "crates/audio" }
+coroom-input = { path = "crates/input" }
+coroom-render = { path = "crates/render" }
+coroom-session = { path = "crates/session" }
+coroom-ui = { path = "crates/ui" }
+coroom-testkit = { path = "crates/testkit" }
+
+ed25519-dalek = { version = "=3.0.0", default-features = false, features = ["fast", "zeroize", "alloc", "pkcs8"] }
+sha2 = { version = "=0.11.0", default-features = false }
+getrandom = { version = "=0.4.3", default-features = false, features = ["std"] }
+
+openmls = { version = "=0.9.1", default-features = false }
+openmls_rust_crypto = { version = "=0.6.0", default-features = false }
+openmls_traits = { version = "=0.6.0", default-features = false }
+sframe = { version = "=2.0.0", default-features = false }
+aws-lc-rs = { version = "=1.18.1", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+hpke = { version = "=0.14.1", default-features = false, features = ["alloc", "getrandom", "x25519", "aes", "hkdfsha2"] }
+keyring = { version = "=4.2.0", default-features = false, features = ["v1"] }
+zeroize = { version = "=1.9.1", default-features = false, features = ["std"] }
+hkdf = { version = "=0.13.0", default-features = false }
+ml-dsa = { version = "=0.1.1", default-features = false, features = ["alloc", "zeroize"] }
+base64 = { version = "=0.23.1", default-features = false, features = ["std"] }
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
+
+tokio = { version = "=1.53.3", default-features = false }
+quinn = { version = "=0.11.12", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+quinn-proto = { version = "=0.11.19", default-features = false }
+h3 = { version = "=0.0.8", default-features = false }
+h3-quinn = { version = "=0.0.10", default-features = false }
+rustls = { version = "=0.23.46", default-features = false, features = ["aws_lc_rs", "std", "prefer-post-quantum"] }
+rustls-native-certs = { version = "=0.8.4", default-features = false }
+rcgen = { version = "=0.14.10", default-features = false, features = ["crypto", "pem", "aws_lc_rs"] }
+hyper = { version = "=1.12.0", default-features = false }
+hyper-util = { version = "=0.1.21", default-features = false }
+http-body-util = { version = "=0.1.5", default-features = false }
+http = { version = "=1.5.0", default-features = false, features = ["std"] }
+bytes = { version = "=1.12.1", default-features = false, features = ["std"] }
+serde = { version = "=1.0.229", default-features = false, features = ["std", "derive"] }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+tracing = { version = "=0.1.44", default-features = false, features = ["std", "attributes"] }
+tracing-subscriber = { version = "=0.3.23", default-features = false, features = ["std", "fmt", "ansi", "env-filter", "tracing-log"] }
+postcard = { version = "=1.1.3", default-features = false, features = ["use-std"] }
+raptorq = { version = "=2.0.1", default-features = false }
+if-addrs = { version = "=0.15.0", default-features = false }
+socket2 = { version = "=0.6.5", default-features = false }
+h3-webtransport = { version = "=0.1.2", default-features = false }
+wtransport-proto = { version = "=0.7.2", default-features = false }
+clap = { version = "=4.6.7", default-features = false, features = ["std", "derive", "env", "help", "usage", "error-context", "suggestions"] }
+
+sqlx = { version = "=0.9.0", default-features = false, features = ["runtime-tokio", "sqlite", "migrate"] }
+argon2 = { version = "=0.6.0", default-features = false, features = ["alloc", "password-hash", "getrandom"] }
+subtle = { version = "=2.6.1", default-features = false, features = ["std"] }
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+rpassword = { version = "=7.5.4", default-features = false }
+
+openh264 = { version = "=0.9.8", default-features = false, features = ["source"] }
+rsmpeg = { version = "=0.18.0", default-features = false, features = ["ffmpeg8"] }
+yuv = { version = "=0.8.19", default-features = false, features = ["avx", "sse", "rdm"] }
+ash = { version = "=0.38.0", default-features = false, features = ["std"] }
+wgpu = { version = "=30.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "dx12", "metal", "wgsl"] }
+winit = { version = "=0.30.13", default-features = false, features = ["rwh_06", "wayland", "wayland-dlopen", "wayland-csd-adwaita-notitle", "x11"] }
+bytemuck = { version = "=1.25.2", default-features = false, features = ["derive"] }
+pollster = { version = "=1.0.1", default-features = false }
+crossbeam-channel = { version = "=0.5.17", default-features = false, features = ["std"] }
+
+iced_core = { version = "=0.14.0", default-features = false, features = ["advanced"] }
+iced_widget = { version = "=0.14.0", default-features = false, features = ["wgpu", "svg", "image", "advanced"] }
+iced_wgpu = { version = "=0.14.0", default-features = false, features = ["svg", "image", "web-colors"] }
+iced_winit = { version = "=0.14.0", default-features = false, features = ["x11", "wayland"] }
+iced_runtime = { version = "=0.14.0", default-features = false }
+winreg = { version = "=0.56.0", default-features = false }
+futures-util = { version = "=0.3.34", default-features = false, features = ["std"] }
+
+pipewire = { version = "=0.10.1", default-features = false }
+ashpd = { version = "=0.13.13", default-features = false, features = ["async-io", "screencast", "remote_desktop"] }
+zbus = { version = "=5.19.0", default-features = false, features = ["async-io", "blocking-api"] }
+libc = "=0.2.190"
+
+ndk = { version = "=0.9.0", default-features = false }
+jni = { version = "=0.22.4", default-features = false }
+ndk-sys = { version = "=0.6.0", default-features = false }
+windows = { version = "=0.62.2", default-features = false }
+hidapi = { version = "=2.6.7", default-features = false, features = ["windows-native"] }
+
+reis = { version = "=0.7.1", default-features = false }
+evdev = { version = "=0.13.2", default-features = false }
+gilrs = { version = "=0.11.2", default-features = false, features = ["wgi"] }
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "time", "event", "net"] }
+xkbcommon = { version = "=0.9.0", default-features = false }
+
+opusic-c = { version = "=1.6.1", default-features = false }
+opusic-sys = { version = "=0.7.5", default-features = false }
+webrtc-audio-processing = { version = "=2.1.0", default-features = false }
+wasapi = { version = "=0.26.0", default-features = false }
+
+fluent-bundle = { version = "=0.16.0", default-features = false }
+fluent-syntax = { version = "=0.12.0", default-features = false }
+unic-langid = { version = "=0.9.6", default-features = false }
+
+toml = { version = "=1.1.8", default-features = false, features = ["parse", "display", "serde", "std"] }
+zip = { version = "=9.0.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+tempfile = "=3.27.0"
+png = { version = "=0.18.1", default-features = false }
+winresource = { version = "=0.1.34", default-features = false }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+
+[profile.dev.package.openh264-sys2]
+opt-level = 3
+
+[profile.dev.package.yuv]
+opt-level = 3
+
+[profile.dev.package.raptorq]
+opt-level = 3
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+[profile.dev.package.sframe]
+opt-level = 3
+
+[profile.dev.package.aws-lc-rs]
+opt-level = 3
+
+[profile.dev.package.aws-lc-sys]
+opt-level = 3
+
+[profile.dev.package.png]
+opt-level = 3
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+
+[profile.dev.package.fdeflate]
+opt-level = 3
+
+[profile.dev.package.flate2]
+opt-level = 3
+
+[profile.dev.package.miniz_oxide]
+opt-level = 3
+
+[profile.dev.package.crc32fast]
+opt-level = 3
+
+[profile.dev.package.adler2]
+opt-level = 3
+
+[profile.dev.package.simd-adler32]
+opt-level = 3
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[patch.crates-io]
+iced_wgpu = { path = "vendor/iced_wgpu" }
+cryoglyph = { path = "vendor/cryoglyph" }

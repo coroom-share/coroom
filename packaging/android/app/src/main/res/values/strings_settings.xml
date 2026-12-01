@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_touch">Touch control</string>
+    <string name="touch_trackpad">Trackpad</string>
+    <string name="touch_trackpad_body">Your finger moves the cursor; tap to click, two fingers to right-click and scroll</string>
+    <string name="touch_direct">Direct touch</string>
+    <string name="touch_direct_body">You click right where you touch</string>
+    <string name="settings_pads">Controllers</string>
+    <string name="pads_empty_title">No controllers connected</string>
+    <string name="pads_empty_body">Connect one over Bluetooth or USB and it will show up here.</string>
+    <string name="pads_unnamed">Unnamed controller</string>
+    <string name="pads_as_xbox">Shows up as an Xbox controller, with rumble</string>
+    <string name="pads_as_xbox_no_rumble">Shows up as an Xbox controller; this controller has no rumble</string>
+    <string name="settings_video_audio">Video and audio</string>
+    <string name="settings_quality">Quality</string>
+    <string name="settings_quality_auto">Automatic, no cap</string>
+    <string name="settings_volume">Game volume · %1$d%%</string>
+    <string name="settings_join_muted">Join with the microphone muted</string>
+    <string name="settings_notices">Notifications</string>
+    <string name="settings_notify">Notify me when I am invited</string>
+    <string name="settings_notify_body">A system notification while Coroom stays open in the background</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_account_detail">\@%1$s · %2$s</string>
+    <string name="settings_server_online">Connected to the server</string>
+    <string name="settings_server_connecting">Connecting to the server…</string>
+    <string name="settings_server_offline">No connection to the server</string>
+    <string name="settings_logout">Sign out</string>
+    <string name="settings_version">Coroom %1$s</string>
+    <string name="settings_licenses">Licenses</string>
+    <string name="settings_system">Permissions</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_log">Share log</string>
+    <string name="settings_log_body">Helps diagnose problems. It contains no passwords or keys.</string>
+    <string name="log_share_title">Share the Coroom log</string>
+    <string name="log_share_subject">Coroom %1$s log</string>
+    <string name="log_share_empty">There is no log yet: it is written while you use Coroom.</string>
+    <string name="log_share_failed">There is no app to share the log with.</string>
+    <string name="logout_title">Sign out?</string>
+    <string name="logout_body">This phone will stop receiving invitations. You will need your password to sign in again.</string>
+    <string name="licenses_title">Licenses</string>
+    <string name="licenses_app">Coroom is free software (Apache-2.0).</string>
+    <string name="licenses_lucide">Lucide icons</string>
+</resources>

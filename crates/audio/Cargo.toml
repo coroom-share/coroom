@@ -1,0 +1,50 @@
+[package]
+name = "coroom-audio"
+description = "Audio of coroom: capture, Opus, jitter, mixing and noise suppression."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+default = ["pipewire", "wasapi", "bundled-opus", "webrtc-apm"]
+bundled-opus = ["opusic-c/bundled", "opusic-sys/bundled"]
+pipewire = ["dep:pipewire"]
+wasapi = ["dep:wasapi", "dep:windows"]
+webrtc-apm = ["dep:webrtc-audio-processing"]
+aaudio = ["dep:ndk", "dep:rustix"]
+
+[dependencies]
+tracing = { workspace = true }
+bytemuck.workspace = true
+opusic-c.workspace = true
+opusic-sys.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+opusic-c = { workspace = true, features = ["dred"] }
+opusic-sys = { workspace = true, features = ["dred"] }
+pipewire = { workspace = true, optional = true, features = ["v0_3_49"] }
+zbus.workspace = true
+libc.workspace = true
+webrtc-audio-processing = { workspace = true, optional = true, features = ["bundled"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+wasapi = { workspace = true, optional = true }
+windows = { workspace = true, optional = true, features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+ndk = { workspace = true, optional = true, features = ["audio", "api-level-28"] }
+rustix = { workspace = true, optional = true, features = ["process", "thread"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+coroom-testkit.workspace = true

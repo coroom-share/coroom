@@ -1,0 +1,1 @@
+-keep class coroom.android.Native { *; }

@@ -1,0 +1,127 @@
+# coroom desktop: guest screen (`ui::screens::guest`)
+
+## overview
+
+The "Room" destination of the guest, the rail entry while inside someone else's room. Items carry
+no doc comments: documentation lives in this spec; the public state queries, controller and text
+helpers are in [`guest-items.md`](guest-items.md).
+
+On entering, the **waiting room**: header with back (cancels the join) and the chat, the room code
+in signage lettering, the seat row (who is known to be in the room, the host first; your own seat
+is outlined, labelled "You", and fills when the connection completes) and the steps: signaling,
+keys, connection (direct or by relay, with a ring that spins while paths are tried), quality and
+video. Steps keep a fixed minimum height so nothing moves when a detail arrives. Before the video
+comes the **quality estimate**: the RTT with the host, its level, and what the delay will be with
+the pipeline added. It stays at least `ESTIMATE_DWELL`. The chat already works here, as soon as
+the keys arrive. "See it already" skips the wait.
+
+Then the **video** (it fades in over the last frame; with the rail to the left in a window):
+
+- The **latency pill**, always visible at the top left ("14 ms · Direct", "61 ms · Relay ·
+  CGNAT", "Reconnecting · 3 s"): the RTT of the link with the scale used by the host screen and
+  Diagnostics. In full screen it shows with the bar, and for `PILL_FLASH` when the level changes.
+  Its two segments keep the widest width they showed so the bar and the overlay copies match.
+- The **top bar**, sliding down when the pointer moves and leaving after `motion::BAR_HIDE`: the
+  room and what arrives ("AV1 · 1440p60 · 18.4 Mbit/s", or "Voice only"), three button groups
+  (yours: microphone, game sound with its volume menu, video; control: immersive mode, kept as a
+  placeholder when the host did not give keyboard and mouse; panel: Chat, People, Connection),
+  full screen, and, apart and destructive, leave. It stays while the panel or sound menu is
+  open, while reconnecting or with the video off, and never shows in immersive mode.
+- **Who is talking**: one row per person with the green ring, entering from the left in the order
+  they started.
+- The **side panel** with the tabs Chat, People, Connection, entering from the right over the
+  video (it does not hide by itself). People opens with the seat row of the room and one row per
+  person (volume, local mute remembered by name, safety number button for the host); your row
+  says what the host lets you do and how your controller is doing.
+- With no image (nobody shares, or the video is off), the **dimmed room**: the seat row with
+  who is there and who talks instead of the picture, what happens in words and, if any, the
+  action ("Turn video on"). Nothing shared is told by the host (`Sharing`); a host older than
+  protocol 14 never says it and always shares.
+- The **notice** at the bottom centre when taking keyboard and mouse or entering immersive mode
+  (how to get out), gone after `NOTICE` without animation; the input hint beside it while the pill
+  is visible; chat **bubbles** with the panel closed; the **controller picker**.
+
+With keyboard and mouse taken or in immersive mode nothing animates (input is read on the thread
+that draws). From the rail the guest can go to other pages without leaving the room
+(`App::away_from_room`): voice and video go on, input is not sent and the controller rests in
+its slot. Permission changes arrive as non-blocking toasts; the end of the session, as a dialog.
+
+## behaviour notes
+
+- **Panel**: opening enters from the right, closing leaves towards it, changing tab does not move
+  it. A panel shortcut from another page returns to the room with the panel on that tab. People
+  and Connection do nothing while connecting.
+- **Voice volumes and mutes** are applied per MLS leaf, remembered by the member's name (volume
+  once, on arrival; mute on every toggle), never for yourself. People who leave lose their mute
+  and volume so a leaf reused by someone else starts clean. The game volume is applied when the
+  session starts and remembered when the slider is released.
+- **Video off** pauses input, leaves immersive mode and the bar stays; turning it on fades the
+  picture in again over the last frame. The local probe (`coroom probe`) cannot turn it off.
+- **Controller**: `pad_status` says which pad is sent and how it arrives, or why it does not
+  reach the game (`PadProblem`): unreadable, none, chosen missing, not a pad, several to choose
+  from, host does not answer within `PAD_ANSWER_WAIT`, host failed, host paused. Away from the
+  room it rests. The picker shows with a slot and a controller list when opened by hand or when
+  none is sent and some are connected (two or more, or only doubtful, or the chosen one is
+  missing) and "Not now" was not pressed; a new slot reopens it. Pressing a button on a pad with
+  the picker visible chooses it (the first list only marks how far it was seen). A pad that
+  stops reaching the game is told in full with its reason; a given pad says why it does not
+  reach the game instead of only the good news.
+- **Hand-over**: the host offers its room to another host (`HandoffOffered`); accepting opens a
+  voice room and answers with its code, after which this session ending is expected. A
+  withdrawn offer closes the dialog and the new room, and the guest stays in the old one.
+  `MoveToRoom` moves this guest to the new host's room without going through Home, keeping its
+  mute.
+- **Ending**: from the command line (`probe`, `join`) the session closes and prints its summary.
+  Otherwise a clear dialog says why it ended (kicked, room closed, lost connection) and
+  immersive mode is released. Leaving asks first, as `Esc` and the window close do.
+- **Corrupt video**: decoder errors are counted in windows of `DECODE_WINDOW`; `DECODE_ERRORS_NOTICE`
+  or more in a window raise one warning, at most once per `CORRUPT_NOTICE_PERIOD`.
+- **Time**: `next_tick` is the next moment something changes without events (bar hides, pill
+  stops showing, notice leaves, estimate dwell ends, reconnection countdown drops a second;
+  the text shows seconds rounded up, so it changes on each integer).
+- **Pointer over UI** (`pointer_over_ui`): with the video in front, the interface only cares
+  about the pointer over the rail, the top strip (pill, bar, its menu and the reconnect banner),
+  the side panel, the bottom notice and bubbles, or with toasts on screen. Elsewhere it is video.
+
+- **Stalled video**: `SessionEvent::VideoStalled(true)` turns the latency pill into "Video
+  stalled · <route> · recovering…" (warning tone, reconnecting arrow). When the pill is not drawn
+  (immersive play, or fullscreen with the bar hidden) the same look shows top centre over the
+  picture once the stall lasts `STALL_CUE` (0.5 s); after recovery it slides out in `STALL_EXIT`
+  (200 ms), or at once while the game has the input (no motion then). It never takes focus or
+  input, and makes no sound or toast (`stalled.rs`).
+
+## files
+
+All under `apps/desktop/src/ui/screens/guest/`. `mod.rs` holds the shared imports and re-exports;
+child modules use `super::*`.
+
+| File | Responsibility |
+|---|---|
+| `consts.rs` | Durations and layout sizes of the screen |
+| `types.rs` | `Stats`, `Phase`, `Tab`, `Notice`, `Estimate`, `Reconnecting`, `Pill`, `Msg`, `on` |
+| `state.rs` | `State`, `State::new`, `State::volume` |
+| `state_flags.rs` | `State` queries: `voice_only`, `input_taken`, `animating`, `next_tick`, `rtt_ms`, `level` |
+| `state_bar.rs` | Bar, panel, cover and pill timing; `tick`, immersive and forwarding changes |
+| `lifecycle.rs` | `start`, `leave`, `close`, `rail_shown`, `video_left`, `pointer_over_ui`, `pad_paused` |
+| `update.rs` | `update` dispatch, panel messages, `place_panel` |
+| `update_voice.rs`, `update_pads.rs`, `update_room.rs` | Voice and sound, controller, and room messages |
+| `pad.rs`, `pad_status.rs` | Controller link types, picker choice, notices; `pad_status` |
+| `events.rs`, `session.rs` | `on_event` (start, stats, end); `SessionEvent` handling |
+| `pill.rs` | `pill`, `short_relay_reason` |
+| `talking.rs` | Who is talking and in what order |
+| `view_connecting.rs`, `view_steps.rs`, `view_waiting.rs` | Waiting room: page, steps and estimate card, header and seats |
+| `view_video.rs`, `view_panel.rs` | `video` (stack of layers), `view`, `side_panel` |
+| `view_bar.rs`, `view_bar_tail.rs`, `view_parts.rs` | Top bar, its buttons, sound menu, shared rows |
+| `view_pill.rs`, `view_talking.rs`, `view_hints.rs` | Pill, talking rows, notice and input hint |
+| `view_stage.rs`, `view_picker.rs`, `view_rail.rs` | Dimmed room, controller picker, rail footer |
+| `view_people.rs`, `view_person.rs` | People tab and its rows |
+| `view_connection.rs`, `view_connection_parts.rs` | Connection tab and its pieces |
+| `shots.rs`, `shots/*.rs` | Screenshot scenes (`joined`, `guest_*`, `BUILDERS`, `sample_stats`) |
+| `tests.rs`, `tests/*.rs` | Unit tests of private items |
+
+## tests
+
+- Unit (private items): `guest/tests/` — lifecycle, pill, connecting, pad, picker, offer,
+  offer_room, panel, voices, voices_own, talking, input, notices, hints.
+- `tests/l10n_loose.rs` skips `shots` and `tests` paths: they hold sample data, not UI text.
+- `tests/shots.rs` renders every scene of `shots/builders.rs`.

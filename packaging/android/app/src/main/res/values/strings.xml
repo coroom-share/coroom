@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">coroom</string>
+
+    <string name="action_join">Join</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="no_value">—</string>
+    <string name="time_now">now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="unit_ms">%1$s ms</string>
+    <string name="unit_ms_pair">%1$s ms / %2$s ms</string>
+    <string name="unit_percent">%1$s%%</string>
+    <string name="unit_mbits">%1$s Mbit/s</string>
+
+    <string name="startup_starting">Starting Coroom…</string>
+    <string name="startup_resuming">Restoring your saved session…</string>
+    <string name="startup_failed_title">Coroom could not start</string>
+    <string name="resume_failed_title">Could not restore the session</string>
+    <string name="resume_failed_body">%1$s\n\nCheck that the server is running and that the phone has a network connection, then try again.</string>
+    <string name="resume_other_account">Sign in again</string>
+    <string name="error_native_missing">The native part of Coroom (libcoroom_android.so) is missing for this phone. Install a complete package of the app.</string>
+    <string name="error_keystore">Could not open this device\'s keystore.</string>
+    <string name="error_bridge_not_ready">Coroom is still starting; try again in a moment.</string>
+    <string name="error_bridge_call">The native part of Coroom failed.</string>
+    <string name="error_bridge_answer">The native part of Coroom sent an answer the app does not understand. Update the app.</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_friends">Friends</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="message_friend_requested">%1$s wants to add you as a friend</string>
+    <string name="message_join_declined">%1$s cannot let you in right now</string>
+    <string name="message_join_request_offline">No connection to the server to ask to join; try again in a moment.</string>
+    <string name="message_asked_to_join">You asked %1$s to join: you will get in as soon as they accept.</string>
+    <string name="message_invalid_code">A room code has 6 letters and numbers, like K7Q2MZ.</string>
+    <string name="message_notifications_denied">Without notification permission Coroom cannot alert you. You can grant it in the system settings.</string>
+
+    <string name="notification_channel_invitations">Room invitations</string>
+    <string name="notification_channel_invitations_description">When a friend invites you to their room</string>
+    <string name="notification_invited_title">%1$s invites you to their room</string>
+    <string name="notification_invited_text">Room %1$s · tap to join</string>
+    <string name="time_days_ago">%1$d d ago</string>
+</resources>

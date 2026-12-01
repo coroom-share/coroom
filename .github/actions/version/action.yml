@@ -1,0 +1,18 @@
+name: Stamp the release in AppStream
+description: Writes the workspace version and today's date into the metainfo release entry before packaging.
+outputs:
+  version:
+    description: The workspace version
+    value: ${{ steps.stamp.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: stamp
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=$(scripts/release.sh version)
+        meta=packaging/flatpak/io.github.coroom_share.coroom.metainfo.xml
+        sed -i -E "0,/<release version=\"[^\"]+\" date=\"[^\"]+\">/s//<release version=\"$version\" date=\"$(date -u +%F)\">/; 0,/releases\/tag\/v[0-9][^\"<]*/s//releases\/tag\/v$version/" "$meta"
+        grep -q "<release version=\"$version\"" "$meta"
+        echo "version=$version" >> "$GITHUB_OUTPUT"

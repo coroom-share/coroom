@@ -1,0 +1,11 @@
+pub mod account;
+pub mod chat;
+pub mod diagnostics;
+pub mod friends;
+pub mod guest;
+#[path = "home_page/mod.rs"]
+pub mod home;
+pub mod host;
+pub mod login;
+pub mod settings;
+pub mod updates;

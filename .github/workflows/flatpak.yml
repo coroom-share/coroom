@@ -1,0 +1,79 @@
+name: Flatpak
+on:
+  workflow_call:
+    inputs:
+      signed:
+        required: false
+        type: boolean
+        default: false
+      checks:
+        description: Also run the tests (checks.yml passes true; the release does not)
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      repo:
+        description: "true when the flatpak-repo artifact holds the signed repository for GitHub Pages"
+        value: ${{ jobs.flatpak.outputs.repo }}
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Also run the tests (checks.yml passes true; the release does not)
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  flatpak:
+    name: Flatpak (x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: ${{ inputs.signed && 'release' || '' }}
+    outputs:
+      repo: ${{ steps.repo.outputs.publish == 'true' }}
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        uses: ./.github/actions/version
+      - name: Cargo sources current
+        if: inputs.checks
+        run: tools/check-locks.sh --flatpak-only
+      - uses: actions/cache@v4
+        with:
+          path: .flatpak-builder
+          key: flatpak-builder-x86_64-${{ github.sha }}
+          restore-keys: flatpak-builder-x86_64-
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          manifest-path: packaging/flatpak/io.github.coroom_share.coroom.yml
+          branch: stable
+          build-bundle: false
+          cache: true
+          restore-cache: false
+          save-cache: false
+          upload-artifact: false
+      - name: Repository and bundle
+        id: repo
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          COROOM_FLATPAK_RELEASE: ${{ inputs.signed }}
+          COROOM_FLATPAK_GPG_KEY: ${{ inputs.signed && secrets.COROOM_FLATPAK_GPG_KEY || '' }}
+        run: tools/flatpak-repo.sh repo "coroom-$VERSION-x86_64.flatpak" site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flatpak
+          path: |
+            coroom-${{ steps.version.outputs.version }}-x86_64.flatpak
+            coroom.gpg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: steps.repo.outputs.publish == 'true'
+        with:
+          name: flatpak-repo
+          path: site
+          if-no-files-found: error
+          retention-days: 7

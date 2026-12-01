@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Welcome to Coroom</string>
+    <string name="login_intro">Connect to your group\'s server. Its admin gives you the address.</string>
+    <string name="login_session_lost_title">Sign in again</string>
+    <string name="login_session_lost_body">The key this phone used to store your session is gone (this happens when restoring a backup or clearing security data). Your account is unchanged: just sign in again.</string>
+    <string name="login_server">Server address</string>
+    <string name="login_server_placeholder">https://coroom.example.com</string>
+    <string name="login_server_hint">For example, https://coroom.example.com</string>
+    <string name="login_server_ok">Server checked</string>
+    <string name="login_probing">Checking the server…</string>
+    <string name="login_probe_ok">%1$s %2$s: direct connections and the relay will work from this network.</string>
+    <string name="login_probe_tcp_only">UDP does not get through from this network: signaling will use TCP and direct connections may not work.</string>
+    <string name="login_probe_no_udp_server">The server is not reachable over UDP from the internet: the relay may fail outside this network.</string>
+    <string name="login_probe_failed">Could not connect: %1$s.</string>
+    <string name="login_error_url">Enter the server address, for example https://coroom.example.com</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_new">New password</string>
+    <string name="login_password_hint">At least 12 characters.</string>
+    <string name="login_password_repeat">Repeat the password</string>
+    <string name="login_invitation">Invitation code</string>
+    <string name="login_invitation_hint">The single-use code the server admin gave you.</string>
+    <string name="login_display_name">Display name</string>
+    <string name="login_display_name_hint">What your friends see; if left empty, your username.</string>
+    <string name="login_error_title">Could not sign in</string>
+    <string name="login_error_password_short">The new password needs at least 12 characters.</string>
+    <string name="login_error_password_mismatch">The passwords do not match.</string>
+    <string name="login_sign_in">Sign in</string>
+    <string name="login_signing_in">Signing in…</string>
+    <string name="login_create_account">Create account</string>
+    <string name="login_creating">Creating account…</string>
+    <string name="login_have_invitation">I have an invitation code</string>
+    <string name="login_have_account">I already have an account</string>
+    <string name="trust_title">Do you trust this certificate?</string>
+    <string name="trust_title_trusted">Certificate trusted</string>
+    <string name="trust_title_rejected">Do not connect</string>
+    <string name="trust_body">This is your first time connecting. Compare this fingerprint with the one the server admin gives you.</string>
+    <string name="trust_body_trusted">Coroom will remember this fingerprint and warn you if the server changes its certificate.</string>
+    <string name="trust_body_rejected">If the fingerprint does not match, someone could be impersonating the server. Tell the server admin.</string>
+    <string name="trust_reason">Reason: %1$s</string>
+    <string name="trust_reject">It does not match</string>
+    <string name="trust_accept">It matches, trust it</string>
+    <string name="trust_accept_anyway">It does match, trust it</string>
+</resources>

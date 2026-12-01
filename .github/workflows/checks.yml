@@ -1,0 +1,179 @@
+name: Checks
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      base: ${{ steps.base.outputs.base }}
+      rust: ${{ steps.changes.outputs.rust }}
+      android: ${{ steps.changes.outputs.android }}
+      flatpak: ${{ steps.changes.outputs.flatpak }}
+      windows: ${{ steps.changes.outputs.windows }}
+      driver: ${{ steps.changes.outputs.driver }}
+      shards: ${{ steps.shards.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: base
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=${PR_BASE:-}
+          git cat-file -e "$base^{commit}" 2>/dev/null || base=
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+      - run: scripts/release.sh check "${{ steps.base.outputs.base }}"
+      - id: changes
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && steps.base.outputs.base || '' }}
+        run: scripts/changes.sh "$BASE" | tee -a "$GITHUB_OUTPUT"
+      - id: shards
+        run: echo "shards=$(scripts/test-shards.sh json)" >> "$GITHUB_OUTPUT"
+  actionlint:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+  static:
+    name: Static checks
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE: ${{ github.event_name == 'pull_request' && needs.version.outputs.base || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/rust
+        with:
+          components: rustfmt
+          native: "false"
+      - name: Format
+        run: cargo fmt --all --check
+      - name: File length
+        run: scripts/file-length.sh ${BASE:+--changed "$BASE"}
+      - name: No comments
+        run: scripts/no-comments.sh ${BASE:+--changed "$BASE"}
+      - name: Public items in the specs
+        run: scripts/specs.sh
+      - name: Every package in a shard
+        run: scripts/test-shards.sh check
+      - name: Shellcheck
+        run: git ls-files -z '*.sh' .githooks | xargs -0 shellcheck
+      - name: Translations
+        run: scripts/translations.sh
+      - name: Locks current
+        run: tools/check-locks.sh
+      - name: Dependencies and licenses
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+  clippy:
+    name: Clippy (${{ matrix.os }})
+    needs: version
+    if: needs.version.outputs.rust == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/rust
+        with:
+          components: clippy
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+  tests:
+    name: Tests ${{ matrix.shard }} (${{ matrix.os }})
+    needs: version
+    if: needs.version.outputs.rust == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+        shard: ${{ fromJSON(needs.version.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/rust
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: nextest@0.9.148
+      - name: Shard ${{ matrix.shard }}
+        shell: bash
+        env:
+          COROOM_TIMING_REPORT: ${{ runner.temp }}/timing.txt
+        run: scripts/test-shards.sh run ${{ matrix.shard }}
+      - name: Network emulation
+        if: runner.os == 'Linux' && matrix.shard == '2'
+        continue-on-error: true
+        env:
+          COROOM_TIMING_REPORT: ${{ runner.temp }}/timing.txt
+        run: scripts/test-shards.sh netem
+      - name: Timing warnings
+        if: always()
+        shell: bash
+        run: tools/timing-report.sh "$(cygpath -u "$RUNNER_TEMP" 2>/dev/null || echo "$RUNNER_TEMP")/timing.txt"
+  android:
+    name: Android
+    needs: version
+    if: needs.version.outputs.android == 'true'
+    uses: ./.github/workflows/android.yml
+    with:
+      checks: true
+  flatpak:
+    name: Flatpak
+    needs: version
+    if: needs.version.outputs.flatpak == 'true'
+    uses: ./.github/workflows/flatpak.yml
+    with:
+      checks: true
+  powershell:
+    name: PowerShell lint
+    needs: version
+    if: needs.version.outputs.windows == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Scope CurrentUser -Force
+          $issues = Invoke-ScriptAnalyzer -Path packaging/windows/install.ps1 -Severity Warning, Error -ExcludeRule PSAvoidUsingWriteHost
+          $issues | Format-Table -AutoSize
+          if ($issues) {
+            throw "PSScriptAnalyzer: $(@($issues).Count) issues"
+          }
+  windows:
+    name: Windows packages
+    needs: version
+    if: needs.version.outputs.windows == 'true'
+    uses: ./.github/workflows/windows.yml
+    with:
+      checks: true
+  driver:
+    name: Virtual gamepad driver
+    needs: version
+    if: needs.version.outputs.driver == 'true'
+    uses: ./.github/workflows/driver.yml
+    with:
+      checks: true

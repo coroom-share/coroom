@@ -1,0 +1,77 @@
+id: io.github.coroom_share.coroom
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+  - org.freedesktop.Sdk.Extension.llvm22
+command: coroom
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  - --share=network
+  - --filesystem=xdg-run/pipewire-0
+  - --device=all
+  - --filesystem=xdg-run/coroom-vhci
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm22/bin
+  prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/doc
+  - /share/man
+  - '*.a'
+modules:
+  - name: coroom
+    buildsystem: simple
+    build-options:
+      cflags-override: true
+      cxxflags-override: true
+      env:
+        CARGO_HOME: /run/build/coroom/cargo
+        CARGO_NET_OFFLINE: 'true'
+        FFMPEG_INCLUDE_DIR: /usr/include
+        FFMPEG_LIBS_DIR: /usr/lib/x86_64-linux-gnu
+        FFMPEG_LINK_MODE: dynamic
+        FFMPEG_BINDING_PATH: /run/build/coroom/packaging/flatpak/ffmpeg-binding.rs
+        LIBCLANG_PATH: /usr/lib/sdk/llvm22/lib
+        MESON_PACKAGE_CACHE_DIR: /run/build/coroom/meson-packagecache
+        PKG_CONFIG: /run/build/coroom/packaging/flatpak/pkg-config-without-abseil
+    build-commands:
+      - |
+        set -eu
+        target=target
+        if [ -d /run/ccache ]; then target=/run/ccache/cargo-target; fi
+        cargo --offline build --release --locked -p coroom -p coroom-vhci-attach \
+          --target-dir "$target" --message-format=json-render-diagnostics > cargo-messages.json
+        python3 tools/prune-cargo-target.py "$target/release" cargo-messages.json
+        install -Dm755 "$target/release/coroom" /app/bin/coroom
+        install -Dm755 "$target/release/coroom-vhci-attach" /app/libexec/coroom-vhci-attach
+        install -Dm755 tools/setup-vhci.sh /app/share/coroom/setup-vhci.sh
+      - install -Dm644 packaging/flatpak/io.github.coroom_share.coroom.desktop
+        /app/share/applications/io.github.coroom_share.coroom.desktop
+      - install -Dm644 packaging/flatpak/io.github.coroom_share.coroom.metainfo.xml
+        /app/share/metainfo/io.github.coroom_share.coroom.metainfo.xml
+      - install -Dm644 packaging/icons/coroom.svg
+        /app/share/icons/hicolor/scalable/apps/io.github.coroom_share.coroom.svg
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - target
+          - third_party
+          - packaging/msix
+          - deploy
+      - cargo-sources.json
+      - type: file
+        url: https://github.com/abseil/abseil-cpp/releases/download/20240722.0/abseil-cpp-20240722.0.tar.gz
+        sha256: f50e5ac311a81382da7fa75b97310e4b9006474f9560ac46f54a9967f07d4ae3
+        dest: meson-packagecache
+      - type: file
+        url: https://github.com/mesonbuild/wrapdb/releases/download/abseil-cpp_20240722.0-3/abseil-cpp_20240722.0-3_patch.zip
+        sha256: 12dd8df1488a314c53e3751abd2750cf233b830651d168b6a9f15e7d0cf71f7b
+        dest: meson-packagecache

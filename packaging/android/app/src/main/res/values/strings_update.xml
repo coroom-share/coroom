@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_news">What\'s new</string>
+    <string name="update_restart">Install now</string>
+    <string name="update_close_room">Leave the room to install it</string>
+    <string name="update_see">See the new version</string>
+    <string name="update_available">A new version of Coroom is available: %1$s (you have %2$s).</string>
+    <string name="update_ready_title">Coroom %1$s is ready to install</string>
+    <string name="update_ready_body">You have %1$s. Android will ask you to confirm the installation; when it finishes, open Coroom again.</string>
+    <string name="update_ready_room">You can install it when you leave the room.</string>
+    <string name="update_failed_title">Could not download Coroom %1$s</string>
+    <string name="update_failed_body">%1$s. It will retry on the next check.</string>
+    <string name="update_section">Updates</string>
+    <string name="update_status_title">New version</string>
+    <string name="update_up_to_date">You have the latest version. Last check: %1$s.</string>
+    <string name="update_never_checked">Asks the project\'s releases on GitHub, without sending anything about you.</string>
+    <string name="update_checking">Checking the GitHub releases…</string>
+    <string name="update_checking_button">Checking…</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_check_failed">The last check failed: %1$s.</string>
+    <string name="update_downloading">Downloading Coroom %1$s · %2$d%% of %3$d MB</string>
+    <string name="update_downloading_no_size">Downloading Coroom %1$s · %2$d%%</string>
+    <string name="update_paused">Download of Coroom %1$s paused while a room is open (%2$d%%).</string>
+    <string name="update_paused_metered">Download of Coroom %1$s paused until there is an unmetered network (%2$d%%).</string>
+    <string name="update_ready_about">Coroom %1$s is ready to install.</string>
+    <string name="update_failed_about">Could not download Coroom %1$s: %2$s. It will retry on the next check.</string>
+    <string name="update_notice_about">A new version is available: %1$s (you have %2$s).</string>
+    <string name="update_auto">Update automatically</string>
+    <string name="update_auto_body">Downloads new versions from GitHub and installs when you ask. It never downloads while a room is open, nor on its own over a metered network.</string>
+    <string name="update_check">Check for new versions</string>
+    <string name="update_check_body">When Coroom opens and then at this interval. When off, GitHub is never contacted.</string>
+    <string name="update_daily">Once a day</string>
+    <string name="update_weekly">Once a week</string>
+    <string name="update_unknown_sources_title">Allow Coroom to update itself</string>
+    <string name="update_unknown_sources_body">To install the new version, Android asks you to allow “Install unknown apps” for Coroom. You only turn it on once: Coroom only installs the APKs from its GitHub releases after checking their SHA-256, and Android asks you before each installation.</string>
+    <string name="update_unknown_sources_open">Open settings</string>
+    <string name="update_unknown_sources_later">Not now</string>
+    <string name="update_install_failed">Could not install the new version: %1$s</string>
+    <string name="update_install_failed_unknown">Could not install the new version.</string>
+    <string name="update_other_signature">the release APK is signed with a different key than this app (a custom or debug build); install it by hand from the release page</string>
+    <string name="update_confirm_title">The new version of Coroom is ready</string>
+    <string name="update_confirm_text">Tap to confirm the installation.</string>
+    <string name="update_confirm_later">Android needs you to confirm the installation while Coroom is open; tap “Install now” again</string>
+    <string name="notification_channel_updates">New version</string>
+
+    <string name="protocol_client_older_title">Your Coroom is older than the server</string>
+    <string name="protocol_client_older_body">%1$s uses protocol %2$d; your app uses %3$d. Update to connect.</string>
+    <string name="protocol_server_older_title">The server needs an update</string>
+    <string name="protocol_server_older_body">%1$s uses protocol %2$d; your app uses %3$d. Ask the server admin to update it; until then you cannot connect to it.</string>
+    <string name="protocol_update_restart">Install now</string>
+    <string name="protocol_download_update">Download and update</string>
+    <string name="protocol_percent">%1$d%%</string>
+</resources>

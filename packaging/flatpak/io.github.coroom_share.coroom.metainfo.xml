@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.coroom_share.coroom</id>
+  <name>Coroom</name>
+  <summary>Play remotely with your friends</summary>
+  <summary xml:lang="es">Juega en remoto con tus amigos</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.coroom_share">
+    <name>The Coroom project</name>
+    <name xml:lang="es">Proyecto Coroom</name>
+  </developer>
+  <description>
+    <p>
+      Coroom shares a game's screen with your friends so they can play with you as if they were on
+      the same couch: video, game audio and voice travel with very low latency and end-to-end
+      encryption, and guests control the game with their own keyboard, mouse or gamepad.
+    </p>
+    <p>
+      It works with your own Coroom server, which only ever sees encrypted data. What you can do:
+    </p>
+    <ul>
+      <li>Share a monitor or a window through the desktop portal, with the game audio</li>
+      <li>Join a friend's room with a code or their invitation</li>
+      <li>See the connection quality before joining, and reconnect by itself if the network drops</li>
+      <li>Give each guest keyboard and mouse or a virtual gamepad, and talk in the room</li>
+      <li>Hardware AV1, HEVC or H.264 video, with 4:4:4, 120 fps and HDR when the machine supports it</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.coroom_share.coroom.desktop</launchable>
+  <provides>
+    <binary>coroom</binary>
+  </provides>
+  <url type="homepage">https://github.com/coroom-share/coroom</url>
+  <url type="bugtracker">https://github.com/coroom-share/coroom/issues</url>
+  <url type="vcs-browser">https://github.com/coroom-share/coroom</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#99c1f1</color>
+    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+  </branding>
+  <categories>
+    <category>Network</category>
+    <category>RemoteAccess</category>
+  </categories>
+  <keywords>
+    <keyword>remote play</keyword>
+    <keyword>screen sharing</keyword>
+    <keyword>gamepad</keyword>
+    <keyword xml:lang="es">juego remoto</keyword>
+    <keyword xml:lang="es">compartir pantalla</keyword>
+    <keyword xml:lang="es">mando</keyword>
+  </keywords>
+  <requires>
+    <display_length compare="ge">760</display_length>
+    <internet>always</internet>
+  </requires>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>gamepad</control>
+  </recommends>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-audio">intense</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="1.0.0" date="2026-10-12">
+      <url type="details">https://github.com/coroom-share/coroom/releases/tag/v1.0.0</url>
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

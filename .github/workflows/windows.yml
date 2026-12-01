@@ -1,0 +1,87 @@
+name: Windows packages
+on:
+  workflow_call:
+    inputs:
+      signed:
+        required: false
+        type: boolean
+        default: false
+      checks:
+        description: Also run the tests (checks.yml passes true; the release does not)
+        required: false
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Also run the tests (checks.yml passes true; the release does not)
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  msix:
+    name: MSIX and zip
+    runs-on: windows-latest
+    timeout-minutes: 40
+    environment: ${{ inputs.signed && 'release' || '' }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        run: echo "VERSION=$(scripts/release.sh version)" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/rust
+      - name: MSIX and zip (test certificate)
+        if: ${{ !inputs.signed }}
+        run: ./packaging/msix/build.ps1 -TestCertificate
+      - name: MSIX and zip (signed)
+        if: inputs.signed
+        env:
+          COROOM_MSIX_CERT: ${{ secrets.COROOM_MSIX_CERT }}
+          COROOM_MSIX_CERT_PASSWORD: ${{ secrets.COROOM_MSIX_CERT_PASSWORD }}
+        run: |
+          if (-not $env:COROOM_MSIX_CERT -or -not $env:COROOM_MSIX_CERT_PASSWORD) {
+            throw 'A signed MSIX needs COROOM_MSIX_CERT and COROOM_MSIX_CERT_PASSWORD in the release environment'
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP 'coroom.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:COROOM_MSIX_CERT))
+          try {
+            ./packaging/msix/build.ps1 -CertificatePath $pfx
+          }
+          finally {
+            Remove-Item $pfx -Force
+          }
+      - name: Install, update and uninstall with the installer
+        if: inputs.checks
+        run: |
+          $name = "coroom-$env:VERSION-windows-x64.zip"
+          $hash = (Get-FileHash "dist/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content dist/SHA256SUMS "$hash  $name"
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Coroom\coroom.exe'
+          foreach ($run in 1, 2) {
+            ./dist/coroom-install.ps1 -Zip "dist/$name"
+            $out = & $exe --version
+            if ($LASTEXITCODE -ne 0 -or "$out" -notmatch [regex]::Escape($env:VERSION)) {
+              throw "coroom --version printed '$out'"
+            }
+          }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Coroom.lnk'))) {
+            throw 'No Start menu shortcut'
+          }
+          $uninstall = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Coroom').UninstallString
+          cmd /c $uninstall
+          if (Test-Path $exe) {
+            throw 'Uninstall left the app in place'
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            dist/coroom-${{ env.VERSION }}-x64.msix
+            dist/coroom-${{ env.VERSION }}-windows-x64.zip
+            dist/coroom-install.ps1
+            dist/coroom.cer
+          if-no-files-found: error

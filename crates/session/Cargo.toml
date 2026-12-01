@@ -1,0 +1,38 @@
+[package]
+name = "coroom-session"
+description = "coroom session state machines (host and guest), permissions and clock."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+mediacodec = ["coroom-codec/mediacodec"]
+aaudio = ["coroom-audio/aaudio"]
+
+[dependencies]
+bytes.workspace = true
+coroom-audio.workspace = true
+coroom-capture.workspace = true
+coroom-input.workspace = true
+coroom-transport.workspace = true
+crossbeam-channel.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "time", "sync", "macros"] }
+tracing.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+coroom-codec = { workspace = true, features = ["ffmpeg"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+coroom-codec.workspace = true
+
+[dev-dependencies]
+coroom-testkit.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Coroom · Administration</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='background' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='#62a0ea'/%3E%3Cstop offset='1' stop-color='#1a5fb4'/%3E%3C/linearGradient%3E%3ClinearGradient id='border' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='#1c71d8'/%3E%3Cstop offset='1' stop-color='#173f75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='8' y='14' width='112' height='106' rx='26' fill='url(#border)'/%3E%3Crect x='8' y='8' width='112' height='106' rx='26' fill='url(#background)'/%3E%3Ccircle cx='49' cy='61' r='24' fill='none' stroke='#ffffff' stroke-width='10'/%3E%3Ccircle cx='79' cy='61' r='24' fill='none' stroke='#99c1f1' stroke-width='10'/%3E%3Cpath d='M 53.17 37.36 A 24 24 0 0 1 70.25 45.6' fill='none' stroke='#ffffff' stroke-width='10'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/admin/admin-views.css">
+  <script src="/admin/admin.js" defer></script>
+  <script src="/admin/admin-users.js" defer></script>
+  <script src="/admin/admin-panels.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Skip to content</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div><strong>coroom</strong> <span class="host" id="server-host">server</span></div>
+      <span class="badge" id="server-version" title="Server version">—</span>
+    </div>
+    <div class="session" id="session" hidden><span id="session-user"></span>
+      <button type="button" class="ghost" id="logout">Log out</button></div>
+  </header>
+  <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+  <main class="card narrow" id="view-setup" hidden>
+    <h1>Welcome to your coroom server</h1>
+    <p class="lead">There is no administrator yet. Create the account you will use to manage users,
+      invitations and the relay. This can only be done once.</p>
+    <form id="setup-form" novalidate>
+      <label>Username
+        <input name="username" autocomplete="username" required minlength="3" maxlength="32"
+               pattern="[A-Za-z0-9._\-]{3,32}" placeholder="admin">
+        <small>3 to 32 characters: letters, digits, “.”, “-” and “_”.</small>
+      </label>
+      <label><span>Display name <span class="optional">(optional)</span></span>
+        <input name="display_name" autocomplete="name" maxlength="64"></label>
+      <label>Password
+        <input name="password" type="password" autocomplete="new-password" required minlength="12">
+        <small>At least 12 characters.</small>
+      </label>
+      <label>Repeat the password
+        <input name="password2" type="password" autocomplete="new-password" required minlength="12"></label>
+      <p class="error" role="alert" hidden></p>
+      <button type="submit" class="primary">Create administrator</button>
+    </form>
+  </main>
+  <main class="card narrow" id="view-login" hidden>
+    <h1>Administration</h1>
+    <p class="lead">Log in with an administrator account.</p>
+    <form id="login-form" novalidate>
+      <label>Username <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="error" role="alert" hidden></p>
+      <button type="submit" class="primary">Log in</button>
+    </form>
+    <p class="hint">Players do not log in here: they log in from the app with
+      <code>coroom login</code>.</p>
+  </main>
+  <div class="layout" id="view-app" hidden>
+    <nav class="sidebar" aria-label="Sections">
+      <button type="button" data-section="users" aria-current="page"><span class="icon users" aria-hidden="true"></span>Users</button>
+      <button type="button" data-section="invitations"><span class="icon ticket" aria-hidden="true"></span>Invitations</button>
+      <button type="button" data-section="usage"><span class="icon chart" aria-hidden="true"></span>Relay usage</button>
+      <button type="button" data-section="rooms"><span class="icon rooms" aria-hidden="true"></span>Active rooms</button>
+      <button type="button" data-section="settings"><span class="icon gear" aria-hidden="true"></span>Settings</button>
+    </nav>
+    <main id="principal" class="content" tabindex="-1">
+      <section id="section-users" data-title="Users">
+        <div class="section-head"><h1>Users</h1>
+          <p>Server accounts. Disabling an account closes its sessions immediately.</p>
+        </div>
+        <details class="card form-card" id="new-user">
+          <summary>New user</summary>
+          <form id="user-form" class="grid-form" novalidate>
+            <label>Username
+              <input name="username" required minlength="3" maxlength="32"
+                     pattern="[A-Za-z0-9._\-]{3,32}" autocomplete="off"></label>
+            <label><span>Display name <span class="optional">(optional)</span></span>
+              <input name="display_name" maxlength="64" autocomplete="off"></label>
+            <label>Initial password
+              <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+            <label class="check"><input name="is_admin" type="checkbox"> Administrator</label>
+            <p class="error" role="alert" hidden></p>
+            <div class="actions"><button type="submit" class="primary">Create user</button></div>
+          </form>
+        </details>
+        <div class="card table-card"><table>
+            <thead><tr>
+              <th scope="col">User</th><th scope="col">Role</th><th scope="col">Status</th>
+              <th scope="col" class="num">Devices</th><th scope="col">Last seen</th>
+              <th scope="col"><span class="sr">Actions</span></th>
+            </tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+          <p class="empty" id="users-empty" hidden>There are no users.</p>
+        </div>
+      </section>
+      <section id="section-invitations" data-title="Invitations" hidden>
+        <div class="section-head"><h1>Invitation codes</h1>
+          <p>Each code works only once: whoever redeems it picks their name and password with
+            <code>coroom login --invitation CODE</code>.</p>
+        </div>
+        <div class="card form-card">
+          <form id="invitation-form" class="grid-form inline" novalidate>
+            <label><span>For whom <span class="optional">(note)</span></span>
+              <input name="note" maxlength="120" placeholder="Ana, from the Thursday group" autocomplete="off"></label>
+            <label>Valid for
+              <select name="hours"><option value="24">24 hours</option><option value="72" selected>3 days</option>
+                <option value="168">7 days</option><option value="720">30 days</option></select></label>
+            <div class="actions"><button type="submit" class="primary">Create code</button></div>
+            <p class="error" role="alert" hidden></p>
+          </form>
+          <div class="created" id="created-code" hidden>
+            <p>New code; copy it now, it will not be shown again:</p>
+            <div class="code-row"><code id="created-value"></code>
+              <button type="button" id="copy-code">Copy</button></div>
+          </div>
+        </div>
+        <div class="card table-card"><table>
+            <thead><tr>
+              <th scope="col">Code</th><th scope="col">Note</th><th scope="col">Status</th>
+              <th scope="col">Expires</th><th scope="col">Redeemed by</th>
+              <th scope="col"><span class="sr">Actions</span></th>
+            </tr></thead>
+            <tbody id="invitations-body"></tbody>
+          </table>
+          <p class="empty" id="invitations-empty" hidden>You have not created any codes yet.</p>
+        </div>
+      </section>
+      <section id="section-usage" data-title="Relay usage" hidden>
+        <div class="section-head"><h1>Relay usage</h1>
+          <p>Bytes the relay forwarded in each host's rooms. Amounts only: the content is
+            end-to-end encrypted.</p>
+        </div>
+        <div class="toolbar">
+          <label>Month <select id="usage-month"></select></label>
+          <div class="stat"><span>Total</span><strong id="usage-total">—</strong></div>
+          <div class="stat"><span>Quota per user</span><strong id="usage-quota">—</strong></div>
+        </div>
+        <div class="card table-card"><table>
+            <thead><tr><th scope="col">User</th><th scope="col">Usage</th><th scope="col" class="num">Bytes</th></tr></thead>
+            <tbody id="usage-body"></tbody>
+          </table>
+          <p class="empty" id="usage-empty" hidden>Nobody has used the relay this month.</p>
+        </div>
+      </section>
+      <section id="section-rooms" data-title="Active rooms" hidden>
+        <div class="section-head"><h1>Active rooms</h1>
+          <p>Counts only: the server does not know what is being played or who is talking. Refreshes
+            every 5 seconds.</p>
+        </div>
+        <div class="toolbar">
+          <div class="stat"><span>Rooms</span><strong id="rooms-count">0</strong></div>
+          <div class="stat"><span>Through the relay</span><strong id="rooms-relayed">0</strong></div>
+          <div class="stat"><span>Guests</span><strong id="rooms-guests">0</strong></div>
+        </div>
+        <div class="card table-card"><table>
+            <thead><tr>
+              <th scope="col">Room</th><th scope="col" class="num">Guests</th><th scope="col">Relay</th>
+              <th scope="col" class="num">Bytes forwarded</th><th scope="col" class="num">Dropped by the limit</th>
+            </tr></thead>
+            <tbody id="rooms-body"></tbody>
+          </table>
+          <p class="empty" id="rooms-empty" hidden>There are no open rooms right now.</p>
+        </div>
+      </section>
+      <section id="section-settings" data-title="Settings" hidden>
+        <div class="section-head"><h1>Settings</h1>
+          <p>Read only: change them with the <code>COROOM_*</code> variables in the
+            <code>.env</code> file and restart the server.</p>
+        </div>
+        <div class="card"><dl class="settings" id="settings-list"></dl></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="password-dialog" aria-labelledby="password-title">
+    <form id="password-form" method="dialog" novalidate>
+      <h2 id="password-title">Reset password</h2>
+      <input type="text" name="username" autocomplete="username" hidden>
+      <p>The account <strong id="password-user"></strong> will get this password and all its
+        sessions will be closed.</p>
+      <label>New password
+        <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+      <p class="error" role="alert" hidden></p>
+      <div class="actions"><button type="button" class="ghost" id="password-cancel">Cancel</button>
+        <button type="submit" class="primary">Change</button></div>
+    </form>
+  </dialog>
+  <noscript><p class="card narrow">Administration needs JavaScript.</p></noscript>
+</body>
+</html>

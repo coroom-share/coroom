@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_account_button">%1$s\'s account</string>
+    <string name="home_greeting">Hi, %1$s</string>
+    <string name="home_server_online">Connected to %1$s</string>
+    <string name="home_server_connecting">Connecting to %1$s…</string>
+    <string name="home_server_offline">No connection to %1$s: Coroom keeps retrying on its own</string>
+    <string name="home_join_title">Join a room</string>
+    <string name="home_join_code">Room code</string>
+    <string name="home_join_placeholder">K7Q 2MZ</string>
+    <string name="home_join_hint">Six letters and numbers. The person who opened the room gives it to you.</string>
+    <string name="home_invitations">Invitations</string>
+    <string name="home_invitations_empty">No invitations yet. When a friend invites you to their room, it will show up here.</string>
+    <string name="home_invitation_title">%1$s invites you</string>
+    <string name="home_own_room_title">Your room on %1$s</string>
+    <string name="room_live">Live</string>
+    <string name="home_friends_online">Friends online</string>
+    <string name="home_friends_online_empty">None of your friends are online right now.</string>
+    <string name="home_friends_none_body">Add your friends by their Coroom username to see who is online here and join their rooms.</string>
+    <string name="home_offline_title">No connection to the server</string>
+    <string name="home_offline_body">Coroom cannot tell who is online. It keeps retrying on its own; meanwhile you can join with a code.</string>
+    <string name="home_pad_hint">Controller connected: %1$s. In the room it shows up as an Xbox controller, with rumble.</string>
+    <string name="home_pad_hint_no_rumble">Controller connected: %1$s. In the room it shows up as an Xbox controller.</string>
+</resources>

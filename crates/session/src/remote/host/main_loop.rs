@@ -1,0 +1,64 @@
+use std::sync::atomic::Ordering;
+use std::time::{Duration, Instant};
+
+use coroom_transport::nat::MappingReport;
+use coroom_transport::signal::SignalClient;
+use tokio::sync::{mpsc, oneshot};
+
+use super::network;
+use super::room::Room;
+use super::stall::{CAPTURE_STALL, CaptureStall};
+use crate::SessionError;
+use crate::remote::SessionWarning;
+use crate::remote::{Command, SessionEvent, mapping_report};
+
+pub(super) async fn main_loop(
+    room: &mut Room,
+    signal: &mut SignalClient,
+    commands: &mut mpsc::UnboundedReceiver<Command>,
+    mut mapping_rx: Option<oneshot::Receiver<MappingReport>>,
+    observed: std::net::SocketAddr,
+) -> Result<(), SessionError> {
+    let ctx = std::sync::Arc::clone(&room.ctx);
+    let core = &ctx.core;
+    let mut tick = tokio::time::interval(Duration::from_millis(200));
+    let mut stall = CaptureStall::default();
+    loop {
+        tokio::select! {
+            report = mapping_report(&mut mapping_rx) => {
+                mapping_rx = None;
+                if let Some(report) = report {
+                    room.announce_mapping(&report, observed).await?;
+                }
+            }
+            message = signal.next_event() => match message {
+                Ok(Some(message)) => room.on_signal(message).await?,
+                Ok(None) => {
+                    return Err(SessionError::Network("the server closed the signalling".into()));
+                }
+                Err(err) => return Err(network("signalling")(err)),
+            },
+            command = commands.recv() => {
+                if let Some(result) = room.on_command(command).await {
+                    return result;
+                }
+            }
+            _ = tick.tick() => {
+                if core.shared.stopping() {
+                    return Ok(());
+                }
+                if core.shared.take_source_lost() {
+                    core.emit(SessionEvent::SourceLost);
+                }
+                ctx.announce_sharing();
+                let captured = core.shared.counters.captured.load(Ordering::Relaxed);
+                if stall.check(captured, core.shared.sharing(), Instant::now()) {
+                    core.warn(SessionWarning::CaptureStalled {
+                        secs: CAPTURE_STALL.as_secs(),
+                    });
+                }
+            }
+        }
+        room.check_moved();
+    }
+}

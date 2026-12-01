@@ -1,0 +1,17 @@
+[package]
+name = "coroom-vhci-attach"
+description = "Linux host helper: attaches the gamepads coroom presents as virtual USB to vhci-hcd."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "coroom-vhci-attach"
+path = "src/main.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["net"] }
+
+[lints]
+workspace = true

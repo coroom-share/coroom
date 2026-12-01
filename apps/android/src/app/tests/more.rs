@@ -1,0 +1,105 @@
+use super::*;
+
+#[test]
+fn room_settings_are_kept_and_room_calls_need_a_room() {
+    let (_dir, app) = app();
+    assert_eq!(
+        call(&app, "set_touch_mode", r#"{"mode": "direct"}"#),
+        json!({ "ok": null })
+    );
+    assert!(
+        call(&app, "set_touch_mode", r#"{"mode": "otro"}"#)
+            .get("error")
+            .is_some()
+    );
+    assert_eq!(
+        call(&app, "set_game_volume", r#"{"percent": 150}"#),
+        json!({ "ok": null })
+    );
+    assert_eq!(
+        call(&app, "set_join_muted", r#"{"muted": true}"#),
+        json!({ "ok": null })
+    );
+    assert_eq!(
+        call(&app, "set_mic_muted", r#"{"muted": true}"#),
+        json!({ "error": crate::sentence::Sentence::logged("error_unknown") })
+    );
+    assert_eq!(
+        call(&app, "set_video_paused", r#"{"paused": true}"#),
+        json!({ "error": crate::sentence::Sentence::logged("error_unknown") })
+    );
+    assert_eq!(call(&app, "stats", ""), json!({ "ok": null }));
+    assert!(
+        call(&app, "join", r#"{"code": "  "}"#)
+            .get("error")
+            .is_some()
+    );
+    let decoders = r#"{"decoders": [{"name": "c2.ejemplo.avc.decoder", "mime": "video/avc",
+        "hardware": true, "max_width": 1920, "max_height": 1080, "max_fps": 60}]}"#;
+    assert_eq!(call(&app, "set_decoders", decoders), json!({ "ok": 1 }));
+    let gestures = r#"{"touch_slop": 21.0, "tap_timeout_ms": 100,
+        "long_press_timeout_ms": 400, "double_tap_timeout_ms": 300}"#;
+    assert_eq!(
+        call(&app, "set_touch_config", gestures),
+        json!({ "ok": null })
+    );
+}
+
+#[test]
+fn joining_without_an_account_ends_with_the_reason() {
+    let (_dir, app) = app();
+    assert_eq!(
+        call(&app, "join", r#"{"code": "K7Q2MZ"}"#),
+        json!({ "ok": null })
+    );
+    let event = std::iter::from_fn(|| app.next_event(Duration::from_secs(10)))
+        .map(|event| serde_json::from_str::<Value>(&event).expect("json"))
+        .find(|event| event["type"] != json!("update"))
+        .expect("event");
+    assert_eq!(event["type"], json!("ended"));
+    assert!(event["error"]["id"].is_string());
+    assert!(app.guest().is_none());
+}
+
+#[test]
+fn pads_are_remembered_between_rooms() {
+    let (_dir, app) = app();
+    let key = PadKey {
+        vendor: 1,
+        product: 2,
+        name: "Example gamepad".to_owned(),
+    };
+    app.pad_added(7, key.clone());
+    app.pad_added(7, key);
+    assert_eq!(
+        call(&app, "pads", "")["ok"].as_array().map(Vec::len),
+        Some(1)
+    );
+    app.pad_removed(7);
+    assert_eq!(call(&app, "pads", ""), json!({ "ok": [] }));
+}
+
+#[test]
+fn events_queue_drops_the_oldest_when_full() {
+    let (_dir, app) = app();
+    for user in 0..(EVENT_QUEUE as u64 + 5) {
+        app.emit(UiEvent::Presence { user, online: true });
+    }
+    let first = app.next_event(Duration::ZERO).expect("event");
+    let first: Value = serde_json::from_str(&first).expect("json");
+    assert_eq!(first["user"], json!(5));
+    assert_eq!(first["type"], json!("presence"));
+}
+
+#[test]
+fn a_lobby_without_an_account_reports_offline_and_stops() {
+    let (_dir, app) = app();
+    assert_eq!(call(&app, "lobby_start", ""), json!({ "ok": null }));
+    let event = app.next_event(Duration::from_secs(10)).expect("event");
+    let event: Value = serde_json::from_str(&event).expect("json");
+    assert_eq!(
+        event,
+        json!({"type": "server_status", "online": false, "rtt_ms": null})
+    );
+    assert_eq!(call(&app, "lobby_stop", ""), json!({ "ok": null }));
+}

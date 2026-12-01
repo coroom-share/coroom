@@ -1,0 +1,141 @@
+use coroom_proto::hid::*;
+
+const GAMEPAD: &[u8] = &[
+    0x05, 0x01, 0x09, 0x05, 0xA1, 0x01, 0x05, 0x09, 0x19, 0x01, 0x29, 0x10, 0x15, 0x00, 0x25, 0x01,
+    0x75, 0x01, 0x95, 0x10, 0x81, 0x02, 0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x33, 0x09, 0x34,
+    0x16, 0x00, 0x80, 0x26, 0xFF, 0x7F, 0x75, 0x10, 0x95, 0x04, 0x81, 0x02, 0x09, 0x32, 0x09, 0x35,
+    0x15, 0x00, 0x26, 0xFF, 0x00, 0x75, 0x08, 0x95, 0x02, 0x81, 0x02, 0x09, 0x39, 0x15, 0x00, 0x25,
+    0x07, 0x75, 0x04, 0x95, 0x01, 0x81, 0x42, 0x75, 0x04, 0x95, 0x01, 0x81, 0x03, 0xC0,
+];
+
+const KEYBOARD: &[u8] = &[
+    0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00, 0x25, 0x01,
+    0x75, 0x01, 0x95, 0x08, 0x81, 0x02, 0x95, 0x06, 0x75, 0x08, 0x26, 0xFF, 0x00, 0x05, 0x07, 0x19,
+    0x00, 0x29, 0xFF, 0x81, 0x00, 0xC0,
+];
+
+#[test]
+fn a_gamepad_is_a_controller_with_its_input_size() {
+    let summary = parse(GAMEPAD).expect("descriptor");
+    assert_eq!(
+        summary.applications,
+        vec![Application { page: 1, usage: 5 }]
+    );
+    assert!(summary.has_controller());
+    assert!(!summary.has_keyboard_or_mouse());
+    assert_eq!(summary.max_input, 13);
+    assert!(summary.features.is_empty());
+    assert!(!summary.report_ids);
+}
+
+#[test]
+fn a_keyboard_is_flagged() {
+    let summary = parse(KEYBOARD).expect("descriptor");
+    assert!(summary.has_keyboard_or_mouse());
+    assert!(!summary.has_controller());
+}
+
+#[test]
+fn feature_reports_are_listed_with_their_id() {
+    let mut descriptor = vec![0x05, 0x01, 0x09, 0x05, 0xA1, 0x01];
+    descriptor.extend([0x85, 0x01, 0x75, 0x08, 0x95, 0x09, 0x81, 0x02]);
+    descriptor.extend([0x06, 0x00, 0xFF, 0x09, 0x21]);
+    descriptor.extend([0x85, 0x05, 0x95, 0x28, 0xB1, 0x02]);
+    descriptor.extend([0x85, 0x20, 0x95, 0x3F, 0xB1, 0x02]);
+    descriptor.extend([0x85, 0x02, 0x95, 0x2F, 0x91, 0x02]);
+    descriptor.push(0xC0);
+    let summary = parse(&descriptor).expect("descriptor");
+    assert!(summary.report_ids);
+    assert_eq!(summary.features, vec![(0x05, 41), (0x20, 64)]);
+    assert_eq!(summary.max_input, 10);
+    assert_eq!(summary.max_output, 48);
+    assert_eq!(summary.outputs, vec![(0x02, 48)]);
+    assert_eq!(summary.output_len(0x02), Some(48));
+    assert_eq!(summary.output_len(0x05), None, "0x05 is a feature report");
+}
+
+fn bluetooth_pad() -> Vec<u8> {
+    let mut descriptor = vec![0x05, 0x01, 0x09, 0x05, 0xA1, 0x01];
+    descriptor.extend([0x85, 0x11, 0x75, 0x08, 0x95, 0x4D, 0x81, 0x02]);
+    descriptor.extend([0x06, 0x00, 0xFF, 0x09, 0x22]);
+    descriptor.extend([0x85, 0x11, 0x95, 0x4D, 0x91, 0x02]);
+    descriptor.extend([0x85, 0x19, 0x96, 0x22, 0x02, 0x91, 0x02]);
+    descriptor.push(0xC0);
+    descriptor
+}
+
+#[test]
+fn bluetooth_pads_with_big_audio_reports_are_read() {
+    let summary = parse(&bluetooth_pad()).expect("descriptor");
+    assert!(summary.has_controller());
+    assert_eq!(summary.outputs, vec![(0x11, 78), (0x19, 547)]);
+    assert_eq!(summary.max_output, 547);
+    assert_eq!(summary.max_input, 78);
+}
+
+#[test]
+fn outputs_are_fitted_to_their_declared_size() {
+    let summary = parse(&bluetooth_pad()).expect("descriptor");
+    let mut padded = vec![0x11, 0xC0, 0x20, 0xF3];
+    padded.resize(547, 0);
+    let fitted = summary.fit_output(&padded);
+    assert_eq!(fitted.len(), 78);
+    assert_eq!(&fitted[..4], &[0x11, 0xC0, 0x20, 0xF3]);
+    assert_eq!(summary.fit_output(&[0x11, 1, 2]).len(), 78);
+    assert_eq!(summary.fit_output(&[0x11, 1, 2])[..3], [0x11, 1, 2]);
+    assert_eq!(summary.fit_output(&[0x07, 1, 2]), vec![0x07, 1, 2]);
+    assert!(summary.fit_output(&[]).is_empty());
+
+    let plain = parse(&[
+        0x05, 0x01, 0x09, 0x05, 0xA1, 0x01, 0x75, 0x08, 0x95, 0x02, 0x81, 0x02, 0x95, 0x04, 0x91,
+        0x02, 0xC0,
+    ])
+    .expect("descriptor");
+    assert_eq!(plain.outputs, vec![(0, 4)]);
+    assert_eq!(plain.output_len(0), Some(5));
+    assert_eq!(
+        plain.fit_output(&[0, 0xFF, 0x80]),
+        vec![0, 0xFF, 0x80, 0, 0]
+    );
+    assert_eq!(
+        plain.fit_output(&[0, 1, 2, 3, 4, 5, 6]),
+        vec![0, 1, 2, 3, 4]
+    );
+}
+
+#[test]
+fn a_32_bit_usage_carries_its_page() {
+    let descriptor = [
+        0x05, 0x01, 0x0B, 0x01, 0x00, 0x0C, 0x00, 0xA1, 0x01, 0x75, 0x08, 0x95, 0x01, 0x81, 0x00,
+        0xC0,
+    ];
+    let summary = parse(&descriptor).expect("descriptor");
+    assert_eq!(
+        summary.applications,
+        vec![Application {
+            page: 0x0C,
+            usage: 0x01
+        }]
+    );
+    assert!(summary.has_keyboard_or_mouse());
+}
+
+#[test]
+fn broken_descriptors_are_rejected() {
+    assert_eq!(parse(&[]), Err(HidError::Size(0)));
+    assert_eq!(
+        parse(&vec![0; MAX_DESCRIPTOR + 1]),
+        Err(HidError::Size(MAX_DESCRIPTOR + 1))
+    );
+    assert_eq!(parse(&[0x05]), Err(HidError::Truncated));
+    assert_eq!(parse(&[0xA1, 0x01]), Err(HidError::Collection));
+    assert_eq!(parse(&[0xC0]), Err(HidError::Collection));
+    assert_eq!(parse(&[0xB4]), Err(HidError::Stack));
+    assert_eq!(parse(&[0xA4; MAX_PUSH + 1]), Err(HidError::Stack));
+    assert!(parse(&[0x75, 0x08, 0x96, 0x00, 0x10, 0x81, 0x02]).is_ok());
+    assert_eq!(
+        parse(&[0x75, 0x08, 0x96, 0x01, 0x10, 0x81, 0x02]),
+        Err(HidError::ReportTooLarge)
+    );
+    assert_eq!(parse(&[0xFE, 0x05, 0x00, 0x01]), Err(HidError::Truncated));
+}

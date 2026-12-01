@@ -1,0 +1,132 @@
+name: Release
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.status.outputs.version }}
+      publish: ${{ steps.status.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: status
+        run: scripts/release.sh status | tee -a "$GITHUB_OUTPUT"
+  flatpak:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/flatpak.yml
+    with:
+      signed: true
+    secrets: inherit
+  android:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/android.yml
+    with:
+      signed: true
+    secrets: inherit
+  windows:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/windows.yml
+    with:
+      signed: true
+    secrets: inherit
+  driver:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    uses: ./.github/workflows/driver.yml
+  draft:
+    name: Draft release
+    needs: [version, flatpak, android, windows, driver]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          pattern: "{flatpak,windows,android,coroomvhid-*}"
+      - name: Packages and checksums
+        run: |
+          mkdir -p upload
+          cp artifacts/flatpak/* artifacts/windows/* artifacts/android/*.apk upload/
+          for platform in x64 ARM64; do
+            (cd "artifacts/coroomvhid-$platform" && zip -qr "../../upload/coroomvhid-$VERSION-$platform.zip" .)
+          done
+      - uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: upload/sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: sigstore/cosign-installer@v3
+      - name: Signed checksums
+        run: |
+          (cd upload && sha256sum -- * > SHA256SUMS)
+          cosign sign-blob --yes --bundle upload/SHA256SUMS.sigstore.json upload/SHA256SUMS
+      - name: Draft v${{ env.VERSION }}
+        run: |
+          scripts/release.sh notes > notes.md
+          if [ "$(gh release view "v$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" = true ]; then
+            gh release delete "v$VERSION" --yes
+          fi
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Coroom $VERSION" --notes-file notes.md upload/*
+  image:
+    needs: [version, draft]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/server-image.yml
+  publish:
+    name: Publish
+    needs: [version, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh release edit "v${{ needs.version.outputs.version }}" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+  pages:
+    name: Flatpak repository (GitHub Pages)
+    needs: [version, flatpak, publish]
+    if: needs.flatpak.outputs.repo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: flatpak-repo
+          path: site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

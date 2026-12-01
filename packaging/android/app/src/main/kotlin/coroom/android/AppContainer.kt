@@ -1,0 +1,173 @@
+package coroom.android
+
+import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.util.Log
+import android.security.KeyChain
+import android.view.ViewConfiguration
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import coroom.android.bridge.CoroomEvent
+import coroom.android.bridge.CoroomRepository
+import coroom.android.bridge.LOG_TAG
+import coroom.android.bridge.setDecoders
+import coroom.android.bridge.setGameVolume
+import coroom.android.bridge.setJoinMuted
+import coroom.android.bridge.setRoots
+import coroom.android.bridge.setRoute
+import coroom.android.bridge.setTouchConfig
+import coroom.android.bridge.setTouchMode
+import coroom.android.bridge.startEventLoop
+import coroom.android.platform.CaRoots
+import coroom.android.platform.Decoders
+import coroom.android.platform.DeviceName
+import coroom.android.platform.Gamepads
+import coroom.android.platform.NetworkWatcher
+import coroom.android.platform.Notifier
+import coroom.android.platform.Rumble
+import coroom.android.platform.SealSecret
+import coroom.android.settings.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class AppContainer(internal val app: Application) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val settings = SettingsStore(app)
+    val repository = CoroomRepository(app, scope)
+    val gamepads = Gamepads(app)
+    val network = NetworkWatcher(app) { gateway, mtu -> repository.setRoute(gateway, mtu) }
+    internal val rumble = Rumble(app)
+    internal val notifier = Notifier(app)
+
+    internal val _startup = MutableStateFlow<Startup>(Startup.Starting)
+    val startup: StateFlow<Startup> = _startup.asStateFlow()
+
+    internal val _foreground = MutableStateFlow(false)
+    val foreground: StateFlow<Boolean> = _foreground.asStateFlow()
+
+    fun start() {
+        notifier.createChannels()
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                _foreground.value = true
+                notifier.cancelInvitations()
+            }
+
+            override fun onStop(owner: LifecycleOwner) {
+                _foreground.value = false
+            }
+        })
+        scope.launch(Dispatchers.IO) { boot() }
+    }
+
+    internal suspend fun boot() {
+        val loaded = try {
+            SealSecret.load(app)
+        } catch (error: Exception) {
+            Log.w(LOG_TAG, "keystore", error)
+            _startup.value = Startup.Failed(app.getString(R.string.error_keystore))
+            return
+        }
+        val error = try {
+            Native.init(app.filesDir.absolutePath, loaded.secret, DeviceName.get(app))
+        } catch (_: UnsatisfiedLinkError) {
+            app.getString(R.string.error_native_missing)
+        } catch (_: ExceptionInInitializerError) {
+            app.getString(R.string.error_native_missing)
+        } catch (_: NoClassDefFoundError) {
+            app.getString(R.string.error_native_missing)
+        } finally {
+            loaded.secret.fill(0)
+        }
+        if (error != null) {
+            _startup.value = Startup.Failed(error)
+            return
+        }
+        repository.markReady()
+        repository.startEventLoop()
+        refreshRoots()
+        runCatching { repository.setDecoders(Decoders.list()) }
+        val gestures = ViewConfiguration.get(app)
+        runCatching {
+            repository.setTouchConfig(
+                touchSlop = gestures.scaledTouchSlop.toFloat(),
+                tapTimeoutMs = ViewConfiguration.getTapTimeout(),
+                longPressTimeoutMs = ViewConfiguration.getLongPressTimeout(),
+                doubleTapTimeoutMs = ViewConfiguration.getDoubleTapTimeout(),
+            )
+        }
+        withContext(Dispatchers.Main) {
+            network.start()
+            gamepads.start()
+            ContextCompat.registerReceiver(
+                app,
+                object : BroadcastReceiver() {
+                    override fun onReceive(context: Context, intent: Intent) {
+                        scope.launch(Dispatchers.IO) { refreshRoots() }
+                    }
+                },
+                IntentFilter(KeyChain.ACTION_TRUST_STORE_CHANGED),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
+        pushSettings()
+        watchEvents()
+        manageLobby()
+        manageUpdates()
+        if (loaded.replacedLost) settings.setHasSavedSession(false)
+        _startup.value = Startup.Ready(sessionLost = loaded.replacedLost)
+    }
+
+    internal suspend fun refreshRoots() {
+        runCatching { repository.setRoots(CaRoots.pem()) }
+    }
+
+    internal fun pushSettings() {
+        scope.launch {
+            settings.settings.map { it.touchMode }.distinctUntilChanged().collect {
+                runCatching { repository.setTouchMode(it) }
+            }
+        }
+        scope.launch {
+            settings.settings.map { it.gameVolume }.distinctUntilChanged().collect {
+                runCatching { repository.setGameVolume(it) }
+            }
+        }
+        scope.launch {
+            settings.settings.map { it.joinMuted }.distinctUntilChanged().collect {
+                runCatching { repository.setJoinMuted(it) }
+            }
+        }
+    }
+
+    internal fun watchEvents() {
+        scope.launch {
+            repository.events.collect { event ->
+                when (event) {
+                    is CoroomEvent.Rumble -> withContext(Dispatchers.Main) {
+                        rumble.play(event.deviceId, event.strong, event.weak)
+                    }
+                    is CoroomEvent.Invited -> {
+                        val notify = settings.settings.first().notifyInvitations
+                        if (notify && !_foreground.value) notifier.showInvitation(event.fromName, event.code)
+                    }
+                    else -> Unit
+                }
+            }
+        }
+    }
+}

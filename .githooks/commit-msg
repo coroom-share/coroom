@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+hardware='\b(RTX|GTX|RX) ?[0-9]{3,}|\bArc [AB][0-9]{3}|\bRyzen [0-9] [0-9]{3,}|\bCore i[0-9][ -][0-9]{3,}'
+attribution='^(Co-Authored-By|Claude-Session):|Generated with \[?Claude|noreply@anthropic\.com'
+if grep -nE "$hardware" "$1" >&2; then
+  echo "commit-msg: the message names a specific GPU or CPU model; name the family instead (CONTRIBUTING.md, repository privacy)" >&2
+  exit 1
+fi
+if grep -niE "$attribution" "$1" >&2; then
+  echo "commit-msg: the message carries an AI attribution line (CONTRIBUTING.md, commits)" >&2
+  exit 1
+fi

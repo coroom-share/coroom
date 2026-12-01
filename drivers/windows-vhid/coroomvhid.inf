@@ -1,0 +1,89 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %ProviderName%
+CatalogFile = coroomvhid.cat
+DriverVer   =
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+coroomvhid.dll = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Coroom,NT$ARCH$.10.0...19041
+
+[Coroom.NT$ARCH$.10.0...19041]
+%ControlDesc% = CoroomControl, Root\coroomvhid
+%XusbDesc%    = CoroomXusb, Root\coroomxusb
+
+[CoroomVhid_CopyFiles]
+coroomvhid.dll
+
+[CoroomControl.NT]
+CopyFiles = CoroomVhid_CopyFiles
+
+[CoroomControl.NT.HW]
+AddReg = CoroomControl_AddReg
+
+[CoroomControl_AddReg]
+HKR,,"LowerFilters",0x00010008,"vhf"
+HKR,,"VhfMode",0x00010001,1
+HKR,,"CoroomKind",0x00010001,0
+HKR,,"Exclusive",0x00010001,1
+HKR,,"Security",,"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)"
+
+[CoroomControl.NT.Services]
+AddService = WUDFRd,0x000001fa,CoroomVhid_WudfRd_Service
+
+[CoroomControl.NT.Wdf]
+UmdfService              = coroomvhid, CoroomVhid_UmdfService
+UmdfServiceOrder         = coroomvhid
+UmdfHostProcessSharing   = ProcessSharingDisabled
+
+[CoroomXusb.NT]
+CopyFiles = CoroomVhid_CopyFiles
+
+[CoroomXusb.NT.HW]
+AddReg = CoroomXusb_AddReg
+
+[CoroomXusb_AddReg]
+HKR,,"CoroomKind",0x00010001,1
+HKR,,"Security",,"D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;WD)"
+
+[CoroomXusb.NT.Services]
+AddService = WUDFRd,0x000001fa,CoroomVhid_WudfRd_Service
+
+[CoroomXusb.NT.Wdf]
+UmdfService                = coroomvhid, CoroomVhid_UmdfService
+UmdfServiceOrder           = coroomvhid
+UmdfHostProcessSharing     = ProcessSharingDisabled
+UmdfKernelModeClientPolicy = AllowKernelModeClients
+UmdfFileObjectPolicy       = AllowNullAndUnknownFileObjects
+UmdfMethodNeitherAction    = Copy
+UmdfFsContextUsePolicy     = CanUseFsContext2
+
+[CoroomVhid_WudfRd_Service]
+DisplayName   = %WudfRdDisplayName%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %12%\WUDFRd.sys
+
+[CoroomVhid_UmdfService]
+UmdfLibraryVersion = $UMDFVERSION$
+ServiceBinary      = %13%\coroomvhid.dll
+
+[Strings]
+ProviderName      = "coroom"
+ManufacturerName  = "coroom"
+DiskName          = "coroom virtual gamepad driver"
+ControlDesc       = "coroom virtual gamepads"
+XusbDesc          = "coroom Xbox 360 controller"
+WudfRdDisplayName = "Windows Driver Foundation - User-mode Driver Framework Reflector"

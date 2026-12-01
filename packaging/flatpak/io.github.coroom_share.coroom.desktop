@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Coroom
+GenericName=Remote play
+GenericName[es]=Juego remoto
+Comment=Play remotely with friends: share your screen with low latency and end-to-end encryption
+Comment[es]=Juega en remoto con tus amigos: comparte tu pantalla con baja latencia y cifrado de extremo a extremo
+Icon=io.github.coroom_share.coroom
+Exec=coroom
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=game;remote;screen;share;gamepad;
+Keywords[es]=juego;remoto;pantalla;compartir;mando;
+StartupNotify=true
+StartupWMClass=io.github.coroom_share.coroom
+SingleMainWindow=true
