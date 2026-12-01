@@ -33,10 +33,10 @@ Then the **video** (it fades in over the last frame; with the rail to the left i
 - **Who is talking**: one row per person with the green ring, entering from the left in the order
   they started.
 - The **side panel** with the tabs Chat, People, Connection, entering from the right (it does
-  not hide by itself). It sits beside the video, which fits the remaining width, and slides over
-  the video only when the video would get narrower than 640 px (`beside.rs`). People opens with the seat row of the room and one row per
-  person (volume, local mute remembered by name, safety number button for the host); your row
-  says what the host lets you do and how your controller is doing.
+  not hide by itself): beside the video, which fits the remaining width; over it only when the
+  video would get narrower than 640 px (`beside.rs`). People opens with the seat row of the room
+  and one row per person (volume, local mute remembered by name, safety number button for the
+  host); your row says what the host lets you do and how your controller is doing.
 - With no image (nobody shares, or the video is off), the **dimmed room**: the seat row with
   who is there and who talks instead of the picture, what happens in words and, if any, the
   action ("Turn video on"). Nothing shared is told by the host (`Sharing`); a host older than
