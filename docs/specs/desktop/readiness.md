@@ -48,8 +48,18 @@ Items carry no doc comments: documentation lives in this spec.
 | `Status`, `State::status`, `State::first_failure` | `Running` until a result; the first failed check of a section | same test |
 | `Failure::action` | Only Coroom's own actions | `ui::readiness::tests::only_coroom_actions_are_offered` |
 | `State::copied`, `COPIED_FOR` | "Copied" for 2 s after `Msg::CopyReport`, which copies the report | `ui::readiness::tests::copy_report_says_copied_for_a_moment` |
-| `Msg::Open`, `Msg::OpenLogFolder` | Open the page; open the log folder | `ui::readiness::tests::diagnostics_open_on_the_help_page` |
-| `pending_line` | Home's advisory line: amber lamp, "Pending items.", "Open diagnostics" (`Msg::Open`) | — |
+| `Msg::Open`, `Msg::OpenLogFolder` | Open the page (from Home, for a `Section`); open the log folder | `ui::readiness::tests::diagnostics_open_on_the_help_page` |
+| `State::pending`, `State::marked` | A section has a failed check; `Msg::Open(section)` marks its first failing row (warning tint) until that row is ready or "Check again" runs | `ui::readiness::tests::open_diagnostics_marks_the_first_failing_row_until_it_is_ready` |
+| `pending_line` | Home's advisory line: amber lamp, "Pending items.", "Open diagnostics" (`Msg::Open(section)`); wraps as a whole on narrow cards | scene `18-home-pending` |
 | sentences | Every failure fits in 8 words | `ui::readiness::tests::every_failure_fits_in_eight_words` |
 | `update`, `label`, `failure_text`, `row_id` | As above | as above |
 | scenes | `--check readiness`: `18-help-ready`, `-failures`, `-join-failures`, `-checking`, `-copied` | `cargo run -p coroom -- --check readiness` |
+
+## Home
+
+- Share card: when no room is open and a Share check failed, the footer's room state gives way
+  to `pending_line(Section::Share)`. Share stays enabled.
+- Join card: when a Join check failed and the code field has no error, `pending_line(
+  Section::Join)` sits under the field. Join stays enabled.
+- Keyboard focus cannot rest on a row (iced 0.14 buttons and containers are not focusable), so
+  "Open diagnostics" marks the first failing row instead.

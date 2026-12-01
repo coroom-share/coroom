@@ -1,12 +1,12 @@
 use coroom_ui::Element;
 use coroom_ui::icon::{Icon, icon_with};
-use coroom_ui::style::{SvgClass, TextClass};
+use coroom_ui::style::{ContainerClass, SvgClass, TextClass};
 use coroom_ui::theme::Tone;
 use coroom_ui::tokens::{space, text as type_size};
 use coroom_ui::widget::{self as ui, Kind};
 use iced_core::text::Wrapping;
 use iced_core::{Alignment, Length, Padding};
-use iced_widget::{Column, column, container, row, text};
+use iced_widget::{column, container, row, text};
 
 use super::{Action, Check, Failure, Msg, Section, State, Status, row_id};
 use crate::ui::app::{App, Message};
@@ -97,7 +97,11 @@ fn check_row<'a>(state: &State, check: Check) -> Element<'a, Message> {
     .spacing(space::S)
     .align_y(Alignment::Center)
     .padding(Padding::from([10.0, space::M]));
-    container(line).id(row_id(check)).into()
+    let mut row = container(line).id(row_id(check));
+    if state.marked == Some(check) {
+        row = row.class(ContainerClass::Banner(Tone::Warning));
+    }
+    row.into()
 }
 
 fn section<'a>(state: &State, which: Section) -> Element<'a, Message> {
@@ -167,19 +171,24 @@ pub fn page(app: &App) -> Element<'_, Message> {
     .into()
 }
 
-pub fn pending_line<'a>() -> Element<'a, Message> {
-    let link = ui::button_with(Kind::Link, t!("readiness-open"), None, Some(on(Msg::Open)));
-    Column::new()
-        .push(
-            row![
-                ui::dot(Tone::Warning),
-                text(t!("readiness-pending"))
-                    .size(type_size::SECONDARY)
-                    .class(TextClass::Tone(Tone::Warning)),
-                link
-            ]
-            .spacing(6)
-            .align_y(Alignment::Center),
-        )
+pub fn pending_line<'a>(section: Section) -> Element<'a, Message> {
+    let link = ui::button_with(
+        Kind::Link,
+        t!("readiness-open"),
+        None,
+        Some(on(Msg::Open(section))),
+    );
+    let note = row![
+        ui::dot(Tone::Warning),
+        text(t!("readiness-pending"))
+            .size(type_size::SECONDARY)
+            .class(TextClass::Tone(Tone::Warning)),
+    ]
+    .spacing(6)
+    .align_y(Alignment::Center);
+    row![note, link]
+        .spacing(space::XS)
+        .align_y(Alignment::Center)
+        .wrap()
         .into()
 }

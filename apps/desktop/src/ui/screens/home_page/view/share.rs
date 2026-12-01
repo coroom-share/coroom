@@ -45,14 +45,20 @@ pub(super) fn share_block(app: &App, real: bool, height: Length) -> Element<'_, 
                 header = header.push(ui::status_badge(Tone::Live, t!("home-room-live")));
             }
             let (tone, text) = room_state(app);
+            let state: Element<'_, Message> =
+                if !open && app.readiness.pending(readiness::Section::Share) {
+                    readiness::pending_line(readiness::Section::Share)
+                } else {
+                    row![
+                        ui::dot(tone),
+                        ui::secondary(text).wrapping(Wrapping::WordOrGlyph)
+                    ]
+                    .spacing(space::XS)
+                    .align_y(Alignment::Center)
+                    .into()
+                };
             let foot = row![
-                row![
-                    ui::dot(tone),
-                    ui::secondary(text).wrapping(Wrapping::WordOrGlyph)
-                ]
-                .spacing(space::XS)
-                .align_y(Alignment::Center)
-                .width(Length::Fill),
+                container(state).width(Length::Fill),
                 ui::button_with(
                     Kind::Primary,
                     if open {

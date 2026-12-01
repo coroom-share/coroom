@@ -1,5 +1,6 @@
-use super::{Check, Failure, Msg, Status};
+use super::{Check, Failure, Msg, Section, Status};
 use crate::ui::app::{App, Message};
+use crate::ui::screens::home::shots::home;
 use crate::ui::screens::settings::SettingsPage;
 use crate::ui::screens::settings::shots::settings_page;
 use crate::ui::shots::Builder;
@@ -62,6 +63,27 @@ pub(crate) const BUILDERS: &[(&str, Builder)] = &[
     ("18-help-checking", |app| {
         settings_page(app, SettingsPage::Help);
         app.update(Message::Readiness(Msg::CheckAgain));
+    }),
+    ("18-home-pending", |app| {
+        home(app);
+        results(
+            app,
+            vec![
+                (Check::VirtualPads, Status::Failed(Failure::VirtualPads)),
+                (Check::Decoder, Status::Failed(Failure::Decoder)),
+            ],
+        );
+    }),
+    ("18-help-marked", |app| {
+        home(app);
+        results(
+            app,
+            vec![
+                (Check::RemoteControl, Status::Failed(Failure::NotAllowed)),
+                (Check::Encoder, Status::Failed(Failure::Encoder)),
+            ],
+        );
+        app.update(Message::Readiness(Msg::Open(Section::Share)));
     }),
     ("18-help-copied", |app| {
         help(app, Vec::new());

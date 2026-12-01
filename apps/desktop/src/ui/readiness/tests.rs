@@ -49,7 +49,7 @@ fn copy_report_says_copied_for_a_moment() {
 fn diagnostics_open_on_the_help_page() {
     let mut app = app();
     crate::ui::shots::signed_in(&mut app, Page::Home);
-    app.update(Message::Readiness(Msg::Open));
+    app.update(Message::Readiness(Msg::Open(Section::Share)));
     assert_eq!(app.page, Page::Settings);
     assert_eq!(app.settings_page.page, SettingsPage::Help);
     let effects = app.update(Message::Readiness(Msg::OpenLogFolder));
@@ -72,4 +72,26 @@ fn every_failure_fits_in_eight_words() {
         let words = view::failure_text(failure).split_whitespace().count();
         assert!(words <= 8, "{failure:?}: {words} words");
     }
+}
+
+#[test]
+fn open_diagnostics_marks_the_first_failing_row_until_it_is_ready() {
+    let mut app = app();
+    crate::ui::shots::signed_in(&mut app, Page::Home);
+    assert!(!app.readiness.pending(Section::Join));
+    let failed = |failure| Status::Failed(failure);
+    app.update(Message::Readiness(Msg::Results(vec![
+        (Check::PadsRead, failed(Failure::PadsUnreadable)),
+        (Check::Decoder, failed(Failure::Decoder)),
+    ])));
+    assert!(app.readiness.pending(Section::Join));
+    assert!(!app.readiness.pending(Section::Share));
+    app.update(Message::Readiness(Msg::Open(Section::Join)));
+    assert_eq!(app.readiness.marked, Some(Check::PadsRead));
+    app.update(Message::Readiness(Msg::Results(vec![(
+        Check::PadsRead,
+        Status::Ready(None),
+    )])));
+    assert_eq!(app.readiness.marked, None);
+    assert!(app.readiness.pending(Section::Join));
 }

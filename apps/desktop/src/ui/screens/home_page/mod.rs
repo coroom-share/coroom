@@ -20,6 +20,7 @@ use crate::ui::app::{
     App, Effect, Event, Invitation, JOIN_REQUEST_TTL, Load, Message, Page, Screen,
 };
 use crate::ui::avatars;
+use crate::ui::readiness;
 use crate::ui::screens::friends::{self, Msg as FriendsMsg};
 use crate::ui::screens::guest;
 use crate::ui::stats;

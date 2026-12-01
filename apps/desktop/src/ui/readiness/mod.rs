@@ -90,6 +90,7 @@ pub enum Status {
 pub struct State {
     pub statuses: HashMap<Check, Status>,
     pub copied_at: Option<Instant>,
+    pub marked: Option<Check>,
 }
 
 impl State {
@@ -108,6 +109,10 @@ impl State {
             .find(|check| matches!(self.status(*check), Status::Failed(_)))
     }
 
+    pub fn pending(&self, section: Section) -> bool {
+        self.first_failure(section).is_some()
+    }
+
     pub fn copied(&self, now: Instant) -> bool {
         self.copied_at
             .is_some_and(|at| now.saturating_duration_since(at) < COPIED_FOR)
@@ -121,17 +126,25 @@ pub enum Msg {
     Act(Action),
     CopyReport,
     OpenLogFolder,
-    Open,
+    Open(Section),
 }
 
 pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
     match msg {
         Msg::Results(results) => {
             app.readiness.statuses.extend(results);
+            let state = &mut app.readiness;
+            if state
+                .marked
+                .is_some_and(|check| !matches!(state.status(check), Status::Failed(_)))
+            {
+                state.marked = None;
+            }
             Vec::new()
         }
         Msg::CheckAgain => {
             app.readiness.statuses.clear();
+            app.readiness.marked = None;
             Vec::new()
         }
         Msg::Act(Action::Allow) => Vec::new(),
@@ -143,7 +156,10 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
         Msg::OpenLogFolder => vec![Effect::OpenFolder(
             crate::logging::log_dir().display().to_string(),
         )],
-        Msg::Open => open_settings(app, SettingsPage::Help),
+        Msg::Open(section) => {
+            app.readiness.marked = app.readiness.first_failure(section);
+            open_settings(app, SettingsPage::Help)
+        }
     }
 }
 

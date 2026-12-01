@@ -58,6 +58,8 @@ pub(super) fn join_ticket(
     }
     if hosting {
         notes = notes.push(hosting_reason());
+    } else if app.home.code_error.is_none() && app.readiness.pending(readiness::Section::Join) {
+        notes = notes.push(readiness::pending_line(readiness::Section::Join));
     }
     let field = code_input(app, real, !blocked);
     let body: Element<'_, Message> = if wide {
