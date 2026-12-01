@@ -68,8 +68,9 @@ pub enum UiEvent {
     Reconnected {
         relayed: bool,
     },
-    VideoStalled {
-        stalled: bool,
+    Trouble {
+        kind: &'static str,
+        active: bool,
     },
     VideoCodec {
         codec: String,
@@ -161,6 +162,7 @@ impl From<&coroom_session::remote::ChatLine> for Chat {
 }
 
 mod convert;
+mod trouble;
 
 pub use convert::{from_lobby, from_session};
 

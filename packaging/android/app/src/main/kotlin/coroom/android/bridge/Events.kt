@@ -80,7 +80,7 @@ sealed interface CoroomEvent {
     data class VideoCodec(val codec: String = "", val detail: String = "") : CoroomEvent
 
     @Serializable
-    data class VideoStalled(val stalled: Boolean = false) : CoroomEvent
+    data class Trouble(val kind: String = "", val active: Boolean = false) : CoroomEvent
 
     @Serializable
     data class Members(val members: List<Member> = emptyList()) : CoroomEvent
@@ -162,7 +162,7 @@ sealed interface CoroomEvent {
 val CoroomEvent.isRoomEvent: Boolean
     get() = when (this) {
         is CoroomEvent.Joined, is CoroomEvent.Connected, is CoroomEvent.Quality,
-        is CoroomEvent.Reconnecting, is CoroomEvent.Reconnected, is CoroomEvent.VideoCodec, is CoroomEvent.VideoStalled,
+        is CoroomEvent.Reconnecting, is CoroomEvent.Reconnected, is CoroomEvent.VideoCodec, is CoroomEvent.Trouble,
         is CoroomEvent.Members, is CoroomEvent.Chat, is CoroomEvent.ChatHistory,
         CoroomEvent.ChatCleared, is CoroomEvent.ChatRejected, is CoroomEvent.MoveToRoom,
         is CoroomEvent.Warning, is CoroomEvent.Ended, is CoroomEvent.JoinProgress,

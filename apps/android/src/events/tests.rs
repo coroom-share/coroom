@@ -1,3 +1,5 @@
+use coroom_session::remote::Trouble;
+
 use super::*;
 
 #[test]
@@ -150,8 +152,21 @@ fn session_events_become_interface_events_and_host_ones_stay_out() {
         Some(UiEvent::Reconnected { relayed: true })
     );
     assert_eq!(
-        from_session(&SessionEvent::VideoStalled(true)),
-        Some(UiEvent::VideoStalled { stalled: true })
+        from_session(&SessionEvent::Trouble {
+            trouble: Trouble::NoVideo,
+            active: true,
+        }),
+        Some(UiEvent::Trouble {
+            kind: "no_video",
+            active: true,
+        })
+    );
+    assert_eq!(
+        from_session(&SessionEvent::Trouble {
+            trouble: Trouble::EncoderStopped,
+            active: true,
+        }),
+        None
     );
     assert_eq!(
         from_session(&SessionEvent::Ended(None)),

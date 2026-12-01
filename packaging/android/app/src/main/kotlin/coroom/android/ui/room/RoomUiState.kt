@@ -78,7 +78,7 @@ data class RoomUiState(
     val unreadChat: Boolean = false,
     val chatError: String? = null,
     val reconnecting: CoroomEvent.Reconnecting? = null,
-    val videoStalled: Boolean = false,
+    val troubles: Set<String> = emptySet(),
     val padLostSeq: Int = 0,
     val notice: UiText? = null,
     val noticeSeq: Int = 0,

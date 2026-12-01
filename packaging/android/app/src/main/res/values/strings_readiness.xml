@@ -9,4 +9,5 @@
     <string name="problem_no_video">No video. Retrying…</string>
     <string name="problem_reconnect_failed">Couldn’t reconnect to the room.</string>
     <string name="problem_controller_lost">Controller disconnected.</string>
+    <string name="problem_audio_lost">Audio device lost.</string>
 </resources>

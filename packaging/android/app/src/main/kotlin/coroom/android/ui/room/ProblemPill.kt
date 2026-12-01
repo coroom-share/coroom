@@ -31,10 +31,15 @@ import coroom.android.ui.theme.CoroomText
 import coroom.android.ui.theme.CoroomTheme
 import kotlinx.coroutines.delay
 
+internal const val TROUBLE_GAVE_UP = "reconnect_gave_up"
+
+internal const val TROUBLE_CONTROLLER = "controller_disconnected"
+
 internal val RoomUiState.problem: Int?
     get() = when {
-        reconnecting != null -> R.string.problem_connection_lost
-        videoStalled && !videoOff -> R.string.problem_no_video
+        reconnecting != null || "connection_lost" in troubles -> R.string.problem_connection_lost
+        "no_video" in troubles && !videoOff -> R.string.problem_no_video
+        "audio_device_lost" in troubles -> R.string.problem_audio_lost
         else -> null
     }
 
@@ -59,7 +64,11 @@ internal fun ProblemPill(state: RoomUiState, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CoroomIcon(
-                if (state.reconnecting != null) R.drawable.ic_wifi_off else R.drawable.ic_monitor_off,
+                when (state.problem) {
+                    R.string.problem_no_video -> R.drawable.ic_monitor_off
+                    R.string.problem_audio_lost -> R.drawable.ic_circle_alert
+                    else -> R.drawable.ic_wifi_off
+                },
                 contentDescription = null,
                 tint = CoroomTheme.colors.caution,
                 size = 18.dp,

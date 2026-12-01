@@ -40,7 +40,7 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
             revealOverlay()
         }
         is CoroomEvent.VideoCodec -> _state.update { it.copy(codec = event.codec, codecDetail = event.detail) }
-        is CoroomEvent.VideoStalled -> _state.update { it.copy(videoStalled = event.stalled) }
+        is CoroomEvent.Trouble -> onTrouble(event)
         is CoroomEvent.Members -> _state.update { state ->
             val host = event.members.firstOrNull { it.guest == 0 }?.name
             state.copy(members = event.members, hostName = state.hostName ?: host)
@@ -91,7 +91,7 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
                         phase = RoomPhase.Failed(
                             error,
                             wasInRoom = it.phase == RoomPhase.InRoom,
-                            lostConnection = it.reconnecting != null,
+                            lostConnection = it.reconnecting != null || TROUBLE_GAVE_UP in it.troubles,
                         ),
                         panel = Panel.None,
                         reconnecting = null,
@@ -136,4 +136,12 @@ internal fun RoomViewModel.onPadState(event: CoroomEvent.PadState) {
 
 internal fun RoomViewModel.showNotice(text: UiText) {
     _state.update { it.copy(notice = text, noticeSeq = it.noticeSeq + 1) }
+}
+
+internal fun RoomViewModel.onTrouble(event: CoroomEvent.Trouble) {
+    if (event.kind == TROUBLE_CONTROLLER && event.active) {
+        _state.update { it.copy(padLostSeq = it.padLostSeq + 1) }
+        return
+    }
+    _state.update { it.copy(troubles = if (event.active) it.troubles + event.kind else it.troubles - event.kind) }
 }

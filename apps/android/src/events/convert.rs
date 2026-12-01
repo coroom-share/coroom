@@ -1,3 +1,4 @@
+use super::trouble::trouble_kind;
 use super::*;
 
 pub(super) fn activity(activity: Activity) -> &'static str {
@@ -110,7 +111,10 @@ pub fn from_session(event: &SessionEvent) -> Option<UiEvent> {
         SessionEvent::Reconnected { path } => UiEvent::Reconnected {
             relayed: *path == Path::Relayed,
         },
-        SessionEvent::VideoStalled(stalled) => UiEvent::VideoStalled { stalled: *stalled },
+        SessionEvent::Trouble { trouble, active } => UiEvent::Trouble {
+            kind: trouble_kind(trouble)?,
+            active: *active,
+        },
         SessionEvent::VideoCodec { codec, detail } => UiEvent::VideoCodec {
             codec: codec.to_string(),
             detail: detail.clone(),
