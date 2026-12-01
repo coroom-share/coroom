@@ -18,6 +18,7 @@ pub(crate) struct EncodeControl {
     pub(crate) active: AtomicBool,
     pub(crate) next: Mutex<Option<Box<dyn Encoder>>>,
     size_listener: Mutex<Option<SizeListener>>,
+    failure: Mutex<Option<String>>,
 }
 
 impl EncodeControl {
@@ -27,6 +28,7 @@ impl EncodeControl {
             active: AtomicBool::new(false),
             next: Mutex::new(None),
             size_listener: Mutex::new(None),
+            failure: Mutex::new(None),
         }
     }
 
@@ -50,6 +52,17 @@ impl EncodeControl {
         {
             listener(size);
         }
+    }
+
+    pub(super) fn fail(&self, why: String) {
+        *self.failure.lock().unwrap_or_else(PoisonError::into_inner) = Some(why);
+    }
+
+    pub(crate) fn take_failure(&self) -> Option<String> {
+        self.failure
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
     }
 
     pub(super) fn take_next(&self) -> Option<Box<dyn Encoder>> {

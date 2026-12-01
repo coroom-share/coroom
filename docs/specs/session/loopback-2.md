@@ -15,7 +15,9 @@
   counted as drops), `next` (configured encoder adopted before the next frame; its first frame is
   intra), size listener. `new`, `replace(encoder)`, `set_size_listener(listener)` (called when the
   produced stream size changes: capture size changed or the cap reduces it; the host forwards
-  `HostFrameSize`), `output_size_changed`, `take_next`.
+  `HostFrameSize`), `output_size_changed`, `take_next`. `fail(why)` / `take_failure()`: with a
+  control, an encoder that errors is dropped instead of ending the thread; the reason waits here for
+  the host, and frames are only kept until `replace` gives a new one.
 - `SizeListener`: `Box<dyn Fn((u32, u32)) + Send + Sync>`.
 - `BitrateGate` (crate): decides when the target bitrate is applied. Live bitrate: always. Without:
   decreases of at least `REOPEN_STEP` immediately (otherwise the link congests); increases of at

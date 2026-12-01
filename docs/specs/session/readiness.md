@@ -60,9 +60,10 @@ remove when it arrives again with `active: false`. `Trouble`: `ConnectionLost`, 
 `replaces()`: the passing trouble a final one takes the place of. `Display` is English for the
 log. `Core::trouble(trouble, active)` emits it.
 
-Emitted now (guest): `ConnectionLost` on the first reconnect attempt and cleared on reconnecting;
-`ReconnectGaveUp` when the attempts run out; `NoVideo` with `VideoStalled`. The rest come with the
-host, encoder, controller and audio behaviour.
+Emitted now: guest `ConnectionLost` on the first reconnect attempt and cleared on reconnecting;
+`ReconnectGaveUp` when the attempts run out; `NoVideo` with `VideoStalled`. Host `EncoderStopped`
+and `EncoderFailed` (session/host-3.md). The rest come with the server, controller and audio
+behaviour.
 
 ## tests
 

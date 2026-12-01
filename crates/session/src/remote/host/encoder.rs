@@ -80,6 +80,7 @@ pub(super) async fn open_encoder(
     }
     ctx.core.ledger.set_video(format!("{codec} · {label}"));
     ctx.encode.replace(encoder);
+    super::restart::encoder_opened(ctx);
     ctx.core.emit(SessionEvent::VideoCodec { codec, detail });
     Ok(backend)
 }

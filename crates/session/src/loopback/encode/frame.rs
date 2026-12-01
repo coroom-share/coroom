@@ -41,8 +41,16 @@ impl EncodeState {
             return Ok(None);
         };
         let result = self.encode_with(encoder.as_mut(), raw, tap, shared, ledger, control);
-        self.encoder = Some(encoder);
-        result
+        match (result, control) {
+            (Err(err), Some(control)) => {
+                control.fail(err.to_string());
+                Ok(None)
+            }
+            (result, _) => {
+                self.encoder = Some(encoder);
+                result
+            }
+        }
     }
 
     fn encode_with(

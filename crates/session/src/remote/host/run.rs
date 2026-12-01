@@ -120,6 +120,7 @@ async fn run_host(
         audio_info,
         announced_sharing: std::sync::Mutex::new(true),
         moving: std::sync::Mutex::new(None),
+        encoder_trouble: std::sync::Mutex::new(Default::default()),
     });
     ctx.encode.set_size_listener(Box::new({
         let ctx = Arc::downgrade(&ctx);

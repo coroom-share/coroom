@@ -6,6 +6,7 @@ use coroom_transport::signal::SignalClient;
 use tokio::sync::{mpsc, oneshot};
 
 use super::network;
+use super::restart::restart_encoder;
 use super::room::Room;
 use super::stall::{CAPTURE_STALL, CaptureStall};
 use crate::SessionError;
@@ -51,6 +52,9 @@ pub(super) async fn main_loop(
                     core.emit(SessionEvent::SourceLost);
                 }
                 ctx.announce_sharing();
+                if let Some(why) = ctx.encode.take_failure() {
+                    tokio::spawn(restart_encoder(std::sync::Arc::clone(&ctx), why));
+                }
                 let captured = core.shared.counters.captured.load(Ordering::Relaxed);
                 if stall.check(captured, core.shared.sharing(), Instant::now()) {
                     core.warn(SessionWarning::CaptureStalled {

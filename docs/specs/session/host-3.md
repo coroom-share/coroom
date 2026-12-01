@@ -44,3 +44,17 @@ spaced (with backoff, reset after a quiet second); resume keyframes are spaced l
 capture warns once per stall; game audio only flows while sharing; a keyframe that never left does not
 block later requests; independent losses 300 ms apart each get a keyframe at once (the old rule
 deferred the fifth); a loss right after each keyframe still backs off, each wait longer than the last.
+
+## restarting the encoder (`host/restart.rs`)
+
+B3: an encoder that fails while the room runs does not end it. The main loop's tick takes
+`EncodeControl::take_failure` and spawns `restart_encoder(ctx, why)`: it logs the reason, emits
+`Trouble::EncoderStopped`, forgets the current codec and renegotiates (the same codec reopens, or the
+next one if it no longer opens); success clears `EncoderStopped`. `EncoderTrouble` counts failures in
+`RESTART_WINDOW` (60 s): more than `RESTARTS_BEFORE_GIVING_UP` (3), or nothing that opens
+(`give_up`), is `Trouble::EncoderFailed`, and no more restarts until an encoder opens again (the
+user's "Choose automatic" changes the video settings, which reopens): then `encoder_opened` clears
+both troubles (`recover` only answers true after a final failure). `fail(now)` → whether it is
+final. Tests (`restart/tests.rs`): a few restarts then given up; old failures do not count; giving up
+waits for a new choice. `loopback/tests/encode_failure.rs`: a failing encoder is reported once and
+the thread waits for a new one.

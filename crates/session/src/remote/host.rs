@@ -14,6 +14,7 @@ mod main_loop;
 mod members;
 mod probe;
 mod rate;
+mod restart;
 mod room;
 mod room_join;
 mod room_leave;

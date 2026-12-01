@@ -49,6 +49,7 @@ pub(super) struct HostCtx {
     pub(super) audio_info: AudioInfo,
     pub(super) announced_sharing: std::sync::Mutex<bool>,
     pub(super) moving: std::sync::Mutex<Option<ControlMessage>>,
+    pub(super) encoder_trouble: std::sync::Mutex<super::restart::EncoderTrouble>,
 }
 
 impl HostCtx {

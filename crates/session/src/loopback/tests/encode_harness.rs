@@ -16,6 +16,7 @@ struct FakeEncoder {
     keyframes: Arc<Mutex<Vec<(u64, bool)>>>,
     keyframe: bool,
     gpu_import_failures: u32,
+    broken: bool,
 }
 
 impl Encoder for FakeEncoder {
@@ -48,6 +49,9 @@ impl Encoder for FakeEncoder {
     }
 
     fn encode(&mut self, frame: &RawFrame) -> Result<Vec<EncodedSlice>, CodecError> {
+        if self.broken {
+            return Err(CodecError::Backend("the device was lost".into()));
+        }
         if self.gpu_import_failures > 0 {
             self.gpu_import_failures -= 1;
             return Err(CodecError::GpuImport("test".into()));
@@ -107,6 +111,25 @@ impl EncodeHarness {
     }
 
     pub(super) fn start_with(live: bool, kbps: u32, gpu_import_failures: u32) -> Self {
+        Self::start_full(live, kbps, gpu_import_failures, false)
+    }
+
+    pub(super) fn start_broken() -> Self {
+        Self::start_full(true, 10_000, 0, true)
+    }
+
+    pub(super) fn replace_working(&self) {
+        self.control.replace(Box::new(FakeEncoder {
+            live: true,
+            bitrates: Arc::clone(&self.bitrates),
+            keyframes: Arc::clone(&self.encoded),
+            keyframe: true,
+            gpu_import_failures: 0,
+            broken: false,
+        }));
+    }
+
+    fn start_full(live: bool, kbps: u32, gpu_import_failures: u32, broken: bool) -> Self {
         let shared = Arc::new(Shared::default());
         let control = Arc::new(EncodeControl::new(kbps));
         control.active.store(true, Ordering::SeqCst);
@@ -118,6 +141,7 @@ impl EncodeHarness {
             keyframes: Arc::clone(&encoded),
             keyframe: true,
             gpu_import_failures,
+            broken,
         };
         let (frames, rx) = bounded::<CapturedFrame>(CHANNEL_CAPACITY);
         let (tx, out) = bounded::<Compressed>(4096);
