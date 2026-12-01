@@ -1,4 +1,5 @@
 use super::*;
+use coroom_session::remote::Trouble;
 
 pub const NOTIFY_AFTER: Duration = Duration::from_secs(3);
 
@@ -81,6 +82,21 @@ pub fn clear(app: &mut App, encoder: bool) {
         && let Some(live) = app.host.motion.live_since.as_mut()
     {
         *live += now.saturating_duration_since(held);
+    }
+}
+
+pub fn on_trouble(app: &mut App, trouble: &Trouble, active: bool) {
+    let alert = match trouble {
+        Trouble::ServerLost => HostAlert::ServerLost,
+        Trouble::ServerUnreachable => HostAlert::ServerUnreachable,
+        Trouble::EncoderStopped => HostAlert::EncoderStopped,
+        Trouble::EncoderFailed => HostAlert::EncoderFailed,
+        _ => return,
+    };
+    if active {
+        raise(app, alert);
+    } else if app.host.alerting.alert == Some(alert) {
+        clear(app, alert.encoder());
     }
 }
 

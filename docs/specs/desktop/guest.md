@@ -100,6 +100,11 @@ its slot. Permission changes arrive as non-blocking toasts; the end of the sessi
     devices under the pill ("Play sound on", `devices.rs`) and reloads it; picking one switches to
     it as Settings does and the message leaves. The frame is not dimmed. A device missing from the
     start (`…Unavailable`) is still a toast.
+- **Session troubles** (`trouble.rs`, `on_trouble`): `SessionEvent::Trouble { trouble, active }`
+  drives the messages: `ConnectionLost` sets or ends "Connection lost.", `ReconnectGaveUp` is the
+  final `Unreachable` (and the ending that follows is no dialog), `NoVideo` is the stall (same
+  0.5 s cue), `AudioDeviceLost` the audio pill (output or microphone), `ControllerDisconnected`
+  the controller toast, at most one on screen.
 - **Own controller lost** (B4): when the controller being sent disappears, a 4 s toast
   "Controller disconnected." (bottom right, no button) replaces the usual controller notices.
 
@@ -122,6 +127,7 @@ child modules use `super::*`.
 | `events.rs`, `session.rs` | `on_event` (start, stats, end); `SessionEvent` handling |
 | `pill.rs` | `pill`, `short_relay_reason` |
 | `alert.rs`, `stalled.rs` | Room messages (`Alert`, `State::alert`, `alert_view`); stall timing |
+| `trouble.rs` | `on_trouble`: session troubles to room messages; `controller_lost` |
 | `devices.rs` | Audio device lost: `audio_issue`, the device list and its messages |
 | `talking.rs` | Who is talking and in what order |
 | `view_connecting.rs`, `view_steps.rs`, `view_waiting.rs` | Waiting room: page, steps and estimate card, header and seats |

@@ -101,3 +101,10 @@ No use outside `ui::screens::guest` (left as is): `State::bar_hidden`, `State::p
 | `device_choices(app, input)` | The listed audio devices of that direction, for the "Choose" list | `guest/tests/devices.rs::a_lost_speaker_is_said_over_the_video_and_offers_the_devices` |
 | `DEVICE_MENU_WIDTH` | Width of the list under the pill (300 px) | `tests/shots.rs` (scene `15-audio-choose`) |
 | `State::audio_lost`, `State::device_menu` | Which direction was lost (`Some(true)` input), and whether the list is open | `guest/tests/devices.rs::a_lost_speaker_is_said_over_the_video_and_offers_the_devices` |
+
+## session troubles (`trouble.rs`)
+
+| Item | What it does | Test |
+|---|---|---|
+| `on_trouble(app, trouble, active)` | Turns a `Trouble` of the guest into its room message, or ends it | `guest/tests/trouble.rs::the_room_messages_follow_the_session_troubles`, `guest/tests/trouble.rs::no_video_waits_for_the_cue_like_a_stall` |
+| `State::connection_lost` | `Trouble::ConnectionLost` is active | `guest/tests/trouble.rs::the_room_messages_follow_the_session_troubles` |

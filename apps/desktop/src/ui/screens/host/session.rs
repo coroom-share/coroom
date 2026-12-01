@@ -72,6 +72,7 @@ pub(super) fn session_event(app: &mut App, event: SessionEvent) -> Vec<Effect> {
             app.toast(Tone::Info, t!("host-it-shared-closed"));
             effects.extend(apply_source(app));
         }
+        SessionEvent::Trouble { trouble, active } => on_trouble(app, &trouble, active),
         _ => {}
     }
     effects

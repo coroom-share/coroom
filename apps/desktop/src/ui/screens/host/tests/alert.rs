@@ -84,3 +84,30 @@ fn a_short_server_loss_says_nothing_outside_the_room_page() {
     app.update(Message::Event(Event::HostEnded(None)));
     assert!(app.host.alerting.alert.is_none());
 }
+
+#[test]
+fn the_notices_follow_the_session_troubles() {
+    use coroom_session::remote::Trouble;
+    let mut app = live_room();
+    let trouble = |app: &mut App, trouble: Trouble, active: bool| {
+        app.update(Message::Event(Event::Host(SessionEvent::Trouble {
+            trouble,
+            active,
+        })));
+    };
+    trouble(&mut app, Trouble::EncoderStopped, true);
+    assert_eq!(app.host.alerting.alert, Some(HostAlert::EncoderStopped));
+    trouble(&mut app, Trouble::EncoderFailed, true);
+    assert_eq!(app.host.alerting.alert, Some(HostAlert::EncoderFailed));
+    trouble(&mut app, Trouble::EncoderStopped, false);
+    assert_eq!(
+        app.host.alerting.alert,
+        Some(HostAlert::EncoderFailed),
+        "the end of another trouble does not clear this one"
+    );
+    trouble(&mut app, Trouble::EncoderFailed, false);
+    assert_eq!(app.host.alerting.alert, None);
+    assert!(!held(&app));
+    trouble(&mut app, Trouble::NoVideo, true);
+    assert_eq!(app.host.alerting.alert, None, "not a host notice");
+}

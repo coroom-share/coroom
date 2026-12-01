@@ -53,7 +53,7 @@ pub(super) fn update_pads(app: &mut App, msg: Msg) -> Vec<Effect> {
                 .and_then(|state| pad_status(app, state, now))
                 .filter(|after| after.problem.is_some());
             match after {
-                _ if own_lost => app.toast(Tone::Warning, t!("notice-controller-lost")),
+                _ if own_lost => controller_lost(app),
                 Some(after) if before.as_ref() != Some(&after) => app.toast(after.tone, after.text),
                 Some(_) => {}
                 None => {

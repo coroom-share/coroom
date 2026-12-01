@@ -154,7 +154,10 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                         text: t!("room-host-has-closed-room").to_owned(),
                     });
                 }
-                Some(end) if end.kind == EndKind::Network && state.phase == Phase::Video => {
+                Some(end)
+                    if state.unreachable
+                        || (end.kind == EndKind::Network && state.phase == Phase::Video) =>
+                {
                     if let Some(state) = app.guest.as_mut() {
                         state.reconnecting = None;
                         state.unreachable = true;
@@ -175,6 +178,9 @@ pub fn on_event(app: &mut App, event: Event) -> Vec<Effect> {
                 }
             }
             return vec![Effect::SetImmersive(false)];
+        }
+        Event::Guest(SessionEvent::Trouble { trouble, active }) => {
+            return on_trouble(app, trouble, active);
         }
         Event::Guest(event) => return session_event(app, event),
         _ => {}

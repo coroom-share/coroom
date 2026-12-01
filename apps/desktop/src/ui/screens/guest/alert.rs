@@ -44,7 +44,7 @@ impl State {
     pub fn alert(&self) -> Option<Alert> {
         if self.unreachable {
             Some(Alert::Unreachable)
-        } else if self.reconnecting.is_some() {
+        } else if self.connection_lost || self.reconnecting.is_some() {
             Some(Alert::ConnectionLost)
         } else if self.phase == Phase::Video && self.stall_shown(self.now) {
             Some(Alert::NoVideo)

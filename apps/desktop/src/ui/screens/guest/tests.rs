@@ -68,5 +68,6 @@ mod picker;
 mod pill;
 mod stalled;
 mod talking;
+mod trouble;
 mod voices;
 mod voices_own;

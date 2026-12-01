@@ -53,6 +53,7 @@ Also used by the Video page of Settings, so both show the same texts.
 | `HostAlert::tone`, `HostAlert::encoder` | Error tone when final, warning while retrying; whether it is an encoder failure | `host/tests/alert.rs::a_stopped_encoder_pauses_the_live_clock_and_notifies_after_three_seconds` |
 | `Alerting` | The current failure, since when, whether it was notified, and since when the live clock is held | same |
 | `raise(app, alert)`, `clear(app, encoder)` | Show or change the failure (keeping its start); end the encoder or server one, resuming the live clock | same |
+| `on_trouble(app, trouble, active)` | Raises the notice of a server or encoder `Trouble`, or clears it when that one ends | `host/tests/alert.rs::the_notices_follow_the_session_troubles` |
 | `alert_tick(app)` | `Effect::RoomNotify` once the failure lasts `NOTIFY_AFTER` (3 s) | same |
 | `alert_deadline(app)` | When the notification is due, for `next_tick` | same |
 | `held(app)`, `live_seconds(app)` | The live clock is paused; its seconds, frozen while held | same |
