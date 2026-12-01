@@ -92,7 +92,7 @@ class RoomViewModel(
             try {
                 repository.join(code, micAllowed)
             } catch (error: BridgeException) {
-                _state.update { it.copy(phase = RoomPhase.Failed(error.message.orEmpty(), wasInRoom = false)) }
+                _commands.send(RoomCommand.JoinFailed(code, error.message.orEmpty()))
             }
         }
     }

@@ -63,9 +63,10 @@ internal suspend fun MainViewModel.onEvent(event: CoroomEvent) {
 fun MainViewModel.join(code: String, hostName: String? = null) {
     val clean = RoomCode.clean(code)
     if (!RoomCode.isValid(clean)) {
-        _messages.trySend(UiText.res(R.string.message_invalid_code))
+        _state.update { it.copy(joinFailure = JoinFailure(clean, UiText.res(R.string.message_invalid_code))) }
         return
     }
+    _state.update { it.copy(joinFailure = null) }
     val state = _state.value
     val account = state.account
     val hostUser: Long? = state.invitations.firstOrNull { RoomCode.clean(it.code) == clean }?.fromUser
@@ -90,3 +91,7 @@ internal fun MainViewModel.updateCall(action: suspend () -> Unit) {
 }
 
 private const val NOT_SIGNED_IN = "not_signed_in"
+
+fun MainViewModel.joinFailed(code: String, error: String) {
+    _state.update { it.copy(joinFailure = JoinFailure(RoomCode.clean(code), UiText.Raw(error))) }
+}

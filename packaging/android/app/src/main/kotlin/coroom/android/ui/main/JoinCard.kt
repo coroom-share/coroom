@@ -17,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -41,7 +44,7 @@ import coroom.android.ui.theme.CoroomText
 import coroom.android.ui.theme.CoroomTheme
 
 @Composable
-internal fun JoinCard(code: String, onCode: (String) -> Unit, onJoin: () -> Unit, stacked: Boolean) {
+internal fun JoinCard(code: String, onCode: (String) -> Unit, onJoin: () -> Unit, stacked: Boolean, error: String? = null) {
     val colors = MaterialTheme.colorScheme
     val valid = RoomCode.isValid(code)
     TonalCard(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
@@ -70,7 +73,16 @@ internal fun JoinCard(code: String, onCode: (String) -> Unit, onJoin: () -> Unit
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.home_join_hint), style = CoroomText.supporting, color = colors.onSurfaceVariant)
+        if (error != null) {
+            Text(
+                error,
+                style = CoroomText.supporting,
+                color = colors.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        } else {
+            Text(stringResource(R.string.home_join_hint), style = CoroomText.supporting, color = colors.onSurfaceVariant)
+        }
     }
 }
 

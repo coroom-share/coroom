@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +40,7 @@ import coroom.android.ui.components.Avatar
 import coroom.android.ui.components.CoroomIcon
 import coroom.android.ui.components.Lamp
 import coroom.android.ui.components.serverDotColor
+import coroom.android.ui.text
 import coroom.android.ui.theme.CoroomText
 
 @Composable
@@ -53,6 +55,9 @@ fun HomeScreen(
 ) {
     val account = state.account ?: return
     var code by rememberSaveable { mutableStateOf("") }
+    val failure = state.joinFailure
+    LaunchedEffect(failure) { if (failure != null) code = failure.code }
+    val joinError = failure?.takeIf { it.code == code }?.message?.text()
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val twoPane = maxWidth >= TWO_PANE_MIN_WIDTH
@@ -79,6 +84,7 @@ fun HomeScreen(
                         updates = updates,
                         stackJoin = stackJoin,
                         modifier = Modifier.weight(1f),
+                        joinError = joinError,
                     )
                     HomeFriends(state, onAskToJoin, onOpenFriends, modifier = Modifier.weight(1f))
                 }
@@ -92,6 +98,7 @@ fun HomeScreen(
                     updates = updates,
                     stackJoin = stackJoin,
                     modifier = Modifier.fillMaxWidth(),
+                    joinError = joinError,
                 )
                 Spacer(Modifier.height(28.dp))
                 HomeFriends(state, onAskToJoin, onOpenFriends, modifier = Modifier.fillMaxWidth())
@@ -166,6 +173,7 @@ private fun HomeRooms(
     updates: UpdateActions,
     stackJoin: Boolean,
     modifier: Modifier = Modifier,
+    joinError: String? = null,
 ) {
     Column(modifier = modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         val mismatch = state.protocolMismatch
@@ -178,6 +186,7 @@ private fun HomeRooms(
             onCode = onCode,
             onJoin = { onJoin(code, null) },
             stacked = stackJoin,
+            error = joinError,
         )
         if (state.ownRooms.isNotEmpty()) OwnRooms(state.ownRooms, account, onJoin)
         Invitations(state.invitations, state.friends.list?.friends.orEmpty(), state.nowMs, onJoin)

@@ -110,6 +110,8 @@ sealed interface RoomCommand {
     data object RequestMic : RoomCommand
 
     data class ShareLog(val paths: List<String>) : RoomCommand
+
+    data class JoinFailed(val code: String, val error: String) : RoomCommand
 }
 
 internal const val MAX_CHAT = 200

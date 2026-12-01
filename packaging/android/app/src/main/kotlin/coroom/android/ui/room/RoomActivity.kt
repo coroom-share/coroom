@@ -74,6 +74,7 @@ class RoomActivity : ComponentActivity() {
                             micPermission.launch(Manifest.permission.RECORD_AUDIO)
                         }
                         is RoomCommand.ShareLog -> shareLog(command.paths)
+                        is RoomCommand.JoinFailed -> finishWithJoinFailure(command.code, command.error)
                     }
                 }
             }

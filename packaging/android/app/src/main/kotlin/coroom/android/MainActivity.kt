@@ -21,10 +21,12 @@ import coroom.android.ui.main.MainApp
 import coroom.android.ui.main.MainPhase
 import coroom.android.ui.main.MainViewModel
 import coroom.android.ui.main.join
+import coroom.android.ui.main.joinFailed
 import coroom.android.ui.main.markAskedNotifications
 import coroom.android.ui.main.notificationsDenied
 import coroom.android.ui.main.setNotifyInvitations
 import coroom.android.ui.room.RoomActivity
+import coroom.android.ui.room.joinFailure
 import coroom.android.ui.theme.CoroomTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -41,6 +43,10 @@ class MainActivity : ComponentActivity() {
         if (granted) main.setNotifyInvitations(true) else main.notificationsDenied()
     }
 
+    private val roomLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        joinFailure(result.resultCode, result.data)?.let { (code, error) -> main.joinFailed(code, error) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -55,7 +61,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 main.rooms.collect { request ->
-                    startActivity(
+                    roomLauncher.launch(
                         RoomActivity.intent(
                             this@MainActivity,
                             request.code,

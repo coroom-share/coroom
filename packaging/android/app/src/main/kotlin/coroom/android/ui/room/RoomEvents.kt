@@ -81,6 +81,9 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
             if (error == null) {
                 left = true
                 _commands.send(RoomCommand.Finish)
+            } else if (_state.value.phase == RoomPhase.Joining) {
+                left = true
+                _commands.send(RoomCommand.JoinFailed(_state.value.code, error))
             } else {
                 _state.update {
                     it.copy(

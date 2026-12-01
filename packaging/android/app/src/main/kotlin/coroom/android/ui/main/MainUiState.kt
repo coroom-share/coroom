@@ -7,6 +7,7 @@ import coroom.android.bridge.FriendsList
 import coroom.android.bridge.Invitation
 import coroom.android.bridge.OwnRoom
 import coroom.android.bridge.UpdateState
+import coroom.android.ui.UiText
 import coroom.android.platform.Gamepad
 import coroom.android.settings.Settings
 import kotlinx.coroutines.flow.update
@@ -47,7 +48,10 @@ data class MainUiState(
     val update: UpdateState? = null,
     val protocolMismatch: CoroomEvent.ProtocolMismatch? = null,
     val pendingInstall: String? = null,
+    val joinFailure: JoinFailure? = null,
 )
+
+data class JoinFailure(val code: String, val message: UiText)
 
 data class RoomRequest(
     val code: String,
