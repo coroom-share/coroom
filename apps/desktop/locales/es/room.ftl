@@ -134,7 +134,6 @@ room-sound-game-note = Solo en este equipo; se recuerda para la próxima sala.
 room-latency-tip = Ida y vuelta con el anfitrión (RTT): abre Conexión
 room-latency-tip-short = Ida y vuelta con el anfitrión (RTT), con la misma escala que ve el anfitrión y Diagnóstico
 room-return-a-room = Volver a la sala
-room-already-you-are-in-room = Ya estás en una sala: sal de ella para entrar en otra o abrir la tuya.
 
 room-notice-immersive = Modo inmersivo
 room-notice-immersive-keys = Ctrl+Alt+{ $desktop } vuelve al modo escritorio · Ctrl+Alt+{ $release } suelta el teclado y el ratón

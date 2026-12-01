@@ -113,8 +113,8 @@ groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on inp
   server offline, with diagnostics one click away) at the top; the others (new version, relay use) at
   the end. When the app is the old one, its notice already carries the new-version action (a failure
   is explained apart). Being inside someone else's room is said by the share block itself.
-- `block_header`: title and explanation of a top block. `hosting_reason`: why "Join" is disabled with
-  the own room open (joining another would leave it open with nobody watching). `block_height`: the
+- `block_header`: title and explanation of a top block. `reason(why)`: the caption with an info icon that
+  says, next to a disabled control, why it is disabled (at most 8 words). `block_height`: the
   height of a block of `ui::equal_height_row` (the real one fills the row; the measuring copy
   shrinks). `block_filler`: what separates a block's top from its foot (a growing gap when the block
   fills a given height, nothing otherwise). `spaced`: content with air above.
@@ -131,8 +131,9 @@ groups of three ("W3R N7P", `grouped`; `clean_code` drops the space again on inp
   normal (Share is the view's only primary). Title and explanation take one fixed-height line each so the field always sits
   at the same height; the ticket margin plus what the side block lacks keeps both titles level; the
   stub stays at the field's height in every state; what must be said about the field (code error,
-  why joining is not possible) goes beside it when the ticket is page-wide, below otherwise; inside
-  someone else's room it shows on hover.
+  or why "Join" is disabled: the own room open, inside someone else's room, the server offline, the
+  code not whole yet) goes beside it when the ticket is page-wide, below otherwise. Offline, the
+  share block says why at its foot instead of the room's state.
 - `tray`, `tray_entry`, `enter_stub`, `ticket_body`, `invitation_ticket` (`view/tray.rs`): the tray is
   always there with its title. An entry grows and drops when arriving (`entered` 0 to 1) and folds
   when leaving (`left` 0 to 1); the space below is inside it, so folded it takes nothing. The stub's

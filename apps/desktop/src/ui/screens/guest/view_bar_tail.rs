@@ -10,8 +10,7 @@ pub(super) fn bar_tail<'a>(app: &'a App, state: &'a State) -> Element<'a, Messag
                 iced_widget::svg::Svg::<'a, coroom_ui::Theme>::new(Icon::Pointer.handle())
                     .width(Length::Fixed(18.0))
                     .height(Length::Fixed(18.0))
-                    .opacity(PAUSED_OPACITY)
-                    .class(SvgClass::Overlay),
+                    .class(SvgClass::OverlaySecondary),
             ))
             .width(Length::Fixed(size::CONTROL))
             .height(Length::Fixed(size::CONTROL))

@@ -3,7 +3,9 @@ home-update-see = Ver la versión nueva
 home-relay-disabled = Este servidor no tiene relay: solo funcionará la conexión directa entre equipos.
 home-relay-usage = Has usado el { $percent } % del relay este mes ({ $used } de { $quota }). Al llegar al 100 % solo funcionará la conexión directa.
 home-offline-reason = Sin conexión con el servidor.
-home-hosting-reason = Tienes tu sala abierta: ciérrala para entrar en otra.
+home-hosting-reason = Tu sala está abierta: ciérrala antes.
+home-visiting-reason = Estás en una sala: sal de ella antes.
+home-code-reason = Escribe el código de { $length } caracteres
 home-back-to-room = Volver a la sala
 
 home-share-title = Compartir mi pantalla

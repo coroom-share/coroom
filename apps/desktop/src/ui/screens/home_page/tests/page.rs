@@ -96,3 +96,22 @@ fn add_friend_toggles_the_field() {
         [Effect::AddFriend("bea".into())]
     );
 }
+
+#[test]
+fn a_disabled_join_says_why_next_to_it() {
+    let mut app = main_app();
+    assert_eq!(
+        join_reason(&app),
+        Some(t!("home-code-reason", length = ROOM_CODE_LEN))
+    );
+    app.update(Message::Home(Msg::Code("K7Q2MZ".into())));
+    assert_eq!(join_reason(&app), None);
+    app.update(Message::Event(Event::ServerStatus {
+        rtt_ms: None,
+        online: false,
+    }));
+    assert_eq!(
+        join_reason(&app).as_deref(),
+        Some(t!("home-offline-reason"))
+    );
+}

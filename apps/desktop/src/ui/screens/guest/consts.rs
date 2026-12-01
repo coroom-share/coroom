@@ -57,8 +57,6 @@ pub(super) const STAGE_WIDTH: f32 = 480.0;
 
 pub(super) const TALKING_LINE: f32 = 16.0;
 
-pub(super) const PAUSED_OPACITY: f32 = 0.35;
-
 pub(super) const MEMBER_AVATAR: f32 = 28.0;
 
 pub(super) const SAFETY_GROUPS_PER_LINE: usize = 4;

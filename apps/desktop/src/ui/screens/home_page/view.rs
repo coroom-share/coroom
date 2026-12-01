@@ -7,7 +7,7 @@ mod rooms;
 mod share;
 mod tray;
 
-use join::*;
+pub(crate) use join::*;
 use online::*;
 pub(crate) use rooms::*;
 pub(crate) use share::*;
@@ -147,10 +147,10 @@ pub(super) fn block_header<'a>(
     .width(Length::Fill)
 }
 
-pub(super) fn hosting_reason<'a>() -> Element<'a, Message> {
+pub(super) fn reason<'a>(why: impl iced_core::text::IntoFragment<'a>) -> Element<'a, Message> {
     row![
         icon_with(Icon::Info, 14.0, SvgClass::Tone(Tone::Info)),
-        ui::caption(t!("home-hosting-reason")).wrapping(Wrapping::WordOrGlyph)
+        ui::caption(why).wrapping(Wrapping::WordOrGlyph)
     ]
     .spacing(6)
     .align_y(Alignment::Start)

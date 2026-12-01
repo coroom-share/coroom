@@ -134,7 +134,6 @@ room-sound-game-note = Only on this computer; remembered for the next room.
 room-latency-tip = Round trip to the host (RTT): open Connection
 room-latency-tip-short = Round trip to the host (RTT), on the same scale the host and Diagnostics see
 room-return-a-room = Back to the room
-room-already-you-are-in-room = You’re already in a room: leave it to join another or open your own.
 
 room-notice-immersive = Immersive mode
 room-notice-immersive-keys = Ctrl+Alt+{ $desktop } returns to desktop mode · Ctrl+Alt+{ $release } releases the keyboard and mouse

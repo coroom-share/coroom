@@ -26,6 +26,20 @@ pub(super) fn code_input(app: &App, real: bool, enabled: bool) -> Element<'_, Me
     container(input).max_width(CODE_INPUT_MAX).into()
 }
 
+pub(crate) fn join_reason(app: &App) -> Option<String> {
+    Some(if app.host.is_open() {
+        t!("home-hosting-reason").to_owned()
+    } else if app.guest.is_some() {
+        t!("home-visiting-reason").to_owned()
+    } else if server_down(app) {
+        t!("home-offline-reason").to_owned()
+    } else if !is_valid_room_code(&app.home.code) && app.home.code_error.is_none() {
+        t!("home-code-reason", length = ROOM_CODE_LEN)
+    } else {
+        return None;
+    })
+}
+
 pub(super) fn join_ticket(
     app: &App,
     real: bool,
@@ -64,14 +78,16 @@ pub(super) fn join_ticket(
             .align_y(Alignment::Start),
         );
     }
-    if hosting {
-        notes = notes.push(hosting_reason());
-    } else if error.is_none() && app.readiness.pending(checks::Side::Guest) {
+    let why = join_reason(app);
+    let pending = error.is_none() && app.readiness.pending(checks::Side::Guest);
+    if let Some(why) = why.clone() {
+        notes = notes.push(reason(why));
+    } else if pending {
         notes = notes.push(readiness::pending_line(checks::Side::Guest));
     }
     let field = code_input(app, real, !blocked);
     let footer =
-        !wide && (error.is_some() || hosting || app.readiness.pending(checks::Side::Guest));
+        !wide && (error.is_some() || why.is_some() || pending);
     let (notes, below) = if footer {
         (Column::new(), Some(notes))
     } else {
@@ -105,11 +121,6 @@ pub(super) fn join_ticket(
         Some(Icon::LogIn),
         (real && ready).then(|| on(Msg::Join)),
     );
-    let enter: Element<'_, Message> = if visiting && !hosting {
-        ui::with_tooltip(enter, t!("room-already-you-are-in-room"))
-    } else {
-        enter.into()
-    };
     let centring = (CODE_INPUT_HEIGHT - size::CONTROL) / 2.0;
     let fills = height == Length::Fill;
     let stub = container(enter).padding(Padding {

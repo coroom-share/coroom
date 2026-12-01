@@ -109,6 +109,11 @@ pub(super) fn people_section<'a>(app: &'a App, room: &'a Room) -> Element<'a, Me
             room.paused.then(paused)
         ),
         ui::fill(),
+        ui::slot((!room.paused && room.guests.is_empty()).then(|| {
+            ui::caption(t!("host-pause-reason"))
+                .wrapping(Wrapping::WordOrGlyph)
+                .into()
+        })),
         pause,
     ]
     .spacing(space::S)

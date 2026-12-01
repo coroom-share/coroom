@@ -129,5 +129,10 @@ pub(super) fn room_source_card<'a>(app: &'a App, room: &'a Room) -> Element<'a, 
             idle.then(|| on(Msg::StopSharing)),
         ),
     ];
+    let actions = if state.changing_source {
+        actions.push(ui::caption(t!("host-source-busy-reason")).wrapping(Wrapping::WordOrGlyph))
+    } else {
+        actions
+    };
     card(grown_preview(app, preview), info, actions)
 }

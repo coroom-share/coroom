@@ -35,9 +35,11 @@ With the room open, on the same page:
   after `JOIN_REQUEST_TTL`.
 - **The stream**: what is shared in its frame, red while it leaves this computer, with the "Live"
   pilot and the time streaming since the room exists (they glow once when they start, then stay
-  still), "Change source" (the same picker, opening at its height) and "Stop sharing"; or
+  still), "Change source" (the same picker, opening at its height) and "Stop sharing", both
+  disabled with "Choose a source below or cancel" beside them while the picker is open; or
   "You're not sharing anything" for a voice-only room.
-- **People**: one fixed-height row per person (seat with lamp and voice ring, name with "Watching"
+- **People**: "Pause keyboard and controllers" says "Nobody to pause yet" beside it while it is
+  disabled; one fixed-height row per person (seat with lamp and voice ring, name with "Watching"
   or "Voice only" and "Speaking", how the link arrives, what the person may do, latency always
   visible) with a drop-down (permissions, controller, volume, safety number, hand the room over,
   kick) that only opens or closes on a click.

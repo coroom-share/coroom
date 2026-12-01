@@ -135,9 +135,9 @@ barely departs from the card), stronger on hover and the accent ring when open.
 
 ## style::icon
 - `SvgClass` (monochrome icons tinted): `Text` (default), `Secondary`, `Accent`, `OnAccent`
-  (primary button), `OnDestructive`, `Tone(tone)`, `Overlay`, `OverlayTone(tone)` (the tone's
-  solid brought to 3:1 on the dark panel over a white video and on a toast, in both modes),
-  `Disabled` (the icon of a disabled control, in `text-disabled`).
+  (primary button), `OnDestructive`, `Tone(tone)`, `Overlay`, `OverlaySecondary` (a disabled
+  control over the video), `OverlayTone(tone)` (the tone's solid brought to 3:1 on the dark panel
+  over a white video and on a toast, in both modes), `Disabled` (the icon of a disabled control, in `text-disabled`).
 - Rule: border colour, full fill.
 - `ProgressClass`: `Accent` (default, filled in `focus`) or `Tone(tone)` (the tone's solid); the
   track is empty with a 1 px `outline` rule and a pill radius. Rule and fill are brought to 3:1
