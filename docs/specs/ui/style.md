@@ -50,6 +50,7 @@ widget keeps the default `iced` look.
 | Nav { selected } | side rail entry: the chosen one has a soft accent fill (no edge stripe); others the flat veil on hover |
 | Card | whole clickable card (big home cards, server rows) |
 | Overlay { active } | button on the video bar; active = option on (immersive mode, panel open) |
+| OverlayChoice { selected, rule } | an option or tab over the video (the controller to send, the panel's tabs): chosen, the soft fill of the accent and a `rule`-wide accent border brought to 3:1 on the dark panel, never the primary's solid fill |
 | Swatch { color, selected } | accent colour swatch |
 | Segment { selected } | segmented-picker segment; the chosen background is painted by the picker (`crate::animate::Segments` with `SegmentThumb`), which slides it |
 | SegmentThumb | chosen-segment background sliding under the segments: soft accent fill and an accent rule, so it does not rely on being lighter than the group |

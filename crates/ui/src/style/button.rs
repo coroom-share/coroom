@@ -26,6 +26,10 @@ pub enum ButtonClass {
     Overlay {
         active: bool,
     },
+    OverlayChoice {
+        selected: bool,
+        rule: f32,
+    },
     Swatch {
         color: Rgb,
         selected: bool,

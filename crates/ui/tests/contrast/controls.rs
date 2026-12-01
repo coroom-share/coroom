@@ -4,7 +4,7 @@ use coroom_ui::style::SliderClass;
 use coroom_ui::theme::{AA_LARGE, Mode};
 use iced_widget::slider;
 
-use crate::{accents, check, fields, fill, icons, over, planes, switches, tracks, videos};
+use crate::{accents, check, choices, fields, fill, icons, over, planes, switches, tracks, videos};
 
 fn sliders(failures: &mut Vec<String>, theme: &Theme) {
     let p = theme.palette;
@@ -83,6 +83,7 @@ fn controls_show_on_their_planes_with_any_accent() {
             icons::overlay_tones(&mut failures, &theme);
             tracks::progress(&mut failures, &theme);
             tracks::free_seats(&mut failures, &theme);
+            choices::overlay_choices(&mut failures, &theme);
         }
     }
     assert!(

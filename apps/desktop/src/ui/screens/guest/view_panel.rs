@@ -24,8 +24,9 @@ pub(super) fn side_panel<'a>(app: &'a App, state: &'a State, tab: Tab) -> Elemen
                     .wrapping(Wrapping::None),
             )
             .padding(Padding::from([5.0, 10.0]))
-            .class(ButtonClass::Overlay {
-                active: tab == this,
+            .class(ButtonClass::OverlayChoice {
+                selected: tab == this,
+                rule: 1.0,
             })
             .on_press(on(Msg::ShowTab(this))),
             format!("Ctrl+Alt+{letter}"),

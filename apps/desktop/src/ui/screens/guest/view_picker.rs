@@ -72,7 +72,10 @@ pub(super) fn picker_view<'a>(app: &'a App, state: &'a State) -> Option<Element<
             button(label)
                 .width(Length::Fill)
                 .padding(Padding::from([space::XS, space::S]))
-                .class(ButtonClass::Overlay { active: chosen })
+                .class(ButtonClass::OverlayChoice {
+                    selected: chosen,
+                    rule: 2.0,
+                })
                 .on_press(on(Msg::PickPad(pad.key.clone()))),
         );
     }

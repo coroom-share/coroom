@@ -3,7 +3,7 @@ use iced_widget::button::{Status, Style};
 
 use super::{ButtonClass, mix_button};
 use crate::style::{Theme, mix, outline};
-use crate::theme::Rgb;
+use crate::theme::{Rgb, WHITE, graphic_on_all};
 use crate::tokens::radius;
 
 impl Theme {
@@ -105,6 +105,35 @@ impl Theme {
                 },
                 ..base
             },
+            ButtonClass::OverlayChoice { selected, rule } => {
+                let ink = graphic_on_all(
+                    p.accent_bg,
+                    &[
+                        WHITE.mix(p.overlay, p.overlay_alpha),
+                        p.video_backdrop.mix(p.overlay, p.overlay_alpha),
+                    ],
+                );
+                Style {
+                    background: Some(Background::Color(if selected {
+                        ink.alpha(0.24)
+                    } else if hovered || pressed {
+                        p.overlay_text.alpha(0.18)
+                    } else {
+                        Color::TRANSPARENT
+                    })),
+                    text_color: p.overlay_text.color(),
+                    border: outline(
+                        if selected {
+                            ink.color()
+                        } else {
+                            Color::TRANSPARENT
+                        },
+                        rule,
+                        radius::CONTROL,
+                    ),
+                    ..base
+                }
+            }
             ButtonClass::Swatch { color, selected } => self.swatch_button(color, selected, status),
             ButtonClass::Choice { selected } => self.choice_button(selected, status),
             ButtonClass::Segment { selected } => self.segment_button(selected, status),

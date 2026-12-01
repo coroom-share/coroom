@@ -1,6 +1,7 @@
 use coroom_ui::theme::{Accent, Mode, Palette, Rgb, WHITE, contrast};
 use iced_core::{Background, Color};
 
+mod choices;
 mod controls;
 mod fields;
 mod icons;
