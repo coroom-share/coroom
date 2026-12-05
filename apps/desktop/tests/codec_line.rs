@@ -19,6 +19,21 @@ impl Operation for Texts {
     }
 }
 
+fn drawn(
+    element: coroom_ui::Element<'_, Message>,
+    renderer: &mut Renderer,
+    size: Size,
+) -> Rectangle {
+    let mut interface = UserInterface::build(element, size, Cache::new(), renderer);
+    let mut texts = Texts(Vec::new());
+    interface.operate(renderer, &mut texts);
+    texts
+        .0
+        .first()
+        .map(|(bounds, _)| *bounds)
+        .expect("the text is drawn")
+}
+
 #[test]
 fn a_long_codec_line_is_cut_inside_the_source_card() {
     let Some(mut shots) = shots() else {
@@ -40,16 +55,32 @@ fn a_long_codec_line_is_cut_inside_the_source_card() {
         .find(|(_, text)| text.starts_with("AV1 by a very long"))
         .unwrap_or_else(|| panic!("the codec line is drawn: {:?}", texts.0));
     assert!(line.1.ends_with('…'), "the codec line is cut: {:?}", line.1);
-    if let Some((chat, _)) = texts
+    let rate = texts
+        .0
+        .iter()
+        .find(|(bounds, text)| {
+            text.starts_with(" · ") && (bounds.y - line.0.y).abs() < line.0.height
+        })
+        .unwrap_or_else(|| panic!("the rate follows the codec line: {:?}", texts.0));
+    let natural = drawn(
+        coroom_ui::widget::secondary(rate.1.clone()).into(),
+        renderer,
+        size,
+    );
+    assert!(
+        rate.0.width + 0.5 >= natural.width,
+        "the rate keeps its width next to the codec line: {:?} vs {natural:?}",
+        rate.0
+    );
+    let chat = texts
         .0
         .iter()
         .find(|(_, text)| text.as_str() == "Room chat")
-    {
-        assert!(
-            line.0.x + line.0.width <= chat.x,
-            "the codec line does not reach the chat column: {:?} vs {:?}",
-            line.0,
-            chat
-        );
-    }
+        .unwrap_or_else(|| panic!("the chat column is drawn: {:?}", texts.0));
+    assert!(
+        rate.0.x + rate.0.width <= chat.0.x,
+        "the codec line and its rate stay inside the source card: {:?} vs {:?}",
+        rate.0,
+        chat.0
+    );
 }
