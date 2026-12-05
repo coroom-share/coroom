@@ -2,6 +2,14 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.1.1
+
+- The host's source card shows only the codec and the encoder ("AV1 by NVENC") in one line, cut
+  with "…" when it does not fit; the encoder's calibration and rate control go to the log.
+- Windows: after "Restart and update" the window hides at once instead of staying blank while the
+  update installs. If an update was left half done, the next start checks for versions at once and
+  shows why it did not install, instead of saying this is the latest version.
+
 ## 1.1.0
 
 Problems are caught before a room and said in a few words.

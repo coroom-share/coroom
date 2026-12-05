@@ -14,7 +14,7 @@ Sigstore.
 - **Linux**: `flatpak install --user https://coroom-share.github.io/coroom/io.github.coroom_share.coroom.flatpakref`
   (signed repository; it updates itself).
 - **Windows** (10 or 11, x64), in PowerShell:
-  `irm https://github.com/coroom-share/coroom/releases/download/v1.1.0/coroom-install.ps1 | iex`
+  `irm https://github.com/coroom-share/coroom/releases/download/v1.1.1/coroom-install.ps1 | iex`
   installs it for your user without administrator rights; run it again to update. Or the portable
   `coroom-X.Y.Z-windows-x64.zip`, which updates itself, or the MSIX.
   The optional virtual gamepad driver (`coroomvhid-X.Y.Z-x64.zip` or `-ARM64.zip`) installs with
