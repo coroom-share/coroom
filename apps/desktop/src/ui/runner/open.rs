@@ -82,7 +82,7 @@ impl Runner {
                     updates.last_check,
                     crate::update::unix_now(),
                     updates.interval_hours,
-                );
+                ) || crate::update::left_unfinished();
                 app.schedule_update_check(due);
                 if let Some((version, reason)) = crate::update::blocked_install() {
                     app.update.updater.block(&version, &reason);

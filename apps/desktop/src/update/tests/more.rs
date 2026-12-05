@@ -139,3 +139,20 @@ fn locks_exclude_each_other() {
     assert!(crate::update::locks::try_shared(&path).is_none());
     drop(exclusive);
 }
+
+#[test]
+fn an_update_left_half_done_makes_the_next_start_check_again() {
+    assert!(super::super::notes::unfinished(
+        Some("999.0.0"),
+        false,
+        false
+    ));
+    assert!(!super::super::notes::unfinished(
+        Some("0.0.1"),
+        false,
+        false
+    ));
+    assert!(!super::super::notes::unfinished(None, false, false));
+    assert!(super::super::notes::unfinished(None, true, false));
+    assert!(super::super::notes::unfinished(None, false, true));
+}

@@ -171,6 +171,7 @@ pub fn run(launch: Launch) -> Result<Option<Ended>, String> {
     };
     let looped = event_loop.run_app(&mut runner);
     if let Some(mut ready) = runner.ready.take() {
+        ready.window.set_visible(false);
         let result = ready.backend.shutdown();
         runner.result = runner.result.or(result);
     }

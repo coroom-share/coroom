@@ -42,3 +42,21 @@ pub(crate) fn block_install(version: &str, err: &str) {
     note_install_failure(err);
     let _ = std::fs::write(blocked_note(), format!("{version}\n{err}"));
 }
+
+pub fn left_unfinished() -> bool {
+    let staged = exe_dir().and_then(|dir| zip::staged_version(&dir));
+    unfinished(
+        staged.as_deref(),
+        blocked_note().exists(),
+        failure_note().exists(),
+    )
+}
+
+pub(crate) fn unfinished(staged: Option<&str>, blocked: bool, failed: bool) -> bool {
+    let current = coroom_session::update::Version::parse(CURRENT);
+    let staged_newer = staged
+        .and_then(coroom_session::update::Version::parse)
+        .zip(current)
+        .is_some_and(|(staged, current)| staged > current);
+    staged_newer || blocked || failed
+}

@@ -63,6 +63,11 @@ system releases them only when the process dies.
   why (the rest). `blocked_install` returns it while that version is newer than this one (it is not
   downloaded again by itself, `Updater::block`) and deletes a note about a version that is no
   longer newer. `block_install` writes it and records the failure to show it on return.
+- `left_unfinished`: whether the last update was left half done (a prepared version newer than
+  this one still waits next to the executable, a version is blocked, or a failure is noted). At
+  start the app then checks for versions at once instead of waiting for the interval, so Settings
+  and Home show the version and why it did not install, not "You have the latest version".
+  `unfinished(staged, blocked, failed)` is the decision, without reading files.
 - `windows_package::is_msix`: whether the process has a package identity (runs installed as
   MSIX). With a null buffer, `GetCurrentPackageFullName` only writes the needed length; with a
   package it answers that the buffer is too small. Safety: `docs/development/unsafe-desktop.md`.
@@ -70,7 +75,9 @@ system releases them only when the process dies.
 ## restart (`restart`)
 
 - `request_restart` / `restart_requested`: "Restart and update" was asked; when the window
-  closes, `finish_restart` opens the new version.
+  closes, `finish_restart` opens the new version. The window is hidden as soon as the event loop
+  ends, before the sessions close (up to a few seconds) and before the swap, so nobody sees a
+  frozen blank window and forces it closed halfway.
 - `finish_restart`: installs the prepared version (zip) and opens it, or asks the Flatpak portal.
   A failure is recorded to show it on return and this version opens again, so the user is never
   left without the app. Inside the sandbox a child would die with this process, so the reopen also
