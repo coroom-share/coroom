@@ -37,7 +37,8 @@ With the room open, on the same page:
   after `JOIN_REQUEST_TTL`.
 - **The stream**: what is shared in its frame, red while it leaves this computer, with the "Live"
   pilot and the time streaming since the room exists (they glow once when they start, then stay
-  still), "Change source" (the same picker, opening at its height) and "Stop sharing", both
+  still), the codec line ("AV1 by NVENC" and nothing more, cut with "…" in one line if it does not
+  fit; `apps/desktop/tests/codec_line.rs`), "Change source" (the same picker, opening at its height) and "Stop sharing", both
   disabled with "Choose a source below or cancel" beside them while the picker is open; or
   "You're not sharing anything" for a voice-only room.
 - **People**: "Pause keyboard and controllers" says "Nobody to pause yet" beside it while it is

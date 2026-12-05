@@ -83,6 +83,20 @@ impl<'a, M: 'a> iced_core::Widget<M, Theme, Renderer> for OneLine<'a, M> {
         }
     }
 
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &Renderer,
+        operation: &mut dyn iced_core::widget::Operation,
+    ) {
+        if let (Some(inner), Some(shown)) = (&mut self.inner, layout.children().next()) {
+            inner
+                .as_widget_mut()
+                .operate(&mut tree.children[0], shown, renderer, operation);
+        }
+    }
+
     fn update(
         &mut self,
         tree: &mut Tree,

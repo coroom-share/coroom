@@ -106,8 +106,9 @@ stored, the preference list). Capture delivers what the preferred encoder import
 opened one cannot read those images (NVENC with DMA-BUF, software with D3D11), capture moves to CPU
 memory before the first frame. What is decided while encoding (import or download) is requested by the
 `encode` thread. Emits `VideoCodec { codec, detail }` with detail `encodes LABEL[ · FORMAT]` (format only
-named when not the default 4:2:0 SDR), plus ` (calibrated: p95 X ms)` or ` (freshly calibrated: …)`, plus
-`; RATE_CONTROL`. The desktop app strips the `encodes` prefix.
+named when not the default 4:2:0 SDR) and nothing else: the calibration (`calibrated: p95 X ms` or
+`freshly calibrated: …`) and the rate control go to the log (`video encoder open`), not to the screen.
+The desktop app strips the `encodes` prefix.
 
 ## remote::host::keyframe
 - `keyframe_request(ctx, group, rtt)`: serves a guest's `KeyframeRequest` through the `KeyframeGate`.

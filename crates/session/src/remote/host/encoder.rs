@@ -59,25 +59,29 @@ pub(super) async fn open_encoder(
     } else {
         format!("{label} · {format}")
     };
-    let mut detail = format!("encodes {label}");
-    if let Some(calibrated) = &calibrated {
+    let detail = format!("encodes {label}");
+    let calibration = calibrated.as_ref().map(|calibrated| {
         for result in &calibrated.results {
             debug!(codec = %codec, measurement = %result, "encoder calibration");
         }
-        detail.push_str(&format!(
-            " ({}calibrated: p95 {:.1} ms)",
+        format!(
+            "{}calibrated: p95 {:.1} ms",
             if calibrated.from_cache {
                 ""
             } else {
                 "freshly "
             },
             calibrated.p95.as_secs_f64() * 1000.0
-        ));
-    }
-    if let Some(rate_control) = encoder.rate_control() {
-        debug!(codec = %codec, %rate_control, "encoder rate control");
-        detail.push_str(&format!("; {rate_control}"));
-    }
+        )
+    });
+    let rate_control = encoder.rate_control();
+    tracing::info!(
+        codec = %codec,
+        encoder = %label,
+        calibration = calibration.as_deref().unwrap_or("none"),
+        rate_control = rate_control.as_deref().unwrap_or("none"),
+        "video encoder open"
+    );
     ctx.core.ledger.set_video(format!("{codec} · {label}"));
     ctx.encode.replace(encoder);
     super::restart::encoder_opened(ctx);

@@ -98,6 +98,7 @@ The user-facing functions live in `crate::widget` (`slot`, `reserve`, `reserved`
     both use the same font.
   - `new(full, style)`, `width(width)` (`Shrink`: the text's width, up to what is allowed; `Fill`:
     everything allowed).
+  - Operations reach the text it draws (the cut one when it is cut), so a test can read it.
   - `measure` (private): width of a string on one line, unbounded.
   - `cut(max, …)` (private): binary search for the longest prefix that fits in `max` (+0.5 px
     tolerance) ending in "…" (or "…" alone); `None` if the full text fits or `max` is infinite.

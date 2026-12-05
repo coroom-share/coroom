@@ -107,7 +107,9 @@ pub(super) fn room_source_card<'a>(app: &'a App, room: &'a Room) -> Element<'a, 
     let facts: Element<'a, Message> = if narrow {
         ui::secondary(facts).wrapping(Wrapping::WordOrGlyph).into()
     } else {
-        ui::one_line(facts, ui::secondary).into()
+        ui::one_line(facts, ui::secondary)
+            .width(Length::Fill)
+            .into()
     };
     let info = column![
         pilot,
