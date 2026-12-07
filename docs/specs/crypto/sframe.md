@@ -56,6 +56,8 @@ Items:
 | `EpochNotNewer { epoch, newest }` | epochs must be installed in increasing order |
 | `EpochCollision(u64)` | new epoch shares the low 16 bits with the previous one; KIDs would collide |
 | `NoSendingKey(u32)` | no key installed for this leaf to send |
+| `NoOwnLeaf` | the ring's own leaf is not set yet; nothing can be sent |
+| `OwnLeafSet { own, wanted }` | the own leaf is already set to another leaf |
 | `CounterExhausted` | epoch counter exhausted (needs a new epoch) |
 | `Malformed` | no valid SFrame header or too short |
 | `UnknownKey(u64)` | KID belongs to no installed epoch |
@@ -74,16 +76,23 @@ Items:
 
 ## sframe::ring
 
-`MediaKeyRing`: key ring holding the last two installed epochs, one key per sender. Cheap to clone;
-all clones share state. A poisoned lock is recovered (state stays consistent: each install replaces
+`MediaKeyRing`: key ring holding the last two installed epochs, one key per sender, and the own
+leaf (the member this ring sends as). Cheap to clone; all clones share state. A poisoned lock is recovered (state stays consistent: each install replaces
 whole entries).
 - `new()` / `Default`: empty ring.
 - `install_epoch(epoch, &[(leaf, MediaKey)])`: installs the base keys of `epoch` (one per leaf, from
   `RoomGroup::media_keys`). Must be newer than the last installed (`EpochNotNewer`), must not collide
   in the low 16 bits (`EpochCollision`), leaves ≤ `MAX_LEAF_INDEX` (`LeafOutOfRange`). Drops the
   oldest epoch beyond two and bumps the generation counter.
+- `set_own_leaf(leaf)`: sets the own leaf, once (learned when creating or joining the MLS group).
+  Setting the same leaf again is accepted; another one is `OwnLeafSet`, so nothing can send as
+  another member; above `MAX_LEAF_INDEX` is `LeafOutOfRange`. Bumps the generation counter, so the
+  encryptors made before pick it up. Until it is set there is no own leaf: never 0, which is the
+  host's.
+- `own_leaf()`: the own leaf, `None` until set.
 - `epochs()`: installed epochs, oldest to newest.
-- `encryptor(own_leaf)`: encryptor sending as `own_leaf` with the newest epoch in which it has a key.
+- `encryptor()`: encryptor sending as the ring's own leaf with the newest epoch in which it has a
+  key; it follows the own leaf, so one made before the leaf is known sends from it once it is set.
 - `decryptor()`: decryptor for packets from all senders of the installed epochs.
 
 ## sframe::encrypt
@@ -92,7 +101,7 @@ whole entries).
 encryptors of the same sender never reuse a counter.
 - `epoch()`: epoch it currently encrypts with, if it has a key.
 - `encrypt_into(track, frame, out) -> counter`: encrypts into `out` (content replaced, capacity
-  reused). Errors: `NoSendingKey`, `CounterExhausted` (counter reached `u64::MAX`).
+  reused). Errors: `NoOwnLeaf`, `NoSendingKey`, `CounterExhausted` (counter reached `u64::MAX`).
 - `encrypt(track, frame)`: same with a new buffer (capacity `frame.len() + MAX_OVERHEAD`).
 - `seal` (private): writes `header || metadata || ciphertext || tag` with AAD = `header || metadata`.
 

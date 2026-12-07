@@ -34,7 +34,7 @@ pub(crate) fn d_kicked_guest_stops_presenting_and_cannot_decrypt() {
 
     assert!(host.epoch() > before, "{} > {before}", host.epoch());
     assert_eq!(guest.epoch(), before);
-    let mut encryptor = host.key_ring().encryptor(host.own_leaf());
+    let mut encryptor = host.key_ring().encryptor();
     assert_eq!(encryptor.epoch(), Some(host.epoch()));
     let sealed = encryptor
         .encrypt(Track::Video as u8, b"frame of the new epoch")

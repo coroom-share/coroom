@@ -42,9 +42,10 @@ fn report(name: &str, samples: Vec<Duration>, limit: Duration) {
 fn gate_sframe_128k_encrypt_and_decrypt_under_150us() {
     let _serial = serial();
     let ring = MediaKeyRing::new();
+    ring.set_own_leaf(0).unwrap();
     ring.install_epoch(1, &[(0, MediaKey::new([7u8; 32]))])
         .unwrap();
-    let mut encryptor = ring.encryptor(0);
+    let mut encryptor = ring.encryptor();
     let mut decryptor = ring.decryptor();
     let frame = vec![0xa5u8; 128 * 1024];
     let mut sealed = Vec::with_capacity(frame.len() + 64);

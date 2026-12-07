@@ -26,7 +26,7 @@ fn chat_line(entry: ChatEntry, own: bool) -> ChatLine {
 
 impl HostCtx {
     pub(super) fn chat_from_host(&self, text: String) {
-        let leaf = self.core.own_leaf.load(Ordering::Acquire);
+        let leaf = self.core.host_leaf.load(Ordering::Acquire);
         let entry = ChatEntry {
             guest: 0,
             leaf,
@@ -55,7 +55,7 @@ impl HostCtx {
         else {
             return;
         };
-        let own_leaf = self.core.own_leaf.load(Ordering::Acquire);
+        let own_leaf = self.core.host_leaf.load(Ordering::Acquire);
         let mut chat = lock(&self.core.chat);
         let posted = chat
             .accept_from_guest(guest.0, leaf, &name, sealed, Instant::now())
@@ -77,7 +77,7 @@ impl HostCtx {
     }
 
     pub(super) fn chat_clear(&self) {
-        let own_leaf = self.core.own_leaf.load(Ordering::Acquire);
+        let own_leaf = self.core.host_leaf.load(Ordering::Acquire);
         let mut chat = lock(&self.core.chat);
         match chat.clear(own_leaf) {
             Ok(message) => {
@@ -92,7 +92,7 @@ impl HostCtx {
     }
 
     pub(super) fn send_chat_history(&self, guest: GuestId, control: &ControlSender) {
-        let own_leaf = self.core.own_leaf.load(Ordering::Acquire);
+        let own_leaf = self.core.host_leaf.load(Ordering::Acquire);
         let mut chat = lock(&self.core.chat);
         match chat.history_message(own_leaf) {
             Ok(message) => {

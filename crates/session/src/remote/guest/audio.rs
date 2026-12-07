@@ -142,7 +142,7 @@ pub(super) fn audio_receiver(
         };
         let accept = match track {
             AudioTrack::Game => source == core.host_leaf.load(Ordering::Acquire),
-            AudioTrack::Voice => source != core.own_leaf.load(Ordering::Acquire) || !core.sframe,
+            AudioTrack::Voice => Some(source) != core.ring.own_leaf() || !core.sframe,
         };
         if accept && let Some(tx) = lock(&core.audio_tx).as_ref() {
             for packet in Packet::parse_all(track, source, &plain, arrived)

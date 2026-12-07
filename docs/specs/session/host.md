@@ -120,7 +120,9 @@ CPU: those conversions are CPU ones. The initial encoder bitrate is `remote::sta
 `voice_reader(ctx, conn, only)`: reads the voice arriving over `only`'s connection: decrypts it (SFrame)
 to check it is really from that guest's leaf and to play it, checks its voice permission (without it, it
 is neither heard nor forwarded), and forwards it unchanged to the other guests (hearing the room needs no
-permission). Ends by itself when the connection or the session closes.
+permission). A frame sealed by another leaf is dropped and logged once per connection (`voice from
+this guest dropped: sealed by another leaf`); a frame that does not decrypt (normal during a key
+rotation) only at debug level. Ends by itself when the connection or the session closes.
 
 ## remote::host::send
 - `join_all(futures)`: awaits all futures (no `futures` crate: a `poll_fn` that polls all of them).

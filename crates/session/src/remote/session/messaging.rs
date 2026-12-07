@@ -84,7 +84,11 @@ impl RemoteSession {
                     .control
                     .clone()
                     .ok_or(SessionError::Chat(ChatError::NoHost))?;
-                let own_leaf = self.core.own_leaf.load(Ordering::Acquire);
+                let own_leaf = self
+                    .core
+                    .ring
+                    .own_leaf()
+                    .ok_or(SessionError::Chat(ChatError::NoKeys))?;
                 let message = lock(&self.core.chat)
                     .seal_own(own_leaf, &text, Instant::now())
                     .map_err(SessionError::Chat)?;

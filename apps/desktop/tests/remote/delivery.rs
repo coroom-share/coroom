@@ -147,7 +147,7 @@ pub(crate) fn a_direct_session_presents_every_frame() {
     let host_view = host.guests();
     let (summary, guest, host) = finish(guest, host);
     check_delivery(&summary, &guest, Path::Direct);
-    assert_eq!(host_view[0].leaf, guest.own_leaf());
+    assert_eq!(Some(host_view[0].leaf), guest.own_leaf());
     assert_eq!(host.state(), SessionState::Closed);
     drop(server);
 }

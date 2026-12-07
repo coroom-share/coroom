@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering;
 use std::time::Instant;
 
 use coroom_audio::codec::{MAX_PACKET, OpusEncoder, Profile, is_silk_or_hybrid};
@@ -36,9 +35,7 @@ impl Sealer {
             .map_err(|err| err.to_string())?;
         Ok(Self {
             encoder,
-            encryptor: core
-                .sframe
-                .then(|| core.ring.encryptor(core.own_leaf.load(Ordering::Acquire))),
+            encryptor: core.sframe.then(|| core.ring.encryptor()),
             track,
             seq: 0,
             opus: [0; MAX_PACKET],
@@ -47,12 +44,6 @@ impl Sealer {
             plain: Vec::with_capacity(AUDIO_HEADER_LEN + MAX_PACKET),
             sealed: Vec::with_capacity(AUDIO_HEADER_LEN + MAX_PACKET + 64),
         })
-    }
-
-    pub(super) fn refresh_leaf(&mut self, core: &Core) {
-        if core.sframe {
-            self.encryptor = Some(core.ring.encryptor(core.own_leaf.load(Ordering::Acquire)));
-        }
     }
 
     pub(super) fn seal(

@@ -12,16 +12,16 @@ use super::{MAX_OVERHEAD, MediaError, MediaKeyRing, TAG_LENGTH};
 
 pub struct FrameEncryptor {
     ring: MediaKeyRing,
-    own_leaf: u32,
+    own_leaf: Option<u32>,
     generation: u64,
     current: Option<(Arc<EpochKeys>, usize)>,
 }
 
 impl FrameEncryptor {
-    pub(super) fn new(ring: MediaKeyRing, own_leaf: u32) -> Self {
+    pub(super) fn new(ring: MediaKeyRing) -> Self {
         Self {
             ring,
-            own_leaf,
+            own_leaf: None,
             generation: u64::MAX,
             current: None,
         }
@@ -34,11 +34,13 @@ impl FrameEncryptor {
         }
         let (generation, epochs) = self.ring.snapshot();
         self.generation = generation;
+        self.own_leaf = self.ring.own_leaf();
+        let Some(own_leaf) = self.own_leaf else {
+            self.current = None;
+            return;
+        };
         self.current = epochs.into_iter().rev().find_map(|keys| {
-            let index = keys
-                .senders
-                .iter()
-                .position(|s| s.leaf_index == self.own_leaf)?;
+            let index = keys.senders.iter().position(|s| s.leaf_index == own_leaf)?;
             Some((keys, index))
         });
     }
@@ -55,10 +57,12 @@ impl FrameEncryptor {
         out: &mut Vec<u8>,
     ) -> Result<u64, MediaError> {
         self.refresh();
-        let (keys, index) = self
-            .current
-            .as_ref()
-            .ok_or(MediaError::NoSendingKey(self.own_leaf))?;
+        let Some((keys, index)) = self.current.as_ref() else {
+            return Err(match self.own_leaf {
+                Some(leaf) => MediaError::NoSendingKey(leaf),
+                None => MediaError::NoOwnLeaf,
+            });
+        };
         let sender = &keys.senders[*index];
         let counter = sender.next_counter.fetch_add(1, Ordering::Relaxed);
         if counter == u64::MAX {

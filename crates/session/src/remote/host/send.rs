@@ -1,6 +1,5 @@
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::Ordering;
 use std::task::Poll;
 use std::time::Instant;
 
@@ -50,7 +49,7 @@ pub(super) fn send_loop(
 ) -> Result<(), PipelineError> {
     let shared = &core.shared;
     let ledger = &core.ledger;
-    let mut encryptor = core.ring.encryptor(core.own_leaf.load(Ordering::Acquire));
+    let mut encryptor = core.ring.encryptor();
     let mut sealed: Vec<u8> = Vec::new();
     let mut group: u32 = 0;
     let mut sent = 0u64;

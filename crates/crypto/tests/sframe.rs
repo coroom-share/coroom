@@ -9,20 +9,30 @@ fn key(byte: u8) -> MediaKey {
     MediaKey::new([byte; MEDIA_KEY_LENGTH])
 }
 
+fn member(leaf: u32) -> MediaKeyRing {
+    let ring = MediaKeyRing::new();
+    ring.set_own_leaf(leaf).unwrap();
+    ring
+}
+
 #[test]
 fn round_trip_with_three_senders_and_two_overlapping_epochs() {
-    let ring = MediaKeyRing::new();
-    ring.install_epoch(7, &[(0, key(1)), (1, key(2)), (2, key(3))])
-        .unwrap();
-    let mut old: Vec<FrameEncryptor> = (0..3).map(|leaf| ring.encryptor(leaf)).collect();
+    let rings: Vec<MediaKeyRing> = (0..3).map(member).collect();
+    for ring in &rings {
+        ring.install_epoch(7, &[(0, key(1)), (1, key(2)), (2, key(3))])
+            .unwrap();
+    }
+    let mut old: Vec<FrameEncryptor> = rings.iter().map(MediaKeyRing::encryptor).collect();
     let old_frames: Vec<Vec<u8>> = old
         .iter_mut()
         .enumerate()
         .map(|(leaf, enc)| enc.encrypt(leaf as u8, &[leaf as u8; 100]).unwrap())
         .collect();
 
-    ring.install_epoch(8, &[(0, key(4)), (1, key(5)), (2, key(6))])
-        .unwrap();
+    for ring in &rings {
+        ring.install_epoch(8, &[(0, key(4)), (1, key(5)), (2, key(6))])
+            .unwrap();
+    }
     let new_frames: Vec<Vec<u8>> = old
         .iter_mut()
         .enumerate()
@@ -33,7 +43,7 @@ fn round_trip_with_three_senders_and_two_overlapping_epochs() {
         })
         .collect();
 
-    let mut decryptor = ring.decryptor();
+    let mut decryptor = rings[0].decryptor();
     for (leaf, frame) in old_frames.iter().enumerate() {
         let decrypted = decryptor.decrypt(frame).unwrap();
         assert_eq!(decrypted.sender_leaf, leaf as u32);
@@ -52,9 +62,9 @@ fn round_trip_with_three_senders_and_two_overlapping_epochs() {
 
 #[test]
 fn tampering_any_byte_fails() {
-    let ring = MediaKeyRing::new();
+    let ring = member(0);
     ring.install_epoch(1, &[(0, key(9))]).unwrap();
-    let frame = ring.encryptor(0).encrypt(3, b"secret frame").unwrap();
+    let frame = ring.encryptor().encrypt(3, b"secret frame").unwrap();
     for position in 0..frame.len() {
         let mut tampered = frame.clone();
         tampered[position] ^= 0x01;
@@ -70,9 +80,9 @@ fn tampering_any_byte_fails() {
 
 #[test]
 fn replays_are_rejected() {
-    let ring = MediaKeyRing::new();
+    let ring = member(0);
     ring.install_epoch(1, &[(0, key(9))]).unwrap();
-    let mut encryptor = ring.encryptor(0);
+    let mut encryptor = ring.encryptor();
     let mut decryptor = ring.decryptor();
     let frames: Vec<Vec<u8>> = (0..200)
         .map(|i| encryptor.encrypt(0, &[i as u8; 32]).unwrap())
@@ -101,8 +111,8 @@ fn replays_are_rejected() {
 
 #[test]
 fn rotation_keeps_the_previous_epoch_and_drops_older_ones() {
-    let ring = MediaKeyRing::new();
-    let mut encryptor = ring.encryptor(1);
+    let ring = member(1);
+    let mut encryptor = ring.encryptor();
     assert_eq!(encryptor.encrypt(0, b"x"), Err(MediaError::NoSendingKey(1)));
 
     ring.install_epoch(1, &[(0, key(1)), (1, key(2))]).unwrap();
@@ -147,10 +157,10 @@ fn epochs_must_increase_and_leaves_must_fit() {
 
 #[test]
 fn encryptors_of_the_same_sender_never_reuse_a_counter() {
-    let ring = MediaKeyRing::new();
+    let ring = member(0);
     ring.install_epoch(1, &[(0, key(1))]).unwrap();
-    let mut a = ring.encryptor(0);
-    let mut b = ring.encryptor(0);
+    let mut a = ring.encryptor();
+    let mut b = ring.encryptor();
     let mut out = Vec::new();
     assert_eq!(a.encrypt_into(0, b"1", &mut out).unwrap(), 0);
     assert_eq!(b.encrypt_into(0, b"2", &mut out).unwrap(), 1);
@@ -159,9 +169,9 @@ fn encryptors_of_the_same_sender_never_reuse_a_counter() {
 
 #[test]
 fn buffers_are_reused() {
-    let ring = MediaKeyRing::new();
+    let ring = member(0);
     ring.install_epoch(1, &[(0, key(1))]).unwrap();
-    let mut encryptor = ring.encryptor(0);
+    let mut encryptor = ring.encryptor();
     let mut decryptor = ring.decryptor();
     let frame = vec![0x5a; 17 * 1024];
     let mut sealed = Vec::with_capacity(frame.len() + MAX_OVERHEAD);

@@ -3,8 +3,9 @@ use coroom_session::transport::crypto::{Identity, KeyPackageBundle, RoomGroup};
 
 use crate::common::{Seeds, chunks, prefixed};
 
-fn sframe_ring() -> MediaKeyRing {
+fn sframe_ring(own: u32) -> MediaKeyRing {
     let ring = MediaKeyRing::new();
+    ring.set_own_leaf(own).expect("own leaf");
     for epoch in [1u64, 2] {
         let members: Vec<(u32, MediaKey)> = (0..3u32)
             .map(|leaf| {
@@ -20,10 +21,10 @@ fn sframe_ring() -> MediaKeyRing {
 }
 
 pub fn sframe(seeds: &mut Seeds, payload: &[u8]) {
-    let ring = sframe_ring();
     let frames: Vec<Vec<u8>> = (0..3u32)
         .map(|leaf| {
-            ring.encryptor(leaf)
+            sframe_ring(leaf)
+                .encryptor()
                 .encrypt(leaf as u8, &payload[..50 + leaf as usize])
                 .expect("encrypt")
         })

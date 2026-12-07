@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering;
-
 use coroom_transport::proto::control::{ControlMessage, Member};
 use tracing::debug;
 
@@ -10,7 +8,7 @@ pub(super) fn on_members(core: &Core, members: Vec<Member>) {
         debug!("member list out of limits; ignored");
         return;
     }
-    let own = core.own_leaf.load(Ordering::Acquire);
+    let own = core.ring.own_leaf();
     let (host_name, host_user, host_avatar) = {
         let link = lock(&core.link);
         (link.host_name.clone(), link.host_user, link.host_avatar)
@@ -24,7 +22,7 @@ pub(super) fn on_members(core: &Core, members: Vec<Member>) {
                 user: if host { host_user } else { member.user },
                 avatar: if host { host_avatar } else { member.avatar },
                 guest: member.guest,
-                you: member.leaf == own,
+                you: Some(member.leaf) == own,
                 leaf: member.leaf,
             }
         })

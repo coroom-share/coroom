@@ -3,6 +3,7 @@ mod fallback;
 mod gains;
 mod mix;
 mod redundancy;
+mod sealer;
 mod speaker;
 mod stream;
 mod support;

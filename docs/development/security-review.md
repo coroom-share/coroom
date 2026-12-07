@@ -49,7 +49,10 @@ code is registered** (`every_label_is_unique`, `labels_of_the_same_secret_are_pr
   encryptors (`encryptors_of_the_same_sender_never_reuse_a_counter`) and a KID per sender and
   epoch; the ring rejects an epoch whose low 16 bits collide with the previous one
   (`epochs_must_increase_and_leaves_must_fit`). Two epochs with the same KID (65,536 apart) have
-  different base keys (the exporter carries the epoch in the context).
+  different base keys (the exporter carries the epoch in the context). The ring sends only as its
+  own leaf, set once when creating or joining the group (`the_own_leaf_is_set_once`); before that
+  it sends nothing, so no member can seal with another's key and counters
+  (`an_encryptor_made_before_the_own_leaf_is_known_never_sends_as_another_member`).
 - Input: `direction ‖ channel ‖ sequence`, with a different key per direction; `InputCipher::seal`
   rejects a sequence that does not increase (`SequenceReused`).
 - Chat: `leaf (u32 BE) ‖ counter (u64 BE)` with a counter per epoch in `ChatRing::seal`, which goes

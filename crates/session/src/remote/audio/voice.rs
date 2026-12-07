@@ -57,7 +57,6 @@ pub(crate) fn voice_capture_loop(
     let mut frame = Vec::with_capacity(MAX_FRAME_SAMPLES);
     let mut pcm = Vec::with_capacity(MAX_FRAME_SAMPLES * 2);
     let mut talking = false;
-    let mut leaf = core.own_leaf.load(Ordering::Acquire);
     while !core.shared.stopping() {
         if let Some((mic, back)) = control.inner.new_mic.take() {
             debug!(mic = %mic.describe(), "microphone switched while running");
@@ -115,11 +114,6 @@ pub(crate) fn voice_capture_loop(
         talking = now_talking;
         if !send || !out.has_targets(Track::Voice) {
             continue;
-        }
-        let current = core.own_leaf.load(Ordering::Acquire);
-        if current != leaf {
-            leaf = current;
-            sealer.refresh_leaf(core);
         }
         let Some(host_us) = out.host_us(captured_at) else {
             continue;

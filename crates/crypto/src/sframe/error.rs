@@ -8,6 +8,8 @@ pub enum MediaError {
     EpochNotNewer { epoch: u64, newest: u64 },
     EpochCollision(u64),
     NoSendingKey(u32),
+    NoOwnLeaf,
+    OwnLeafSet { own: u32, wanted: u32 },
     CounterExhausted,
     Malformed,
     UnknownKey(u64),
@@ -31,6 +33,13 @@ impl fmt::Display for MediaError {
                 "epoch {epoch} would collide with the previous one in the SFrame key id"
             ),
             MediaError::NoSendingKey(leaf) => write!(f, "no media key to send from leaf {leaf}"),
+            MediaError::NoOwnLeaf => {
+                f.write_str("the own leaf is not known yet; nothing can be sent")
+            }
+            MediaError::OwnLeafSet { own, wanted } => write!(
+                f,
+                "the own leaf is already {own}; it cannot become {wanted}"
+            ),
             MediaError::CounterExhausted => {
                 f.write_str("the SFrame counter is exhausted; the key must be rotated")
             }

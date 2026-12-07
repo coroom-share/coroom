@@ -47,8 +47,8 @@ impl RemoteSession {
         self.core.epoch.load(Ordering::Acquire)
     }
 
-    pub fn own_leaf(&self) -> u32 {
-        self.core.own_leaf.load(Ordering::Acquire)
+    pub fn own_leaf(&self) -> Option<u32> {
+        self.core.ring.own_leaf()
     }
 
     pub fn key_ring(&self) -> MediaKeyRing {

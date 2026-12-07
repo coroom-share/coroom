@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 use std::fmt;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use super::backend::{DecryptionKey, EncryptionKey};
@@ -29,8 +29,11 @@ impl EpochKeys {
     }
 }
 
+const NO_LEAF: u32 = u32::MAX;
+
 struct Shared {
     generation: AtomicU64,
+    own_leaf: AtomicU32,
     epochs: Mutex<VecDeque<Arc<EpochKeys>>>,
 }
 
@@ -44,6 +47,7 @@ impl MediaKeyRing {
         Self {
             shared: Arc::new(Shared {
                 generation: AtomicU64::new(0),
+                own_leaf: AtomicU32::new(NO_LEAF),
                 epochs: Mutex::new(VecDeque::with_capacity(RETAINED_EPOCHS + 1)),
             }),
         }
@@ -96,12 +100,36 @@ impl MediaKeyRing {
         Ok(())
     }
 
+    pub fn set_own_leaf(&self, leaf: u32) -> Result<(), MediaError> {
+        if leaf > MAX_LEAF_INDEX {
+            return Err(MediaError::LeafOutOfRange(leaf));
+        }
+        match self.shared.own_leaf.compare_exchange(
+            NO_LEAF,
+            leaf,
+            Ordering::AcqRel,
+            Ordering::Acquire,
+        ) {
+            Ok(_) => {
+                self.shared.generation.fetch_add(1, Ordering::Release);
+                Ok(())
+            }
+            Err(own) if own == leaf => Ok(()),
+            Err(own) => Err(MediaError::OwnLeafSet { own, wanted: leaf }),
+        }
+    }
+
+    pub fn own_leaf(&self) -> Option<u32> {
+        let leaf = self.shared.own_leaf.load(Ordering::Acquire);
+        (leaf != NO_LEAF).then_some(leaf)
+    }
+
     pub fn epochs(&self) -> Vec<u64> {
         self.lock().iter().map(|keys| keys.epoch).collect()
     }
 
-    pub fn encryptor(&self, own_leaf: u32) -> FrameEncryptor {
-        FrameEncryptor::new(self.clone(), own_leaf)
+    pub fn encryptor(&self) -> FrameEncryptor {
+        FrameEncryptor::new(self.clone())
     }
 
     pub fn decryptor(&self) -> FrameDecryptor {
@@ -127,6 +155,7 @@ impl Default for MediaKeyRing {
 impl fmt::Debug for MediaKeyRing {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("MediaKeyRing")
+            .field("own_leaf", &self.own_leaf())
             .field("epochs", &self.epochs())
             .finish_non_exhaustive()
     }

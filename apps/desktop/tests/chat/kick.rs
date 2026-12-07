@@ -61,17 +61,18 @@ fn c_a_kicked_guest_cannot_read_what_comes_after() {
     assert_eq!(stays.chat_epoch(), Some(new.epoch()));
     let old = kicked.chat_key().expect("its last key");
     assert_eq!(old.epoch(), before);
+    let host_leaf = host.own_leaf().expect("the host's leaf");
     let sealed = new
-        .seal(ChatKind::Message, host.own_leaf(), u64::MAX, b"secret")
+        .seal(ChatKind::Message, host_leaf, u64::MAX, b"secret")
         .expect("seal");
     assert!(
-        old.open(ChatKind::Message, host.own_leaf(), u64::MAX, &sealed)
+        old.open(ChatKind::Message, host_leaf, u64::MAX, &sealed)
             .is_err()
     );
     let stays_key = stays.chat_key().expect("key");
     assert_eq!(
         stays_key
-            .open(ChatKind::Message, host.own_leaf(), u64::MAX, &sealed)
+            .open(ChatKind::Message, host_leaf, u64::MAX, &sealed)
             .expect("the one who stays can")
             .as_slice(),
         b"secret"

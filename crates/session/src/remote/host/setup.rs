@@ -95,8 +95,9 @@ pub(super) async fn bind_relay(
 
 pub(super) fn create_group(core: &Core) -> Result<RoomGroup, SessionError> {
     let group = RoomGroup::create(&core.identity).map_err(crypto("MLS"))?;
-    core.own_leaf
-        .store(group.own_leaf_index(), Ordering::Release);
+    core.ring
+        .set_own_leaf(group.own_leaf_index())
+        .map_err(|err| SessionError::Crypto(err.to_string()))?;
     core.host_leaf
         .store(group.own_leaf_index(), Ordering::Release);
     core.install_epoch(group.epoch(), &group.media_keys().map_err(crypto("MLS"))?);

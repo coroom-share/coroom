@@ -4,10 +4,10 @@
 
 - `Sealer`: encodes, prefixes the header and encrypts the packets of one track. Reserved buffers
   (`opus`, `plain`, `sealed` with +64 bytes for SFrame overhead). Encryptor only when the session
-  uses SFrame (`core.sframe`), keyed by the own leaf. `copies`: how many earlier packets each
+  uses SFrame (`core.sframe`); it sends as the ring's own leaf and follows it (made before the
+  guest joins the group, it seals nothing until the leaf is known, never as the host). `copies`: how many earlier packets each
   packet carries (`redundancy::History`), set by the game capture loop.
   - `new(core, profile, track, bitrate) -> Result<Self, String>`.
-  - `refresh_leaf(core)`: the own leaf may change (the guest learns it when joining the group).
   - `seal(pcm, frames, capture_us, extra_flags, timeline) -> Result<&[u8], String>`: encodes
     `pcm` (10 or 20 ms), sets `FEC` when the encoder uses FEC and the packet is SILK/hybrid, `DRED`
     when the encoder uses DRED, puts the copies of the last `copies` packets that fit before the
@@ -59,8 +59,9 @@ on the video of the same paths:
   for `replace_mic`; only ends with the session. A new mic arrives already open; the old one is
   sent back to be released by the requester. Mic gain applied after processing, clamped to i16.
   On going quiet one last frame is sent with `DTX` so the receiver knows it is not a loss. Frames
-  are skipped until the guest knows the host clock (first `Pong`). Refreshes the encryptor when
-  the own leaf changes.
+  are skipped until the guest knows the host clock (first `Pong`) and, with SFrame, until the
+  guest knows its own leaf (the sealer refuses before; the test
+  `a_voice_sealer_made_before_joining_sends_from_the_leaf_learned_later`).
 
 ## remote::audio::stream
 

@@ -11,7 +11,7 @@ impl HostCtx {
     pub(super) fn broadcast_members(&self) {
         let members: Vec<WireMember> = std::iter::once(WireMember {
             guest: 0,
-            leaf: self.core.own_leaf.load(Ordering::Acquire),
+            leaf: self.core.host_leaf.load(Ordering::Acquire),
             name: String::new(),
             user: 0,
             avatar: None,

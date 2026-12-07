@@ -10,9 +10,10 @@ fn sframe(c: &mut Criterion) {
     let mut group = c.benchmark_group("sframe");
     for (name, size) in [("17KB", 17 * 1024), ("128KB", 128 * 1024)] {
         let ring = MediaKeyRing::new();
+        ring.set_own_leaf(0).expect("leaf");
         ring.install_epoch(1, &[(0, MediaKey::new([7u8; 32]))])
             .expect("epoch");
-        let mut encryptor = ring.encryptor(0);
+        let mut encryptor = ring.encryptor();
         let mut decryptor = ring.decryptor();
         let frame = vec![0xa5u8; size];
         let mut sealed = Vec::with_capacity(size + 64);

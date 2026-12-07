@@ -18,6 +18,7 @@ pub(super) fn voice_reader(ctx: &Arc<HostCtx>, conn: PeerConnection, only: Guest
     let mut decryptor = core.ring.decryptor();
     let mut plain = Vec::with_capacity(2048);
     let mut permitted = Vec::with_capacity(16);
+    let mut reported = false;
     let reader = AudioReader::spawn(&core, conn, move |datagram| {
         let (ctx, core) = (&thread_ctx, &thread_ctx.core);
         let arrived = Instant::now();
@@ -28,14 +29,32 @@ pub(super) fn voice_reader(ctx: &Arc<HostCtx>, conn: PeerConnection, only: Guest
             return;
         }
         let own = if core.sframe {
-            match decryptor.decrypt_into(payload, &mut plain) {
-                Ok((info, _)) if info.track == Track::Voice as u8 => {
-                    let leaf = info.sender_leaf;
-                    lock(&core.guests)
-                        .get(&only)
-                        .is_some_and(|status| status.leaf == leaf)
+            let expected = lock(&core.guests).get(&only).map(|status| status.leaf);
+            match decryptor
+                .decrypt_into(payload, &mut plain)
+                .map(|(info, _)| info)
+            {
+                Ok(info)
+                    if info.track == Track::Voice as u8 && Some(info.sender_leaf) == expected =>
+                {
+                    true
                 }
-                _ => false,
+                Ok(info) => {
+                    if !std::mem::replace(&mut reported, true) {
+                        tracing::warn!(
+                            guest = only.0,
+                            expected = ?expected,
+                            leaf = info.sender_leaf,
+                            track = info.track,
+                            "voice from this guest dropped: sealed by another leaf"
+                        );
+                    }
+                    false
+                }
+                Err(err) => {
+                    tracing::debug!(guest = only.0, error = %err, "voice frame not decrypted");
+                    false
+                }
             }
         } else {
             plain.clear();

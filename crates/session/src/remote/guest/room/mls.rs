@@ -47,8 +47,9 @@ impl Room {
                     ));
                 }
                 self.core
-                    .own_leaf
-                    .store(group.own_leaf_index(), Ordering::Release);
+                    .ring
+                    .set_own_leaf(group.own_leaf_index())
+                    .map_err(crypto)?;
                 self.core.host_leaf.store(host_leaf, Ordering::Release);
                 self.core
                     .install_epoch(group.epoch(), &group.media_keys().map_err(crypto)?);
