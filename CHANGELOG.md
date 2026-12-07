@@ -2,6 +2,13 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.1.2
+
+- A guest whose voice nobody heard (while still shown as talking) is heard again. If the guest
+  joined the group while its microphone was still opening, its voice was sealed with the host's
+  key and the host dropped it. Now a session sends only as its own member, learned once when it
+  joins, and sends nothing before; the host logs voice that arrives sealed by another member.
+
 ## 1.1.1
 
 - The host's source card shows only the codec and the encoder ("AV1 by NVENC") in one line, cut
