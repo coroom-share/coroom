@@ -15,6 +15,8 @@ Typing and the voices around you no longer reach the room.
   lacked (it had a noise gate).
 - Gain control now measures the voice after the noise is removed, so it no longer raises the
   background.
+- serde 1.0.230 and serde_json 1.0.157: the previous versions were withdrawn and had security
+  advisories (RUSTSEC-2026-0649, -0650 and -0659).
 
 ## 1.1.2
 
