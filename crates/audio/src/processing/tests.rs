@@ -61,7 +61,20 @@ fn vad_tells_a_tone_from_silence_with_hysteresis() {
 
 #[test]
 fn the_processor_detects_voice_through_its_pipeline() {
-    for options in [ProcessingOptions::default(), ProcessingOptions::NONE] {
+    let basic = ProcessingOptions {
+        noise_quality: NoiseQuality::Basic,
+        ..ProcessingOptions::default()
+    };
+    let maximum = ProcessingOptions {
+        noise_quality: NoiseQuality::Maximum,
+        ..ProcessingOptions::default()
+    };
+    for options in [
+        ProcessingOptions::default(),
+        basic,
+        maximum,
+        ProcessingOptions::NONE,
+    ] {
         let mut processor = VoiceProcessor::new(options).expect("processor");
         let mut feed = processor.render_feed();
         let mut seed = 7;
@@ -141,12 +154,24 @@ fn processing_reports_its_backend() {
     assert_eq!(processor.backend(), "none");
     assert!(!processor.echo_cancellation());
     let full = VoiceProcessor::new(ProcessingOptions::default()).expect("processor");
-    if crate::platform::apm::ENABLED {
-        assert_eq!(full.backend(), "webrtc");
-        assert!(full.echo_cancellation());
+    let basic = VoiceProcessor::new(ProcessingOptions {
+        noise_quality: NoiseQuality::Basic,
+        ..ProcessingOptions::default()
+    })
+    .expect("processor");
+    if ProcessingOptions::default().uses_model() {
+        assert_eq!(full.backend(), "model");
     } else {
-        assert_eq!(full.backend(), "fallback");
+        assert_eq!(full.backend(), basic.backend());
     }
+    if crate::platform::apm::ENABLED {
+        assert_eq!(basic.backend(), "webrtc");
+        assert!(full.echo_cancellation() && basic.echo_cancellation());
+    } else {
+        assert_eq!(basic.backend(), "fallback");
+    }
+    assert!(!ProcessingOptions::NONE.uses_model());
+    assert!(ProcessingOptions::NONE.is_none() && !ProcessingOptions::default().is_none());
     assert!(!backend_label().is_empty());
     let mut short = [0i16; 10];
     let mut processor = processor;

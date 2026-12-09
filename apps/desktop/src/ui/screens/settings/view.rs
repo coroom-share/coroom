@@ -13,6 +13,7 @@ mod shortcuts;
 mod sounds;
 mod updates;
 mod video;
+mod voice;
 
 pub(super) use about::*;
 pub(super) use accents::*;
@@ -27,6 +28,7 @@ pub(super) use shortcuts::*;
 pub(super) use sounds::*;
 pub(super) use updates::*;
 pub(super) use video::*;
+pub(super) use voice::*;
 
 pub const ROW_ID: &str = "setting:";
 

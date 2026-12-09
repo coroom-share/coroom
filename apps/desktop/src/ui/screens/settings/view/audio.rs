@@ -39,9 +39,7 @@ pub(in crate::ui::screens::settings) fn audio(app: &App) -> Element<'_, Message>
             .into(),
         );
     }
-    let ptt_on = audio.voice_mode == VoiceMode::PushToTalk;
-    let mic_letter = app.settings.input.shortcuts.mic.to_string();
-    let voice_rows = vec![
+    let mut voice_rows = vec![
         setting(
             t!("settings-volume-your-voice"),
             Some(help(t!(
@@ -64,32 +62,8 @@ pub(in crate::ui::screens::settings) fn audio(app: &App) -> Element<'_, Message>
             .width(Length::Fixed(DEVICE_SELECT_WIDTH)),
         ),
         mic_test_row(app),
-        setting(
-            t!("settings-suppression-noise"),
-            Some(help(t!("settings-suppression-noise-help"))),
-            Some(Applies::NextRoom),
-            ui::switch(
-                audio.noise_suppression,
-                Some(|on_off| on(Msg::NoiseSuppression(on_off))),
-            ),
-        ),
-        setting(
-            t!("settings-push-to-talk"),
-            Some(help(t!(
-                "settings-push-to-talk-help",
-                key = audio.push_to_talk_key.as_str(),
-                letter = mic_letter
-            ))),
-            Some(Applies::NextRoom),
-            ui::switch(ptt_on, Some(|on_off| on(Msg::PushToTalk(on_off)))),
-        ),
-        setting(
-            t!("settings-share-my-microphone"),
-            Some(help(t!("settings-share-my-microphone-help"))),
-            Some(Applies::NextRoom),
-            ui::switch(audio.host_voice, Some(|on_off| on(Msg::HostVoice(on_off)))),
-        ),
     ];
+    voice_rows.extend(voice_options(app));
     let game = audio.game_volume;
     let game_row = setting(
         t!("settings-volume-game"),

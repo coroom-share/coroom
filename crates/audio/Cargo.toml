@@ -7,18 +7,21 @@ edition.workspace = true
 publish.workspace = true
 
 [features]
-default = ["pipewire", "wasapi", "bundled-opus", "webrtc-apm"]
+default = ["pipewire", "wasapi", "bundled-opus", "webrtc-apm", "noise-model"]
 bundled-opus = ["opusic-c/bundled", "opusic-sys/bundled"]
 pipewire = ["dep:pipewire"]
 wasapi = ["dep:wasapi", "dep:windows"]
 webrtc-apm = ["dep:webrtc-audio-processing"]
 aaudio = ["dep:ndk", "dep:rustix"]
+noise-model = ["dep:tract-onnx", "dep:realfft"]
 
 [dependencies]
 tracing = { workspace = true }
 bytemuck.workspace = true
 opusic-c.workspace = true
 opusic-sys.workspace = true
+tract-onnx = { workspace = true, optional = true }
+realfft = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 opusic-c = { workspace = true, features = ["dred"] }
@@ -49,3 +52,4 @@ workspace = true
 
 [dev-dependencies]
 coroom-testkit.workspace = true
+sha2.workspace = true

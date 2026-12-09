@@ -17,7 +17,8 @@ frames of **10 ms** of interleaved `i16` PCM.
   `codec::Profile::Game` (stereo, restricted low delay) and `codec::Profile::Voice` (mono, VoIP,
   DTX, in-band FEC and, on Linux, DRED); PLC with `decode(None)`.
 - Adaptive per-sender **jitter buffer** (`jitter::JitterBuffer`), **mixing** (`mix::Mixer`),
-  **voice processing** (`processing::VoiceProcessor`, the WebRTC module on Linux) and **A/V
+  **voice processing** (`processing::VoiceProcessor`: the WebRTC module on Linux and Windows and the FastEnhancer
+  noise model) and **A/V
   sync** (`sync::AvSync`).
 
 Platform backends sit behind the traits and a Cargo feature (`pipewire`, `wasapi`, `aaudio`,
@@ -45,11 +46,14 @@ backend modules (`pipewire`, `wasapi`, `aaudio`, which carry their own `#![cfg(t
 ## Cargo.toml
 
 - Description: audio of coroom: capture, Opus, jitter, mixing and noise suppression.
-- Default features: `pipewire`, `wasapi`, `bundled-opus`, `webrtc-apm`. Each backend only
+- Default features: `pipewire`, `wasapi`, `bundled-opus`, `webrtc-apm`, `noise-model`. Each backend only
   compiles on its own system, so enabling all of them by default is harmless on the other one.
 - `bundled-opus`: libopus bundled in the crate and built with CMake (without it, the system one).
-- `webrtc-apm`: WebRTC voice processing (Linux only: its build uses meson, ninja, `nm` and
-  `objcopy`).
+- `webrtc-apm`: WebRTC voice processing (Linux and Windows: its build uses meson and ninja, plus
+  `nm` and `objcopy` on Linux and Visual Studio on Windows).
+- `noise-model`: the FastEnhancer noise suppression models (`tract-onnx` and `realfft`, about
+  7 MB of embedded models). On Android it only runs when the device has no noise suppression of
+  its own (`ProcessingOptions::without_platform`).
 - `aaudio`: AAudio on Android (the guest), not a default feature: the Android app builds with
   `--no-default-features --features bundled-opus,aaudio` (libopus with CMake and the NDK
   toolchain of `ANDROID_NDK_HOME`).

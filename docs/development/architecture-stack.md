@@ -80,9 +80,10 @@ the overlay.
 
 ## Audio
 Linux: native PipeWire. Windows: WASAPI with per-process loopback. Opus (libopus 1.6.1) at 48 kHz,
-10 ms frames, DRED on Linux and in-band FEC; voice with `webrtc-audio-processing` (NS, AGC2, AEC3)
-and Coroom's own VAD. **Fallback**: output loopback (`--audio system`); in-band FEC and PLC without
-DRED; a noise gate without AEC (headphones) on Windows.
+10 ms frames, DRED on Linux and in-band FEC; voice with `webrtc-audio-processing` (AEC3, AGC2 and, at Basic
+quality, NS) on Linux and Windows, the FastEnhancer M or L model with `tract` for noise suppression
+(typing and nearby voices too) and Coroom's own VAD. **Fallback**: output loopback
+(`--audio system`); in-band FEC and PLC without DRED; Basic quality (WebRTC NS) for the model.
 
 ## Input
 - Protocol 11: all input travels in datagrams with the events in order and the guest's **full

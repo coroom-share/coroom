@@ -8,6 +8,27 @@ pub enum VoiceMode {
     PushToTalk,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NoiseQuality {
+    Basic,
+    #[default]
+    Standard,
+    Maximum,
+}
+
+impl NoiseQuality {
+    pub const ALL: [NoiseQuality; 3] = [Self::Basic, Self::Standard, Self::Maximum];
+
+    pub fn processing(self) -> coroom_session::audio::processing::NoiseQuality {
+        match self {
+            Self::Basic => coroom_session::audio::processing::NoiseQuality::Basic,
+            Self::Standard => coroom_session::audio::processing::NoiseQuality::Standard,
+            Self::Maximum => coroom_session::audio::processing::NoiseQuality::Maximum,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Audio {
@@ -17,6 +38,7 @@ pub struct Audio {
     pub voice_mode: VoiceMode,
     pub push_to_talk_key: String,
     pub noise_suppression: bool,
+    pub noise_quality: NoiseQuality,
     pub excluded_apps: Vec<RememberedApp>,
     pub host_voice: bool,
     #[serde(default)]
@@ -80,6 +102,7 @@ impl Default for Audio {
             voice_mode: VoiceMode::Activity,
             push_to_talk_key: "F12".to_owned(),
             noise_suppression: true,
+            noise_quality: NoiseQuality::Standard,
             excluded_apps: Vec::new(),
             host_voice: true,
             voice_volumes: BTreeMap::new(),

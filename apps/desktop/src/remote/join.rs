@@ -9,6 +9,7 @@ pub struct JoinAudioOptions {
     pub mic: Option<String>,
     pub speaker: Option<String>,
     pub noise_suppression: bool,
+    pub noise_quality: coroom_session::audio::processing::NoiseQuality,
 }
 
 impl Default for JoinAudioOptions {
@@ -21,6 +22,7 @@ impl Default for JoinAudioOptions {
             mic: None,
             speaker: None,
             noise_suppression: true,
+            noise_quality: coroom_session::audio::processing::NoiseQuality::default(),
         }
     }
 }
@@ -66,6 +68,7 @@ pub fn guest_audio(options: &JoinAudioOptions, headless: bool) -> Option<GuestAu
                     ..VoiceInput::new(mic)
                 };
                 voice.processing.noise_suppression = options.noise_suppression;
+                voice.processing.noise_quality = options.noise_quality;
                 Some(voice)
             }
             Err(err) => {

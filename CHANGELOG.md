@@ -2,6 +2,20 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.2.0
+
+Typing and the voices around you no longer reach the room.
+
+- Noise suppression uses a model (FastEnhancer, run on this computer: nothing is downloaded and
+  the voice never leaves the encrypted channel). It removes typing, clicks and people talking in
+  the same room, not only steady noise. Settings → Audio → Suppression quality: Basic (the previous
+  suppression, no delay), Standard (the default, about 18 ms) or Maximum (about 21 ms and much more
+  processor).
+- Windows has the same voice processing as Linux: echo cancellation and automatic gain, which it
+  lacked (it had a noise gate).
+- Gain control now measures the voice after the noise is removed, so it no longer raises the
+  background.
+
 ## 1.1.2
 
 - A guest whose voice nobody heard (while still shown as talking) is heard again. If the guest

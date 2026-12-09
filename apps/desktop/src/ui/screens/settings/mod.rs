@@ -32,9 +32,9 @@ use crate::ui::avatars;
 use crate::ui::screens::{diagnostics, host, login};
 use crate::ui::settings::{
     CodecChoice, DEFAULT_INTERFACE_VOLUME, DEFAULT_NOTIFICATION_VOLUME, DEFAULT_VOICE_VOLUME,
-    DecoderChoice, FPS_CHOICES, MAX_VOICE_VOLUME, MotionChoice, QualityPreset, Resolution,
-    Shortcuts, SoundChoice, SoundEvent, ThemeChoice, Video, VideoOption, VoiceMode, When,
-    voice_gain,
+    DecoderChoice, FPS_CHOICES, MAX_VOICE_VOLUME, MotionChoice, NoiseQuality, QualityPreset,
+    Resolution, Shortcuts, SoundChoice, SoundEvent, ThemeChoice, Video, VideoOption, VoiceMode,
+    When, voice_gain,
 };
 use crate::ui::tones::Builtin;
 use crate::update::{Channel, NoticeOnly, Progress, Stage};

@@ -50,11 +50,11 @@ DRED decoding is only built on Linux (`opusic-c` feature `dred`).
 
 ## platform::apm
 
-The WebRTC audio processing module (Linux with `webrtc-apm`); elsewhere `Apm` is an uninhabited
-type and `Apm::new` returns `Ok(None)`, so `processing` has a single code path.
+The WebRTC audio processing module (Linux and Windows with `webrtc-apm`); elsewhere `Apm` is an
+uninhabited type and `Apm::new` returns `Ok(None)`, so `processing` has a single code path.
 
 - `Apm` (cheap to clone: an `Arc<webrtc_audio_processing::Processor>`).
-- `Apm::new(options)`: `None` for `ProcessingOptions::NONE`; otherwise a processor at 48 kHz with
+- `Apm::new(options)`: `None` when `options.is_none()`; otherwise a processor at 48 kHz with
   high-pass filter, AEC3 (`EchoCanceller::Full`, no fixed stream delay) if
   `echo_cancellation`, high-level noise suppression if `noise_suppression`, and AGC2 (adaptive
   digital, no input volume controller) if `gain_control`. Errors as
@@ -62,8 +62,8 @@ type and `Apm::new` returns `Ok(None)`, so `processing` has a single code path.
 - `analyze_render(frame)`: feeds a mono render frame to the AEC.
 - `process_capture(frame)`: processes a mono capture frame in place.
 - `LABEL`: the processing implementation of this binary, for `processing::backend_label`:
-  the WebRTC module (NS, AGC2, AEC3) with coroom's VAD; on Android with `aaudio`, the Android
-  voice processing of `VOICE_COMMUNICATION` with the fallback for what it lacks; otherwise the
+  the WebRTC module (NS, AGC2, AEC3) and the FastEnhancer model with coroom's VAD; on Android
+  with `aaudio`, the Android voice processing of `VOICE_COMMUNICATION` with the fallback for what it lacks; otherwise the
   fallback (noise gate and gain, no AEC) with coroom's VAD.
 
 ## realtime

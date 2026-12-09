@@ -171,6 +171,7 @@ impl HostArgs {
                 speaker: self.speaker.clone(),
                 frame_ms: self.audio_frame_ms,
                 noise_suppression: true,
+                noise_quality: coroom_session::audio::processing::NoiseQuality::default(),
             },
             invites: self.invites.clone(),
         })

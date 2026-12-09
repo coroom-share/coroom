@@ -25,7 +25,11 @@ dependencies and their licenses are checked by `cargo deny` (`deny.toml`).
 - **Vulkan loader** (through `wgpu`): Apache-2.0.
 - **Opus** (libopus 1.6.1 bundled in `opusic-sys` and statically linked, with the DRED weights):
   BSD-3-Clause.
-- **WebRTC audio processing module** (Linux; the PulseAudio package, built and statically linked
-  by `webrtc-audio-processing`): BSD-3-Clause, with **abseil-cpp** (Apache-2.0).
+- **WebRTC audio processing module** (Linux and Windows; the PulseAudio package, built and
+  statically linked by `webrtc-audio-processing`, whose build script for Windows is patched in
+  [`vendor/`](../vendor/README.md)): BSD-3-Clause, with **abseil-cpp** (Apache-2.0).
+- **FastEnhancer** (the M and L noise suppression models of the `onnx-48khz-v1` release, embedded
+  unchanged): MIT ([`FASTENHANCER-MIT.txt`](../apps/desktop/assets/licenses/FASTENHANCER-MIT.txt)).
+  They run with **tract** (`tract-onnx`, pure Rust): Apache-2.0 or MIT.
 - **Project Fluent** (`fluent-bundle`, `fluent-syntax` and `unic-langid`, the text catalogs):
   Apache-2.0 or MIT.

@@ -63,7 +63,9 @@ Audio and voice: Opus in 10 ms frames, adaptive jitter buffer of 10–60 ms (one
 of the jitter measured over the last 2 s, in time rather than frames; it trims the leftover of a
 stall at once and conceals the lost frame when the queue is empty), A/V sync with |A−V| < 40 ms and
 mouth-to-ear voice on a LAN < 80 ms. Measured: isolated bench 30–31 ms from capture to speaker
-(10 ms frame + jitter p99 + 0–10 ms phase + 10 ms device), voice 25 ms. Playback is **on demand**
+(10 ms frame + jitter p99 + 0–10 ms phase + 10 ms device), voice 25 ms. Noise suppression with a
+model adds its delay to the voice: 18 ms at Standard (FastEnhancer M), 20.5 ms at Maximum (L) and
+none at Basic (WebRTC NS). Playback is **on demand**
 in PipeWire: the device callback asks for each frame just when it needs it (exactly the samples the
 graph requests, `requested`, with a quantum of 128/48000) and the jitter buffer stays at its target
 without an extra frame. WASAPI uses `IAudioClient3` in low-latency shared mode with the device's

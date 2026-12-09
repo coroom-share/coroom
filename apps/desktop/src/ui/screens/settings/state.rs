@@ -35,6 +35,7 @@ pub enum Msg {
     HostVoice(bool),
     PushToTalk(bool),
     NoiseSuppression(bool),
+    NoiseQuality(NoiseQuality),
     GuestsMuted(bool),
     Tone(SoundEvent, Choice<ToneOption>),
     SoundPicked(SoundEvent, Result<Option<PathBuf>, String>),

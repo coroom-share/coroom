@@ -5,14 +5,20 @@
 Processing of the captured voice: noise suppression, gain control, echo cancellation and voice
 detection, on 10 ms mono frames.
 
-- **Linux** (feature `webrtc-apm`): the WebRTC 2.1 processing module through the crate
-  `webrtc-audio-processing` 2.1.0 (built with meson and ninja): high-pass filter, high-level NS,
-  adaptive digital AGC2 and **AEC3** with what is played as reference
-  (`VoiceProcessor::feed_render` or, from the playback thread, `RenderFeed`). The crate takes a
-  vector of one pointer per frame (8 bytes): the only allocation on the path. See `platform::apm`.
-- **Windows** (and without the feature): a simple fallback of our own: an RMS noise gate over the
-  estimated noise floor and a slow gain control towards −20 dBFS. **No AEC**: on Windows headphones
-  are assumed (pending an AEC crate that builds with MSVC).
+- **Linux and Windows** (feature `webrtc-apm`): the WebRTC 2.1 processing module through the crate
+  `webrtc-audio-processing` 2.1.0 (built with meson and ninja; on Windows with MSVC from the patched
+  copy in `vendor/`): high-pass filter, high-level NS, adaptive digital AGC2 and **AEC3** with what
+  is played as reference (`VoiceProcessor::feed_render` or, from the playback thread,
+  `RenderFeed`). The crate takes a vector of one pointer per frame (8 bytes): the only allocation
+  on the path. See `platform::apm`.
+- **Noise model** (feature `noise-model`, every platform): with noise suppression on and quality
+  Standard or Maximum, FastEnhancer (M or L, embedded in the binary, run with `tract`) replaces the
+  WebRTC NS: it also removes typing and voices in the background. Chain: high-pass filter and AEC
+  (one WebRTC module) → model → AGC2 (a second module, so the gain is measured on the clean voice)
+  → VAD. See `processing::denoise`.
+- **Without the feature** `webrtc-apm`: a simple fallback of our own: an RMS noise gate over the
+  estimated noise floor and a slow gain control towards −20 dBFS, without AEC; with the model, the
+  fallback only does the gain.
 - **Android** (feature `aaudio`): the microphone opens with the `VOICE_COMMUNICATION` preset and
   the system cancels echo, suppresses noise and adjusts gain (`AudioSource::platform_processing`);
   the fallback only does what the system does not (`ProcessingOptions::without_platform`), so
@@ -23,7 +29,8 @@ detection, on 10 ms mono frames.
   and leaves after 300 ms below `floor + 6 dB`.
 
 DeepFilterNet is ruled out: its crate `deep_filter` has not published since July 2022 (0.2.5), and
-the project does not depend on anything unmaintained.
+the project does not depend on anything unmaintained. Its successor DPDFNet adds 50 ms; FastEnhancer
+M adds 18 ms and keeps more of the voice.
 
 | Item | Value / behaviour |
 |---|---|
@@ -34,9 +41,14 @@ the project does not depend on anything unmaintained.
 | `VAD_MAX_FLOOR_DBFS` | −40: highest noise floor: a tone or continuous voice longer than the window is not taken for noise |
 | `DIGITAL_SILENCE_DBFS` | −100: level at which a frame is digital silence and does not count for the noise floor |
 
-- `ProcessingOptions { noise_suppression, gain_control, echo_cancellation }` (all `true` by
-  default; echo cancellation only with the WebRTC module). `NONE`: no processing (only VAD), for
-  synthetic test sources. `without_platform(platform)`: the same without what the system already
+- `NoiseQuality::{Basic, Standard, Maximum}` (Standard by default; `ALL` in that order): Basic is
+  the WebRTC NS (no added delay), Standard FastEnhancer M (18 ms) and Maximum FastEnhancer L
+  (21 ms, about three times the processor of M).
+- `ProcessingOptions { noise_suppression, noise_quality, gain_control, echo_cancellation }` (all
+  `true` and Standard by default; echo cancellation only with the WebRTC module). `NONE`: no
+  processing (only VAD), for synthetic test sources. `is_none()`: no noise suppression, gain or
+  echo cancellation (the quality alone does nothing). `uses_model()`: noise suppression with a
+  quality other than Basic in a binary with `noise-model`. `without_platform(platform)`: the same without what the system already
   applies to the capture; the `VoiceProcessor` is created with it so nothing is processed twice,
   and with system echo cancellation `VoiceProcessor::echo_cancellation` is `false` and playback
   gives it no reference.
@@ -78,11 +90,38 @@ it), clamped to `[-90, VAD_MAX_FLOOR_DBFS]`; it starts at −90.
   with a short frame, does nothing. An AEC failure on a reference frame does not stop the voice:
   it is ignored.
 - `VoiceProcessor`: processing of the microphone voice (`Debug` shows options and backend).
-  - `new(options)`: processor with `options` (creates the WebRTC module when available).
-  - `backend()`: what really processes: `"webrtc"`, `"fallback"` or `"none"`.
+  - `new(options)`: processor with `options`: the model when `uses_model()` (a load error is
+    `Backend`), and the WebRTC module when available (two with the model, as in the chain above).
+  - `backend()`: what really processes: `"model"`, `"webrtc"`, `"fallback"` or `"none"`.
   - `echo_cancellation()`: whether it cancels echo (only with the WebRTC module and the option).
   - `vad()`, `render_feed()`, `feed_render(frame, channels)`.
   - `process(frame) -> Result<VoiceFrame>`: processes in place one 10 ms mono frame of the
-    microphone and says whether there is speech. `BufferTooSmall` below 480 samples. With the
-    WebRTC module it processes there (errors as `Backend`); otherwise the fallback runs unless
-    the options are `NONE`. The VAD runs on the processed frame.
+    microphone and says whether there is speech. `BufferTooSmall` below 480 samples. It runs the
+    chain above (errors as `Backend`); without the WebRTC module the fallback runs unless the
+    options are `NONE`. The VAD runs on the processed frame.
+
+## processing::denoise
+
+FastEnhancer (48 kHz, MIT, `aask1357/fastenhancer`, release `onnx-48khz-v1`, the `_spec` models:
+the spectrum goes in and out, the STFT is ours), run with `tract-onnx` in pure Rust: nothing is
+downloaded and nothing leaves the computer. Without the feature `noise-model`, `Denoiser` is an
+uninhabited type and `Denoiser::new` returns `Ok(None)`. `ENABLED`: whether the binary has it.
+
+- `model`: `STANDARD` (`models/fastenhancer_m.onnx`, 2.1 MB) and `MAXIMUM`
+  (`models/fastenhancer_l.onnx`, 4.6 MB) embedded with `include_bytes!`; a test checks their
+  sha256 against the published files. `Model::load(bytes)` optimizes the graph and starts the
+  recurrent caches at zero; `run(spectrum)` enhances one spectrum in place (513 bins as re, im) and
+  keeps the caches for the next.
+- `stft`: `FFT` 1024, `BINS` 513, periodic Hann window. `Stft::analyze` windows the last 1024
+  samples (no centring); `synthesize` does the inverse FFT, windows again, adds the overlap and
+  divides each output hop by the sum of the squared windows that cover it, so without a model the
+  output is the input delayed by `FFT − hop`.
+- `engine`: `STANDARD_HOP` 320 (M) and `MAXIMUM_HOP` 200 (L). `Frames` cuts the 480-sample frames
+  into hops and joins the output again; it starts with `priming(hop)` samples of silence (the hop
+  minus the greatest common divisor of 480 and the hop: 160) so that every 10 ms frame always has a
+  whole output. Total delay: `FFT − hop + priming` = 864 samples (18 ms) with M and 984 (20.5 ms)
+  with L. `Denoiser::new(quality)`: `None` for Basic; `process(frame)` in place.
+- Tests (synthetic signals only, no recorded voices): the models are the published ones; the
+  framing alone returns the input after the stated delay; both models lower hiss and typing by more
+  than 20 dB and keep a synthetic voice within 3 dB; over a voice with typing the output is closer
+  to the voice; silence stays silent; M processes faster than real time (`timing_assert!`).

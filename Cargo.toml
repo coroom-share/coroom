@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*"]
 exclude = ["vendor", "fuzz"]
 
 [workspace.package]
-version = "1.1.2"
+version = "1.2.0"
 edition = "2024"
 publish = false
 license = "Apache-2.0"
@@ -116,6 +116,8 @@ xkbcommon = { version = "=0.9.0", default-features = false }
 opusic-c = { version = "=1.6.1", default-features = false }
 opusic-sys = { version = "=0.7.5", default-features = false }
 webrtc-audio-processing = { version = "=2.1.0", default-features = false }
+tract-onnx = { version = "=0.23.11", default-features = false }
+realfft = "=3.5.1"
 wasapi = { version = "=0.26.0", default-features = false }
 
 fluent-bundle = { version = "=0.16.0", default-features = false }
@@ -131,56 +133,33 @@ png = { version = "=0.18.1", default-features = false }
 winresource = { version = "=0.1.34", default-features = false }
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
 
-[profile.dev.package.openh264-sys2]
-opt-level = 3
-
-[profile.dev.package.yuv]
-opt-level = 3
-
-[profile.dev.package.raptorq]
-opt-level = 3
-
-[profile.dev.package.argon2]
-opt-level = 3
-
-[profile.dev.package.blake2]
-opt-level = 3
-
-[profile.dev.package.sframe]
-opt-level = 3
-
-[profile.dev.package.aws-lc-rs]
-opt-level = 3
-
-[profile.dev.package.aws-lc-sys]
-opt-level = 3
-
-[profile.dev.package.png]
-opt-level = 3
-
-[profile.dev.package.image]
-opt-level = 3
-
-[profile.dev.package.zune-jpeg]
-opt-level = 3
-
-[profile.dev.package.fdeflate]
-opt-level = 3
-
-[profile.dev.package.flate2]
-opt-level = 3
-
-[profile.dev.package.miniz_oxide]
-opt-level = 3
-
-[profile.dev.package.crc32fast]
-opt-level = 3
-
-[profile.dev.package.adler2]
-opt-level = 3
-
-[profile.dev.package.simd-adler32]
-opt-level = 3
+[profile.dev.package]
+openh264-sys2 = { opt-level = 3 }
+yuv = { opt-level = 3 }
+raptorq = { opt-level = 3 }
+argon2 = { opt-level = 3 }
+blake2 = { opt-level = 3 }
+sframe = { opt-level = 3 }
+aws-lc-rs = { opt-level = 3 }
+aws-lc-sys = { opt-level = 3 }
+png = { opt-level = 3 }
+image = { opt-level = 3 }
+zune-jpeg = { opt-level = 3 }
+fdeflate = { opt-level = 3 }
+flate2 = { opt-level = 3 }
+miniz_oxide = { opt-level = 3 }
+crc32fast = { opt-level = 3 }
+adler2 = { opt-level = 3 }
+simd-adler32 = { opt-level = 3 }
+tract-core = { opt-level = 3 }
+tract-linalg = { opt-level = 3 }
+tract-data = { opt-level = 3 }
+tract-hir = { opt-level = 3 }
+tract-onnx = { opt-level = 3 }
+tract-nnef = { opt-level = 3 }
+ndarray = { opt-level = 3 }
+rustfft = { opt-level = 3 }
+realfft = { opt-level = 3 }
 
 [profile.dev]
 debug = "line-tables-only"

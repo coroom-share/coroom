@@ -61,7 +61,9 @@ root `Cargo.toml`; the rules for adding one are in [`CONTRIBUTING.md`](../../CON
   libxkbcommon (and the Flatpak Platform's).
 - Audio: `opusic-c` (libopus 1.6.1 bundled and built with CMake, no bindgen; DRED with its weights
   in the source, no downloads), `webrtc-audio-processing` (WebRTC 2.1 processing built with meson
-  and ninja; Linux only) and `wasapi` (with per-process loopback).
+  and ninja; on Windows with MSVC from the patched copy in `vendor/`), `tract-onnx` and `realfft`
+  (the FastEnhancer noise model, pure Rust; the models are embedded, nothing is downloaded) and
+  `wasapi` (with per-process loopback).
 
 ## Texts, settings and images
 - Fluent from Project Fluent: `fluent-bundle` formats, `fluent-syntax` reads the ids in tests and

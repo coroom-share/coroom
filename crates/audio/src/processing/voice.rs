@@ -1,3 +1,4 @@
+use super::denoise::Denoiser;
 use super::fallback::Fallback;
 use super::{ProcessingOptions, Vad, VoiceFrame};
 use crate::platform::apm::Apm;
@@ -37,6 +38,8 @@ impl RenderFeed {
 pub struct VoiceProcessor {
     options: ProcessingOptions,
     apm: Option<Apm>,
+    denoiser: Option<Denoiser>,
+    gain: Option<Apm>,
     fallback: Fallback,
     vad: Vad,
     scratch: [f32; SAMPLES_PER_CHANNEL],
@@ -54,7 +57,25 @@ impl std::fmt::Debug for VoiceProcessor {
 
 impl VoiceProcessor {
     pub fn new(options: ProcessingOptions) -> Result<Self, AudioError> {
-        let apm = Apm::new(options)?;
+        let denoiser = match options.uses_model() {
+            true => Denoiser::new(options.noise_quality)?,
+            false => None,
+        };
+        let (first, last) = match denoiser {
+            Some(_) => (
+                ProcessingOptions {
+                    echo_cancellation: options.echo_cancellation,
+                    ..ProcessingOptions::NONE
+                },
+                ProcessingOptions {
+                    gain_control: options.gain_control,
+                    ..ProcessingOptions::NONE
+                },
+            ),
+            None => (options, ProcessingOptions::NONE),
+        };
+        let apm = Apm::new(first)?;
+        let gain = Apm::new(last)?;
         Ok(Self {
             options,
             render: RenderFeed {
@@ -62,6 +83,8 @@ impl VoiceProcessor {
                 scratch: [0.0; SAMPLES_PER_CHANNEL],
             },
             apm,
+            denoiser,
+            gain,
             fallback: Fallback::new(),
             vad: Vad::new(),
             scratch: [0.0; SAMPLES_PER_CHANNEL],
@@ -69,10 +92,13 @@ impl VoiceProcessor {
     }
 
     pub fn backend(&self) -> &'static str {
+        if self.denoiser.is_some() {
+            return "model";
+        }
         if self.apm.is_some() {
             return "webrtc";
         }
-        if self.options == ProcessingOptions::NONE {
+        if self.options.is_none() {
             "none"
         } else {
             "fallback"
@@ -104,17 +130,23 @@ impl VoiceProcessor {
                 available,
             })?;
         i16_to_f32(frame, &mut self.scratch);
-        let processed = match &self.apm {
-            Some(apm) => {
-                apm.process_capture(&mut self.scratch)?;
-                true
-            }
-            None => false,
-        };
-        if !processed && self.options != ProcessingOptions::NONE {
+        if let Some(apm) = &self.apm {
+            apm.process_capture(&mut self.scratch)?;
+        }
+        if let Some(denoiser) = &mut self.denoiser {
+            denoiser.process(&mut self.scratch)?;
+        }
+        if let Some(gain) = &self.gain {
+            gain.process_capture(&mut self.scratch)?;
+        }
+        if self.apm.is_none() && self.gain.is_none() && !self.options.is_none() {
+            let options = ProcessingOptions {
+                noise_suppression: self.options.noise_suppression && self.denoiser.is_none(),
+                ..self.options
+            };
             let level = rms_dbfs(frame);
             self.fallback
-                .process(&mut self.scratch, self.options, &self.vad, level);
+                .process(&mut self.scratch, options, &self.vad, level);
         }
         f32_to_i16(&self.scratch, frame);
         let level_dbfs = rms_dbfs(frame);

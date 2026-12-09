@@ -32,7 +32,7 @@ are. The build steps themselves are in [`CONTRIBUTING.md`](../../CONTRIBUTING.md
 ## Meson packages
 
 `tools/fetch-meson-wraps.sh [--force]` downloads into `third_party/meson-packagecache/` the meson
-packages that `webrtc-audio-processing` (voice processing on Linux) needs: abseil-cpp 20240722.0
+packages that `webrtc-audio-processing` (voice processing on Linux and Windows) needs: abseil-cpp 20240722.0
 and its WrapDB patch, the same files and SHA-256 that the crate's `subprojects/abseil-cpp.wrap`
 pins. Each entry is `name|SHA-256|URL`, the URL being the GitHub release copy of the WrapDB file.
 With `MESON_PACKAGE_CACHE_DIR` pointing there, meson downloads nothing at build time

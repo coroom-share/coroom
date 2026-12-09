@@ -14,6 +14,7 @@ pub struct HostAudioOptions {
     pub speaker: Option<String>,
     pub frame_ms: u8,
     pub noise_suppression: bool,
+    pub noise_quality: coroom_session::audio::processing::NoiseQuality,
 }
 
 impl Default for HostAudioOptions {
@@ -25,6 +26,7 @@ impl Default for HostAudioOptions {
             speaker: None,
             frame_ms: 10,
             noise_suppression: true,
+            noise_quality: coroom_session::audio::processing::NoiseQuality::default(),
         }
     }
 }
@@ -114,6 +116,7 @@ pub fn host_audio(options: &HostAudioOptions, headless: bool) -> HostAudio {
                 tracing::info!(mic = ?options.mic, format = ?mic.format(), "microphone");
                 let mut voice = VoiceInput::new(mic);
                 voice.processing.noise_suppression = options.noise_suppression;
+                voice.processing.noise_quality = options.noise_quality;
                 Some(voice)
             }
             Err(err) => {
