@@ -34,7 +34,6 @@ impl Backend {
                 mic: settings.audio.microphone.clone(),
                 speaker: settings.audio.speaker.clone(),
                 frame_ms: 10,
-                noise_suppression: settings.audio.noise_suppression,
                 noise_quality: settings.audio.noise_quality.processing(),
             },
             invites: Vec::new(),

@@ -144,3 +144,34 @@ fn audio_issues_in_the_room_are_explained() {
         );
     }
 }
+
+#[test]
+fn the_noise_quality_reaches_an_open_room_at_once() {
+    use coroom_session::audio::processing::NoiseQuality as Processing;
+
+    let mut app = open(SettingsPage::Audio);
+    assert_eq!(app.settings.audio.noise_quality, NoiseQuality::Standard);
+    let effects = app.update(Message::Settings(Msg::NoiseQuality(choice(
+        NoiseQuality::Basic,
+        "Básica",
+    ))));
+    assert!(
+        !effects
+            .iter()
+            .any(|e| matches!(e, Effect::SetNoiseQuality { .. })),
+        "without a room it is only saved: {effects:?}"
+    );
+    in_a_room(&mut app);
+    let effects = app.update(Message::Settings(Msg::NoiseQuality(choice(
+        NoiseQuality::Advanced,
+        "Avanzada",
+    ))));
+    assert!(
+        effects.contains(&Effect::SetNoiseQuality {
+            host: false,
+            quality: Processing::Advanced,
+        }),
+        "{effects:?}"
+    );
+    assert_eq!(app.settings.audio.noise_quality, NoiseQuality::Advanced);
+}

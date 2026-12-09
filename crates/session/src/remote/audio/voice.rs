@@ -58,6 +58,17 @@ pub(crate) fn voice_capture_loop(
     let mut pcm = Vec::with_capacity(MAX_FRAME_SAMPLES * 2);
     let mut talking = false;
     while !core.shared.stopping() {
+        if let Some(stage) = control.inner.new_noise.take() {
+            let quality = stage.quality();
+            match processor.set_noise(stage) {
+                Ok(()) => debug!(
+                    ?quality,
+                    processing = processor.backend(),
+                    "noise suppression"
+                ),
+                Err(err) => debug!(error = %err, "noise suppression not changed"),
+            }
+        }
         if let Some((mic, back)) = control.inner.new_mic.take() {
             debug!(mic = %mic.describe(), "microphone switched while running");
             let old = std::mem::replace(&mut input.mic, mic);

@@ -59,6 +59,8 @@ uninhabited type and `Apm::new` returns `Ok(None)`, so `processing` has a single
   `echo_cancellation`, high-level noise suppression if `noise_suppression`, and AGC2 (adaptive
   digital, no input volume controller) if `gain_control`. Errors as
   `Backend("WebRTC processing: …")`.
+- `configure(options)`: applies `options` to the running processor (`set_config`), keeping its
+  state and the render handle.
 - `analyze_render(frame)`: feeds a mono render frame to the AEC.
 - `process_capture(frame)`: processes a mono capture frame in place.
 - `LABEL`: the processing implementation of this binary, for `processing::backend_label`:

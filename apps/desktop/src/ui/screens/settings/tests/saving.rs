@@ -47,10 +47,11 @@ fn every_change_is_saved_after_a_delay() {
     assert_eq!(app.settings.audio.voice_mode, VoiceMode::PushToTalk);
     change(&mut app, Msg::PushToTalk(false));
     assert_eq!(app.settings.audio.voice_mode, VoiceMode::Activity);
-    change(&mut app, Msg::NoiseSuppression(false));
-    assert!(!app.settings.audio.noise_suppression);
-    change(&mut app, Msg::NoiseQuality(NoiseQuality::Maximum));
-    assert_eq!(app.settings.audio.noise_quality, NoiseQuality::Maximum);
+    change(
+        &mut app,
+        Msg::NoiseQuality(choice(NoiseQuality::Advanced, "Avanzada")),
+    );
+    assert_eq!(app.settings.audio.noise_quality, NoiseQuality::Advanced);
     change(&mut app, Msg::Speaker(choice(Some("usb".into()), "USB")));
     assert_eq!(app.settings.audio.speaker.as_deref(), Some("usb"));
     change(&mut app, Msg::Microphone(choice(None, "Sistema")));

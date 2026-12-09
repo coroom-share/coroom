@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct JoinAudioOptions {
     pub disabled: bool,
     pub mute_game: bool,
@@ -8,23 +8,7 @@ pub struct JoinAudioOptions {
     pub ptt: Option<String>,
     pub mic: Option<String>,
     pub speaker: Option<String>,
-    pub noise_suppression: bool,
     pub noise_quality: coroom_session::audio::processing::NoiseQuality,
-}
-
-impl Default for JoinAudioOptions {
-    fn default() -> Self {
-        Self {
-            disabled: false,
-            mute_game: false,
-            voice: false,
-            ptt: None,
-            mic: None,
-            speaker: None,
-            noise_suppression: true,
-            noise_quality: coroom_session::audio::processing::NoiseQuality::default(),
-        }
-    }
 }
 
 pub fn guest_audio(options: &JoinAudioOptions, headless: bool) -> Option<GuestAudio> {
@@ -67,7 +51,6 @@ pub fn guest_audio(options: &JoinAudioOptions, headless: bool) -> Option<GuestAu
                     talk,
                     ..VoiceInput::new(mic)
                 };
-                voice.processing.noise_suppression = options.noise_suppression;
                 voice.processing.noise_quality = options.noise_quality;
                 Some(voice)
             }

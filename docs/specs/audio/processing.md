@@ -12,7 +12,7 @@ detection, on 10 ms mono frames.
   `RenderFeed`). The crate takes a vector of one pointer per frame (8 bytes): the only allocation
   on the path. See `platform::apm`.
 - **Noise model** (feature `noise-model`, every platform): with noise suppression on and quality
-  Standard or Maximum, FastEnhancer (M or L, embedded in the binary, run with `tract`) replaces the
+  Standard or Advanced, FastEnhancer (M or L, embedded in the binary, run with `tract`) replaces the
   WebRTC NS: it also removes typing and voices in the background. Chain: high-pass filter and AEC
   (one WebRTC module) → model → AGC2 (a second module, so the gain is measured on the clean voice)
   → VAD. See `processing::denoise`.
@@ -41,14 +41,15 @@ M adds 18 ms and keeps more of the voice.
 | `VAD_MAX_FLOOR_DBFS` | −40: highest noise floor: a tone or continuous voice longer than the window is not taken for noise |
 | `DIGITAL_SILENCE_DBFS` | −100: level at which a frame is digital silence and does not count for the noise floor |
 
-- `NoiseQuality::{Basic, Standard, Maximum}` (Standard by default; `ALL` in that order): Basic is
-  the WebRTC NS (no added delay), Standard FastEnhancer M (18 ms) and Maximum FastEnhancer L
+- `NoiseQuality::{Basic, Standard, Advanced}` (Standard by default; `ALL` in that order): Basic is
+  the WebRTC NS (no added delay), Standard FastEnhancer M (18 ms) and Advanced FastEnhancer L
   (21 ms, about three times the processor of M).
 - `ProcessingOptions { noise_suppression, noise_quality, gain_control, echo_cancellation }` (all
   `true` and Standard by default; echo cancellation only with the WebRTC module). `NONE`: no
   processing (only VAD), for synthetic test sources. `is_none()`: no noise suppression, gain or
   echo cancellation (the quality alone does nothing). `uses_model()`: noise suppression with a
-  quality other than Basic in a binary with `noise-model`. `without_platform(platform)`: the same without what the system already
+  quality other than Basic in a binary with `noise-model`. `without_platform(platform)`: the same
+  without what the system already
   applies to the capture; the `VoiceProcessor` is created with it so nothing is processed twice,
   and with system echo cancellation `VoiceProcessor::echo_cancellation` is `false` and playback
   gives it no reference.
@@ -92,6 +93,10 @@ it), clamped to `[-90, VAD_MAX_FLOOR_DBFS]`; it starts at −90.
 - `VoiceProcessor`: processing of the microphone voice (`Debug` shows options and backend).
   - `new(options)`: processor with `options`: the model when `uses_model()` (a load error is
     `Backend`), and the WebRTC module when available (two with the model, as in the chain above).
+  - `set_noise(stage)`: changes the quality while running (from the voice thread, without
+    stopping it): reconfigures the first WebRTC module in place (the `RenderFeed` stays valid),
+    creates or drops the second and swaps the model. With noise suppression off (Android with
+    the system's) it only records the quality. `noise_quality()`: the current one.
   - `backend()`: what really processes: `"model"`, `"webrtc"`, `"fallback"` or `"none"`.
   - `echo_cancellation()`: whether it cancels echo (only with the WebRTC module and the option).
   - `vad()`, `render_feed()`, `feed_render(frame, channels)`.
@@ -99,6 +104,16 @@ it), clamped to `[-90, VAD_MAX_FLOOR_DBFS]`; it starts at −90.
     microphone and says whether there is speech. `BufferTooSmall` below 480 samples. It runs the
     chain above (errors as `Backend`); without the WebRTC module the fallback runs unless the
     options are `NONE`. The VAD runs on the processed frame.
+
+## processing::stage
+
+- `NoiseStage`: the noise suppression of one quality, loaded ahead (`Send`), to hand to a running
+  `VoiceProcessor`. `load(quality)`: loads the model of that quality (none for Basic or without
+  `noise-model`; load errors as `Backend`), the slow part, off the voice thread. `quality()`.
+- `split(options, model)`: the options of the two WebRTC modules: everything in the first without
+  a model; with one, AEC in the first and AGC2 in the second.
+- Tests: the quality changes on a running processor (Basic, Advanced, Standard) keeping the AEC,
+  and without noise suppression no model is loaded.
 
 ## processing::denoise
 

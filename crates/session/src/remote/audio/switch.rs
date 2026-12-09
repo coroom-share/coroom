@@ -1,7 +1,8 @@
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
-use coroom_audio::{AudioConfig, AudioFormat, AudioSink, AudioSource};
+use coroom_audio::processing::{NoiseQuality, NoiseStage};
+use coroom_audio::{AudioConfig, AudioError, AudioFormat, AudioSink, AudioSource};
 use crossbeam_channel::RecvTimeoutError;
 
 use super::super::lock;
@@ -20,6 +21,12 @@ fn gone_or_timeout(gone: bool) -> DeviceSwitchError {
 }
 
 impl AudioControl {
+    pub fn set_noise_quality(&self, quality: NoiseQuality) -> Result<(), AudioError> {
+        let stage = NoiseStage::load(quality)?;
+        self.inner.new_noise.put(stage);
+        Ok(())
+    }
+
     pub fn replace_mic(&self, mut mic: Box<dyn AudioSource>) -> Result<(), DeviceSwitchError> {
         let _one = lock(&self.inner.switching);
         let running = || self.inner.mic_running.load(Ordering::Acquire);

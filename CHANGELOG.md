@@ -8,9 +8,9 @@ Typing and the voices around you no longer reach the room.
 
 - Noise suppression uses a model (FastEnhancer, run on this computer: nothing is downloaded and
   the voice never leaves the encrypted channel). It removes typing, clicks and people talking in
-  the same room, not only steady noise. Settings → Audio → Suppression quality: Basic (the previous
-  suppression, no delay), Standard (the default, about 18 ms) or Maximum (about 21 ms and much more
-  processor).
+  the same room, not only steady noise. Settings → Audio → Noise suppression is always on, in one picker:
+  Basic (the previous suppression, no delay), Standard (the default, about 18 ms) or Advanced
+  (about 21 ms and much more processor). It changes at once, also in the middle of a room.
 - Windows has the same voice processing as Linux: echo cancellation and automatic gain, which it
   lacked (it had a noise gate).
 - Gain control now measures the voice after the noise is removed, so it no longer raises the

@@ -1,13 +1,13 @@
 use std::collections::VecDeque;
 
-use super::model::{MAXIMUM, Model, STANDARD};
+use super::model::{ADVANCED, Model, STANDARD};
 use super::stft::{BINS, Stft};
 use crate::processing::NoiseQuality;
 use crate::{AudioError, SAMPLES_PER_CHANNEL};
 
 pub(super) const STANDARD_HOP: usize = 320;
 
-pub(super) const MAXIMUM_HOP: usize = 200;
+pub(super) const ADVANCED_HOP: usize = 200;
 
 pub(super) const fn priming(hop: usize) -> usize {
     let (mut a, mut b) = (SAMPLES_PER_CHANNEL, hop);
@@ -68,7 +68,7 @@ impl Denoiser {
         let (bytes, hop) = match quality {
             NoiseQuality::Basic => return Ok(None),
             NoiseQuality::Standard => (STANDARD, STANDARD_HOP),
-            NoiseQuality::Maximum => (MAXIMUM, MAXIMUM_HOP),
+            NoiseQuality::Advanced => (ADVANCED, ADVANCED_HOP),
         };
         let model = Model::load(bytes).map_err(failed)?;
         Ok(Some(Self {

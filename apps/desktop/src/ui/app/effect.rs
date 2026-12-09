@@ -65,6 +65,10 @@ pub enum Effect {
         host: bool,
         gain: f32,
     },
+    SetNoiseQuality {
+        host: bool,
+        quality: coroom_session::audio::processing::NoiseQuality,
+    },
     SetSoftwareDecoder(bool),
     OfferHandoff(GuestId),
     CancelHandoff(GuestId),

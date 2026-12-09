@@ -54,7 +54,7 @@ fn rows_keep_their_size_on_the_audio_page() {
                 settings(Msg::Microphone(pick(None, "Sistema"))),
             ),
             ("voice volume", settings(Msg::MicVolume(150))),
-            ("noise suppression", settings(Msg::NoiseSuppression(false))),
+            ("noise suppression", noise(NoiseQuality::Advanced)),
             ("push to talk", settings(Msg::PushToTalk(false))),
             ("share the microphone", settings(Msg::HostVoice(false))),
             ("game volume", settings(Msg::GameVolume(0))),

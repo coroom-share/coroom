@@ -1,7 +1,7 @@
 use sha2::{Digest, Sha256};
 
-use super::engine::{Denoiser, Frames, MAXIMUM_HOP, STANDARD_HOP, priming};
-use super::model::{MAXIMUM, STANDARD};
+use super::engine::{ADVANCED_HOP, Denoiser, Frames, STANDARD_HOP, priming};
+use super::model::{ADVANCED, STANDARD};
 use super::stft::FFT;
 use crate::SAMPLES_PER_CHANNEL;
 use crate::processing::NoiseQuality;
@@ -20,7 +20,7 @@ fn the_embedded_models_are_the_published_ones() {
         "12a5fe6a28bd32ca02d2838dbed3c33954c1ca35e1e6440f47121c6b79aec859"
     );
     assert_eq!(
-        hex(MAXIMUM),
+        hex(ADVANCED),
         "0817aa8ea292915428b9dfbe08cd39496efe7162e542b6ffe5755c5100687991"
     );
 }
@@ -32,7 +32,7 @@ fn noise(seed: &mut u64) -> f32 {
 
 #[test]
 fn the_framing_alone_returns_the_input_after_the_stated_delay() {
-    for (hop, delay) in [(STANDARD_HOP, 864), (MAXIMUM_HOP, 984)] {
+    for (hop, delay) in [(STANDARD_HOP, 864), (ADVANCED_HOP, 984)] {
         assert_eq!(FFT - hop + priming(hop), delay);
         let mut frames = Frames::new(hop);
         let mut seed = 3;
@@ -113,7 +113,7 @@ fn voice(seconds: usize) -> Vec<f32> {
 #[test]
 fn a_model_removes_hiss_and_typing_and_keeps_a_voice() {
     let settled = 48_000..48_000 * SECONDS;
-    for quality in [NoiseQuality::Standard, NoiseQuality::Maximum] {
+    for quality in [NoiseQuality::Standard, NoiseQuality::Advanced] {
         for (name, input) in [("hiss", hiss(SECONDS)), ("typing", clicks(SECONDS))] {
             let output = run(quality, &input);
             assert!(output.iter().all(|sample| sample.is_finite()));

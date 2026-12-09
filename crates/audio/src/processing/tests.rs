@@ -65,14 +65,14 @@ fn the_processor_detects_voice_through_its_pipeline() {
         noise_quality: NoiseQuality::Basic,
         ..ProcessingOptions::default()
     };
-    let maximum = ProcessingOptions {
-        noise_quality: NoiseQuality::Maximum,
+    let advanced = ProcessingOptions {
+        noise_quality: NoiseQuality::Advanced,
         ..ProcessingOptions::default()
     };
     for options in [
         ProcessingOptions::default(),
         basic,
-        maximum,
+        advanced,
         ProcessingOptions::NONE,
     ] {
         let mut processor = VoiceProcessor::new(options).expect("processor");

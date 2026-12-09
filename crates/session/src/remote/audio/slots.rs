@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
+use coroom_audio::processing::NoiseStage;
 use coroom_audio::{AudioFormat, AudioSink, AudioSource};
 use crossbeam_channel::Sender;
 
@@ -29,6 +30,7 @@ pub(super) struct ControlInner {
     pub(super) mic_gain: Gain,
     pub(super) new_mic: Pending<MicSwap>,
     pub(super) new_speaker: Pending<SpeakerSwap>,
+    pub(super) new_noise: Pending<NoiseStage>,
     pub(super) speaker_format: Mutex<Option<AudioFormat>>,
     pub(super) mic_running: AtomicBool,
     pub(super) switching: Mutex<()>,
@@ -81,6 +83,11 @@ impl<T> Pending<T> {
     pub(super) fn put(&self, value: T) {
         *lock(&self.value) = Some(value);
         self.ready.store(true, Ordering::Release);
+    }
+
+    #[cfg(test)]
+    pub(super) fn waiting(&self) -> bool {
+        self.ready.load(Ordering::Acquire)
     }
 
     pub(super) fn take(&self) -> Option<T> {

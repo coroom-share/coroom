@@ -131,6 +131,15 @@ impl Backend {
                     audio.set_mic_gain(gain);
                 }
             }
+            Effect::SetNoiseQuality { host, quality } => {
+                if let Some(audio) = self.room_audio(host) {
+                    self.spawn("noise", move |_| {
+                        if let Err(err) = audio.set_noise_quality(quality) {
+                            tracing::warn!(error = %err, ?quality, "noise suppression not changed");
+                        }
+                    });
+                }
+            }
             Effect::SwitchAudioDevice {
                 host,
                 input,

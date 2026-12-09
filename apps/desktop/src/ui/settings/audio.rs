@@ -14,17 +14,17 @@ pub enum NoiseQuality {
     Basic,
     #[default]
     Standard,
-    Maximum,
+    Advanced,
 }
 
 impl NoiseQuality {
-    pub const ALL: [NoiseQuality; 3] = [Self::Basic, Self::Standard, Self::Maximum];
+    pub const ALL: [NoiseQuality; 3] = [Self::Basic, Self::Standard, Self::Advanced];
 
     pub fn processing(self) -> coroom_session::audio::processing::NoiseQuality {
         match self {
             Self::Basic => coroom_session::audio::processing::NoiseQuality::Basic,
             Self::Standard => coroom_session::audio::processing::NoiseQuality::Standard,
-            Self::Maximum => coroom_session::audio::processing::NoiseQuality::Maximum,
+            Self::Advanced => coroom_session::audio::processing::NoiseQuality::Advanced,
         }
     }
 }
@@ -37,7 +37,6 @@ pub struct Audio {
     pub speaker: Option<String>,
     pub voice_mode: VoiceMode,
     pub push_to_talk_key: String,
-    pub noise_suppression: bool,
     pub noise_quality: NoiseQuality,
     pub excluded_apps: Vec<RememberedApp>,
     pub host_voice: bool,
@@ -101,7 +100,6 @@ impl Default for Audio {
             speaker: None,
             voice_mode: VoiceMode::Activity,
             push_to_talk_key: "F12".to_owned(),
-            noise_suppression: true,
             noise_quality: NoiseQuality::Standard,
             excluded_apps: Vec::new(),
             host_voice: true,

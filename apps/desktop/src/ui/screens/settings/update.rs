@@ -57,8 +57,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
                 VoiceMode::Activity
             };
         }
-        Msg::NoiseSuppression(on) => settings.audio.noise_suppression = on,
-        Msg::NoiseQuality(quality) => settings.audio.noise_quality = quality,
+        Msg::NoiseQuality(choice) => return set_noise_quality(app, choice.value),
         Msg::GuestsMuted(on) => settings.room.guests_muted = on,
         Msg::Tone(event, choice) => return choose_tone(app, event, choice.value),
         Msg::SoundPicked(event, picked) => return sound_picked(app, event, picked),

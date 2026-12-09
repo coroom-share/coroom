@@ -124,7 +124,6 @@ pub fn join_options(options: &AccountOptions, settings: &Settings, code: String)
                 .then(|| audio.push_to_talk_key.clone()),
             mic: audio.microphone.clone(),
             speaker: audio.speaker.clone(),
-            noise_suppression: audio.noise_suppression,
             noise_quality: audio.noise_quality.processing(),
         },
         yuv444: settings.video.chroma_444,

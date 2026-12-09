@@ -122,6 +122,8 @@ Shared state behind `AudioControl`.
     `voice-cap`, which returns the old one through the channel so it is released outside real time.
   - `new_speaker: Pending<SpeakerSwap>`: new output adopted by playback, which answers whether it
     opened.
+  - `new_noise: Pending<NoiseStage>`: a noise suppression quality already loaded, adopted by
+    `voice-cap` before its next frame (`VoiceProcessor::set_noise`).
   - `speaker_format`: format of the output in use (to open an identical one) while playback runs.
   - `mic_running`: the `voice-cap` thread runs (even if its mic does not work).
   - `switching`: one device switch at a time.
@@ -132,7 +134,8 @@ Shared state behind `AudioControl`.
   AudioSink>, Sender<Result<(), DeviceSwitchError>>)`.
 - `RunningFlag`: marks an audio thread as running while alive and clears it on drop (any exit).
 - `Pending<T>`: a device requested while running, adopted by the thread that uses it; the flag is
-  an atomic so that thread can check it every frame without taking the lock. `put`, `take`.
+  an atomic so that thread can check it every frame without taking the lock. `put`, `take`,
+  `waiting` (whether a value is still there, without taking it).
 - `Gain`: `f32` bits in an `AtomicU32`, so playback/capture read it lock-free each frame; 1.0
   initially. `set` clamps via `clamp_gain`.
 - `clamp_gain(g)`: clamp to `0.0..=MAX_VOICE_GAIN`; non-finite → 1.0.
@@ -169,6 +172,10 @@ Shared state behind `AudioControl`.
 ## remote::audio::switch
 
 Device switching on `AudioControl` (one at a time, `switching` lock).
+- `set_noise_quality(quality)`: changes the noise suppression of the running voice. Loads the
+  model on the calling thread (never on `voice-cap`, which keeps the old one meanwhile) and leaves
+  it in `new_noise`; a later call replaces one not yet picked up. Load errors are returned and the
+  voice keeps its quality. Without voice in the session nothing picks it up and nothing changes.
 - `replace_mic(mic)`: switch microphone without reconnecting. Blocks (up to seconds): opens `mic`
   on the calling thread, never on the real-time voice thread, which keeps using the old one
   meanwhile; `voice-cap` adopts it before its next frame (also if the old one failed) and the old

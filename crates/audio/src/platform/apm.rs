@@ -28,16 +28,22 @@ pub(crate) struct Apm(std::sync::Arc<webrtc_audio_processing::Processor>);
 ))]
 impl Apm {
     pub(crate) fn new(options: ProcessingOptions) -> Result<Option<Self>, AudioError> {
-        use webrtc_audio_processing::config::{
-            AdaptiveDigital, EchoCanceller, FixedDigital, GainController, GainController2,
-            HighPassFilter, NoiseSuppression, NoiseSuppressionLevel,
-        };
         if options.is_none() {
             return Ok(None);
         }
         let processor = webrtc_audio_processing::Processor::new(crate::SAMPLE_RATE_HZ)
             .map_err(|err| AudioError::Backend(format!("WebRTC processing: {err}")))?;
-        processor.set_config(webrtc_audio_processing::Config {
+        let apm = Self(std::sync::Arc::new(processor));
+        apm.configure(options);
+        Ok(Some(apm))
+    }
+
+    pub(crate) fn configure(&self, options: ProcessingOptions) {
+        use webrtc_audio_processing::config::{
+            AdaptiveDigital, EchoCanceller, FixedDigital, GainController, GainController2,
+            HighPassFilter, NoiseSuppression, NoiseSuppressionLevel,
+        };
+        self.0.set_config(webrtc_audio_processing::Config {
             high_pass_filter: Some(HighPassFilter::default()),
             echo_canceller: options.echo_cancellation.then_some(EchoCanceller::Full {
                 stream_delay_ms: None,
@@ -55,7 +61,6 @@ impl Apm {
                 })),
             ..Default::default()
         });
-        Ok(Some(Self(std::sync::Arc::new(processor))))
     }
 
     pub(crate) fn analyze_render(&self, frame: &[f32]) {
@@ -83,6 +88,10 @@ pub(crate) enum Apm {}
 impl Apm {
     pub(crate) fn new(_options: ProcessingOptions) -> Result<Option<Self>, AudioError> {
         Ok(None)
+    }
+
+    pub(crate) fn configure(&self, _options: ProcessingOptions) {
+        match *self {}
     }
 
     pub(crate) fn analyze_render(&self, _frame: &[f32]) {

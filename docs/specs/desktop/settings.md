@@ -99,7 +99,7 @@ credentials go to the keyring (`crate::account`).
 - `VoiceMode::{Activity, PushToTalk}`: opens when speaking, or push to talk.
 - `Audio`: speak into the room with the microphone; microphone and output by name (`None`: the
   system's); voice activation or push to talk; the push-to-talk key (names of
-  `coroom_session::input::keymap`); noise suppression and its quality (`NoiseQuality::{Basic, Standard, Maximum}`, Standard by
+  `coroom_session::input::keymap`); the noise suppression quality, always on (`NoiseQuality::{Basic, Standard, Advanced}`, Standard by
   default; `NoiseQuality::ALL` in that order; `processing()`: the same quality for
   `coroom_audio::processing`); applications always removed
   from the audio when sharing the screen (`RememberedApp { key, name }`: key of

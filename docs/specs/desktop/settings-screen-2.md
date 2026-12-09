@@ -51,11 +51,11 @@ Continues `settings-screen.md`.
   (the voice would leave through the output and come back through the room's microphone: echo for
   the others); the level still works. `DEVICE_SELECT_WIDTH` (280: device names are long);
   `METER_GIRTH` (8): thickness of the level and progress bars.
-- `voice_options(app)` (`view/voice.rs`): the rest of "Your voice": noise suppression and, only
-  while it is on, its quality as a segmented control (Basic, Standard, Maximum; the help says that
-  Standard and Maximum also remove typing and nearby voices, what delay they add and that Maximum
-  uses much more processor); push to talk; sharing the microphone. `noise_quality_label(quality)`:
-  the word of each quality.
+- `voice_options(app)` (`view/voice.rs`): the rest of "Your voice": noise suppression, always on,
+  as one picker (Basic, Standard, Advanced; the help says that Standard and Advanced also remove
+  typing and nearby voices, what delay they add, that Advanced uses much more processor and that
+  echo cancellation is always on), applied at once, also with a room open; push to talk; sharing
+  the microphone. `noise_quality_label(quality)`: the word of each quality.
 
 ## video, room and notifications
 

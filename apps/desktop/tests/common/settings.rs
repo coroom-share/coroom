@@ -8,7 +8,7 @@ pub use coroom_desktop::ui::screens::settings::{
     Capture, Choice, Msg, NAV_ID, ROW_ID, SettingsPage, ToneOption,
 };
 pub use coroom_desktop::ui::settings::{
-    CodecChoice, MotionChoice, QualityPreset, SoundEvent, ThemeChoice,
+    CodecChoice, MotionChoice, NoiseQuality, QualityPreset, SoundEvent, ThemeChoice,
 };
 pub use coroom_desktop::ui::shots::{SIZE, ShotRenderer, scenes};
 pub use coroom_ui::Renderer;
@@ -141,6 +141,10 @@ pub fn settings(msg: Msg) -> Change {
     Box::new(move |app| {
         app.update(Message::Settings(msg.clone()));
     })
+}
+
+pub fn noise(quality: NoiseQuality) -> Change {
+    settings(Msg::NoiseQuality(pick(quality, "")))
 }
 
 pub fn video(msg: host::Msg) -> Change {

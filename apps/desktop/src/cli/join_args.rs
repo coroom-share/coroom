@@ -108,7 +108,6 @@ impl JoinArgs {
                 ptt: self.ptt.clone(),
                 mic: self.mic.clone(),
                 speaker: self.speaker.clone(),
-                noise_suppression: true,
                 noise_quality: coroom_session::audio::processing::NoiseQuality::default(),
             },
             yuv444: self.yuv444,

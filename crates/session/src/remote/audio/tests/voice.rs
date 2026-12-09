@@ -79,3 +79,23 @@ fn a_mic_that_never_opened_can_be_replaced_in_the_room() {
     core.shared.finish(None);
     handle.join().expect("voice-cap");
 }
+
+#[test]
+fn the_noise_quality_changes_in_the_room_without_stopping_the_voice() {
+    use coroom_audio::processing::NoiseQuality;
+
+    let core = test_core();
+    let control = core.audio.clone();
+    let (out, handle) = spawn_voice(&core, Box::new(ToneSource::new(550.0, 1)));
+    wait_for("the voice", || out.sent.load(Ordering::Acquire) > 5);
+    assert_eq!(control.set_noise_quality(NoiseQuality::Basic), Ok(()));
+    wait_for("the change picked up", || {
+        !control.inner.new_noise.waiting()
+    });
+    let sent = out.sent.load(Ordering::Acquire);
+    wait_for("the voice after it", || {
+        out.sent.load(Ordering::Acquire) > sent + 5
+    });
+    core.shared.finish(None);
+    handle.join().expect("voice-cap");
+}

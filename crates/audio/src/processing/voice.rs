@@ -1,6 +1,7 @@
 use super::denoise::Denoiser;
 use super::fallback::Fallback;
-use super::{ProcessingOptions, Vad, VoiceFrame};
+use super::stage::{NoiseStage, split};
+use super::{NoiseQuality, ProcessingOptions, Vad, VoiceFrame};
 use crate::platform::apm::Apm;
 use crate::{AudioError, SAMPLES_PER_CHANNEL, f32_to_i16, i16_to_f32, rms_dbfs};
 
@@ -57,25 +58,17 @@ impl std::fmt::Debug for VoiceProcessor {
 
 impl VoiceProcessor {
     pub fn new(options: ProcessingOptions) -> Result<Self, AudioError> {
-        let denoiser = match options.uses_model() {
-            true => Denoiser::new(options.noise_quality)?,
-            false => None,
+        let noise = match options.noise_suppression {
+            true => NoiseStage::load(options.noise_quality)?,
+            false => NoiseStage {
+                quality: options.noise_quality,
+                denoiser: None,
+            },
         };
-        let (first, last) = match denoiser {
-            Some(_) => (
-                ProcessingOptions {
-                    echo_cancellation: options.echo_cancellation,
-                    ..ProcessingOptions::NONE
-                },
-                ProcessingOptions {
-                    gain_control: options.gain_control,
-                    ..ProcessingOptions::NONE
-                },
-            ),
-            None => (options, ProcessingOptions::NONE),
-        };
+        let (first, last) = split(options, noise.denoiser.is_some());
         let apm = Apm::new(first)?;
         let gain = Apm::new(last)?;
+        let denoiser = noise.denoiser;
         Ok(Self {
             options,
             render: RenderFeed {
@@ -103,6 +96,22 @@ impl VoiceProcessor {
         } else {
             "fallback"
         }
+    }
+
+    pub fn set_noise(&mut self, stage: NoiseStage) -> Result<(), AudioError> {
+        self.options.noise_quality = stage.quality;
+        let denoiser = stage.denoiser.filter(|_| self.options.noise_suppression);
+        let (first, last) = split(self.options, denoiser.is_some());
+        if let Some(apm) = &self.apm {
+            apm.configure(first);
+        }
+        self.gain = Apm::new(last)?;
+        self.denoiser = denoiser;
+        Ok(())
+    }
+
+    pub fn noise_quality(&self) -> NoiseQuality {
+        self.options.noise_quality
     }
 
     pub fn echo_cancellation(&self) -> bool {

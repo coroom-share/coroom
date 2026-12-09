@@ -92,8 +92,8 @@ Network; `None` = the system's) and, in development only, media without SFrame.
   suppression attenuates steady tones).
 - `HostAudioOptions`: game capture (`--audio`), host voice (`--voice`), microphone (`--mic`) and
   output for the guests' voices (`--speaker`) by name, packet length (10 or 20 ms,
-  `--audio-frame-ms`) and microphone noise suppression with its quality (Settings → Audio;
-  Standard from the command line).
+  `--audio-frame-ms`) and the noise suppression quality (Settings → Audio; Standard from the
+  command line).
 - `parse_game_capture` reads `--audio none|system|apps-except A,B|apps-only A,B|app NAME|process
   PID`.
 - `idle_room_game_capture`: the game audio of a room that opens without sharing (voice only, or the
@@ -107,7 +107,7 @@ Network; `None` = the system's) and, in development only, media without SFrame.
   missing device is a warning and the session goes on without it.
 - `JoinAudioOptions`: no audio at all, start with the game muted (`--mute-game`), own voice
   (`--voice`), push-to-talk key (`--ptt KEY`; without it, voice activation), microphone and output
-  by name, and microphone noise suppression with its quality.
+  by name, and the noise suppression quality.
 
 ## host (`host`)
 

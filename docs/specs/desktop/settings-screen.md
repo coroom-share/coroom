@@ -49,7 +49,8 @@ Every change saves itself shortly after (`App::settings_changed`).
 - `Msg`: page; reload the account's devices; unlink a device (asks to confirm); always use the relay;
   ask the router to open the port; local port; view a known peer's safety number; audio output;
   microphone; as host, share the microphone with the room; as guest, push to talk (`false`: open
-  microphone); microphone noise suppression; its quality; guests join muted; a notice's tone chosen in its picker
+  microphone); the noise suppression quality (with a room open it reaches the voice at once,
+  `Effect::SetNoiseQuality`); guests join muted; a notice's tone chosen in its picker
   (it plays to be heard); the file picker came back for a notice (a file already checked by
   `sound::pick_checked` in the picker task, nothing when cancelled, or the reason in words); hear a
   notice's tone ("Test"); notices volume (percent) while dragging and on release (one plays to be

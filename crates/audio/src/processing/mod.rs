@@ -1,11 +1,15 @@
 mod denoise;
 mod fallback;
+mod stage;
 mod vad;
 mod voice;
 
 #[cfg(test)]
+mod stage_tests;
+#[cfg(test)]
 mod tests;
 
+pub use stage::NoiseStage;
 pub use vad::Vad;
 pub use voice::{RenderFeed, VoiceProcessor};
 
@@ -22,11 +26,11 @@ pub enum NoiseQuality {
     Basic,
     #[default]
     Standard,
-    Maximum,
+    Advanced,
 }
 
 impl NoiseQuality {
-    pub const ALL: [NoiseQuality; 3] = [Self::Basic, Self::Standard, Self::Maximum];
+    pub const ALL: [NoiseQuality; 3] = [Self::Basic, Self::Standard, Self::Advanced];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

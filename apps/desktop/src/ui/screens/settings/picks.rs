@@ -112,6 +112,18 @@ pub(super) fn set_port(app: &mut App, text: String) -> bool {
     true
 }
 
+pub(super) fn set_noise_quality(app: &mut App, quality: NoiseQuality) -> Vec<Effect> {
+    app.settings.audio.noise_quality = quality;
+    let mut effects = app.settings_changed();
+    if app.host.room.is_some() || app.guest.is_some() {
+        effects.push(Effect::SetNoiseQuality {
+            host: app.host.room.is_some(),
+            quality: quality.processing(),
+        });
+    }
+    effects
+}
+
 pub(super) fn set_mic_volume(app: &mut App, percent: u8) -> Vec<Effect> {
     let settings = &mut app.settings;
     settings.audio.mic_volume = percent.min(MAX_VOICE_VOLUME);
