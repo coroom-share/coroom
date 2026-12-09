@@ -508,7 +508,13 @@ fn main() -> Result<()> {
         .derive_default(false)
         .derive_partialeq(true);
     if target_is_msvc() {
-        builder = builder.clang_args(["-DWEBRTC_WIN", "-DNOMINMAX", "-D_USE_MATH_DEFINES"]);
+        // bindgen's libclang may be older than the one the MSVC STL headers expect.
+        builder = builder.clang_args([
+            "-DWEBRTC_WIN",
+            "-DNOMINMAX",
+            "-D_USE_MATH_DEFINES",
+            "-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH",
+        ]);
     }
     for dir in &include_dirs {
         builder = builder.clang_arg(format!("-I{}", dir.display()));

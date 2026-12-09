@@ -54,7 +54,8 @@ solo cambia el camino de MSVC; en Linux el `build.rs` hace lo mismo que el origi
 - sin prefijo de símbolos (solo se enlaza una versión de la biblioteca) y las bibliotecas estáticas
   copiadas a `.lib`;
 - el envoltorio en C++20, y él y `bindgen` con `WEBRTC_WIN`, `NOMINMAX` y `_USE_MATH_DEFINES`, y
-  `winmm` al enlazar.
+  `winmm` al enlazar; `bindgen` además con `_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH`, porque su
+  libclang puede ser más viejo que el que piden las cabeceras de la STL de MSVC.
 
 Además, en nueve archivos de la biblioteca de C++ los símbolos matemáticos formados por una `H` y
 un número llevan un guion bajo en medio (`sed -E 's/\bH([0-9]{1,2})\b/H_\1/g'`), porque el control
