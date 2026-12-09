@@ -152,8 +152,10 @@ By area:
   checked on the changed files; on a manual run, on the whole tree. It calls the platform
   workflows with `checks: true`, which adds their tests (the installer round trip, the installed
   driver, the Flatpak cargo sources); the release calls them without it.
-- `scripts/test-shards.sh` holds the test shards, each under 20 minutes; `check` fails if a package
-  is in no shard. When a shard nears the limit, move a package.
+- `scripts/test-shards.sh` holds the test shards, each under 20 minutes (30 on Windows, where the
+  WebRTC module and the noise model add about 6 minutes when the build cache is cold: it is only
+  saved from `master`); `check` fails if a package is in no shard. When a shard nears the limit,
+  move a package.
 - `release.yml` runs only on pushes to `master` and does only version, build, sign, package and
   publish. If the workspace version is newer than the latest tag, it builds the signed packages, drafts the release with an SBOM and Sigstore-signed checksums,
   pushes the server image and publishes; otherwise it publishes nothing.
