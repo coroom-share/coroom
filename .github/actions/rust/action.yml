@@ -39,12 +39,15 @@ runs:
         sudo apt-get install -y libpipewire-0.3-dev libclang-dev pkg-config mesa-vulkan-drivers libxkbcommon-dev libwayland-dev libva2 libva-drm2 libvpl2 libudev-dev cmake meson ninja-build nasm
     - if: inputs.native == 'true' && runner.os == 'Windows'
       uses: ilammy/setup-nasm@v1
-    - if: inputs.native == 'true' && runner.os == 'Linux'
+    - if: inputs.native == 'true' && runner.os == 'Windows'
+      shell: bash
+      run: python -m pip install --disable-pip-version-check meson==1.9.1 ninja==1.13.0
+    - if: inputs.native == 'true'
       uses: actions/cache@v4
       with:
         path: third_party/meson-packagecache
         key: meson-wraps-${{ hashFiles('tools/fetch-meson-wraps.sh') }}
-    - if: inputs.native == 'true' && runner.os == 'Linux'
+    - if: inputs.native == 'true'
       shell: bash
       run: tools/fetch-meson-wraps.sh
     - if: inputs.native == 'true'

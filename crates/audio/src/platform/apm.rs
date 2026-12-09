@@ -1,7 +1,7 @@
 use crate::AudioError;
 use crate::processing::ProcessingOptions;
 
-pub(crate) const ENABLED: bool = cfg!(all(target_os = "linux", feature = "webrtc-apm"));
+pub(crate) const ENABLED: bool = cfg!(all(any(target_os = "linux", target_os = "windows"), feature = "webrtc-apm"));
 
 pub(crate) const LABEL: &str = if ENABLED {
     "WebRTC 2.1 processing module (NS, AGC2, AEC3) and coroom VAD"
@@ -12,11 +12,11 @@ pub(crate) const LABEL: &str = if ENABLED {
     "coroom fallback (noise gate and gain, no AEC) and coroom VAD"
 };
 
-#[cfg(all(target_os = "linux", feature = "webrtc-apm"))]
+#[cfg(all(any(target_os = "linux", target_os = "windows"), feature = "webrtc-apm"))]
 #[derive(Clone)]
 pub(crate) struct Apm(std::sync::Arc<webrtc_audio_processing::Processor>);
 
-#[cfg(all(target_os = "linux", feature = "webrtc-apm"))]
+#[cfg(all(any(target_os = "linux", target_os = "windows"), feature = "webrtc-apm"))]
 impl Apm {
     pub(crate) fn new(options: ProcessingOptions) -> Result<Option<Self>, AudioError> {
         use webrtc_audio_processing::config::{
@@ -60,11 +60,11 @@ impl Apm {
     }
 }
 
-#[cfg(not(all(target_os = "linux", feature = "webrtc-apm")))]
+#[cfg(not(all(any(target_os = "linux", target_os = "windows"), feature = "webrtc-apm")))]
 #[derive(Clone)]
 pub(crate) enum Apm {}
 
-#[cfg(not(all(target_os = "linux", feature = "webrtc-apm")))]
+#[cfg(not(all(any(target_os = "linux", target_os = "windows"), feature = "webrtc-apm")))]
 impl Apm {
     pub(crate) fn new(_options: ProcessingOptions) -> Result<Option<Self>, AudioError> {
         Ok(None)

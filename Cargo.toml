@@ -193,3 +193,4 @@ strip = "symbols"
 [patch.crates-io]
 iced_wgpu = { path = "vendor/iced_wgpu" }
 cryoglyph = { path = "vendor/cryoglyph" }
+webrtc-audio-processing-sys = { path = "vendor/webrtc-audio-processing-sys" }

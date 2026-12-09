@@ -7,6 +7,7 @@ Copias de crates de terceros con cambios propios, enlazadas con `[patch.crates-i
 |--------------|--------------------|------------------------------|------------------------------------------|
 | `iced_wgpu/` | `iced_wgpu` 0.14.0 | MIT (`LICENSE`)              | `iced` 0.14 depende de `wgpu` 27; coroom usa `wgpu` 30 |
 | `cryoglyph/` | `cryoglyph` 0.1.0  | MIT o Apache-2.0 o Zlib      | el texto de `iced_wgpu`, también en `wgpu` 27 |
+| `webrtc-audio-processing-sys/` | `webrtc-audio-processing-sys` 2.1.0 | BSD de 3 cláusulas (`COPYING`) | su `build.rs` solo compila en Unix; coroom lo necesita también con MSVC |
 
 ## Por qué hacen falta
 
@@ -38,6 +39,26 @@ código publicado en crates.io):
 - `cryoglyph`: `lru` 0.18.5 (la 0.16 tiene un aviso de RustSec) y sin ejemplos ni benches.
 
 Ningún cambio de comportamiento: los shaders son los mismos.
+
+## webrtc-audio-processing-sys
+
+El procesado de voz (cancelación de eco, control de ganancia, supresión de ruido básica) es el
+módulo de WebRTC en Linux y en Windows. La biblioteca de C++ compila en Windows, pero el `build.rs`
+del crate publicado no: copia las fuentes con `cp`, lanza `ninja` fuera del entorno de Visual Studio
+y renombra símbolos con `nm` y `objcopy`. El parche (`patches/webrtc-audio-processing-sys-msvc.diff`)
+solo cambia el camino de MSVC; en Linux el `build.rs` hace lo mismo que el original:
+
+- copia las fuentes con `fs_extra`;
+- `meson setup --vsenv -Db_vscrt=md`, y `meson compile` y `meson install` en vez de `ninja`;
+- sin prefijo de símbolos (solo se enlaza una versión de la biblioteca) y las bibliotecas estáticas
+  copiadas a `.lib`;
+- el envoltorio y `bindgen` con `WEBRTC_WIN`, `NOMINMAX` y `_USE_MATH_DEFINES`, y `winmm` al enlazar.
+
+Además, en nueve archivos de la biblioteca de C++ los símbolos matemáticos formados por una `H` y
+un número llevan un guion bajo en medio (`sed -E 's/\bH([0-9]{1,2})\b/H_\1/g'`), porque el control
+de privacidad de los commits los confunde con otra cosa. No cambia el comportamiento.
+
+Se quita cuando el crate publicado compile con MSVC.
 
 ## Cuándo se quitan
 

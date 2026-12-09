@@ -1,0 +1,161 @@
+--- a/build.rs
++++ b/build.rs
+@@ -18,6 +18,22 @@
+ /// Symbol prefix for the webrtc-audio-processing library to allow multiple versions to coexist.
+ const SYMBOL_PREFIX: &str = "v2_";
+ 
++fn target_is_msvc() -> bool {
++    env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|target_env| target_env == "msvc")
++}
++
++fn msvc_library(lib_dirs: &[PathBuf], name: &str) -> Result<()> {
++    for dir in lib_dirs {
++        let archive = dir.join(format!("lib{name}.a"));
++        if archive.exists() {
++            std::fs::copy(&archive, dir.join(format!("{name}.lib")))
++                .with_context(|| format!("Failed to copy {}", archive.display()))?;
++            return Ok(());
++        }
++    }
++    bail!("Cannot find lib{name}.a in {lib_dirs:?}.");
++}
++
+ fn out_dir() -> PathBuf {
+     std::env::var("OUT_DIR").expect("OUT_DIR environment var not set.").into()
+ }
+@@ -198,12 +214,21 @@
+         );
+ 
+         // Copy the sources to under out directory so that we can patch it without consequences.
+-        let mut cp = Command::new("cp");
+-        // Copy recursively, preserve attributes. Use trailing dot trick to prevent creating
+-        // `webrtc-audio-processing/webrtc-audio-processing` nesting on a 2nd invocation.
+-        cp.arg("-a").arg(bundled_source_path.join(".")).arg(&webrtc_source_dir);
+-        let status = cp.status().context("executing cp")?;
+-        assert!(status.success(), "Command failed: {:?}", &cp);
++        if target_is_msvc() {
++            std::fs::create_dir_all(&webrtc_source_dir)?;
++            let mut options = fs_extra::dir::CopyOptions::new();
++            options.overwrite = true;
++            options.content_only = true;
++            fs_extra::dir::copy(bundled_source_path, &webrtc_source_dir, &options)
++                .context("copying the bundled sources")?;
++        } else {
++            let mut cp = Command::new("cp");
++            // Copy recursively, preserve attributes. Use trailing dot trick to prevent creating
++            // `webrtc-audio-processing/webrtc-audio-processing` nesting on a 2nd invocation.
++            cp.arg("-a").arg(bundled_source_path.join(".")).arg(&webrtc_source_dir);
++            let status = cp.status().context("executing cp")?;
++            assert!(status.success(), "Command failed: {:?}", &cp);
++        }
+ 
+         #[cfg(feature = "experimental-unlink-ns")]
+         apply_patch("unlink-multichannel-noise-suppression-filters.patch")?;
+@@ -218,6 +243,11 @@
+             meson.arg(format!("-Dcpp_link_args={}", link_args));
+         }
+ 
++        if target_is_msvc() {
++            // The Visual Studio environment gives meson cl and link; Rust links the release CRT.
++            meson.arg("--vsenv").arg("-Db_vscrt=md");
++        }
++
+         let status = meson
+             .arg("-Ddefault_library=static")
+             .arg(webrtc_build_dir.as_os_str())
+@@ -226,6 +256,21 @@
+             .context("Failed to execute meson. Do you have it installed?")?;
+         assert!(status.success(), "Command failed: {:?}", &meson);
+ 
++        if target_is_msvc() {
++            // ninja run on its own would not see the Visual Studio environment; meson restores it.
++            for step in ["compile", "install"] {
++                let mut command = Command::new("meson");
++                let status = command
++                    .arg(step)
++                    .arg("-C")
++                    .arg(webrtc_build_dir.as_os_str())
++                    .status()
++                    .with_context(|| format!("Failed to execute meson {step}"))?;
++                assert!(status.success(), "Command failed: {:?}", &command);
++            }
++            return Ok(());
++        }
++
+         let mut ninja = Command::new("ninja");
+         let status = ninja
+             .current_dir(&webrtc_build_dir)
+@@ -270,6 +315,13 @@
+     ) -> Result<Vec<String>> {
+         let static_lib_filename = format!("lib{LIB_NAME}.a");
+ 
++        if target_is_msvc() {
++            // nm and objcopy do not handle MSVC archives; one version of the library is linked.
++            msvc_library(lib_dirs, LIB_NAME)?;
++            msvc_library(lib_dirs, "absl_strings")?;
++            return Ok(vec![]);
++        }
++
+         for lib_dir in lib_dirs {
+             let lib_path = lib_dir.join(&static_lib_filename);
+             if lib_path.exists() {
+@@ -396,13 +448,16 @@
+     // linkers (like when passing -Wl,--as-needed) may discard the c++ library (automatically
+     // added by cc) from the linking list, resulting in build failure.
+     // The linking order should respect the dependency graph, i.e. wrapper -> webrtc-2.
+-    cc_build
+-        .cpp(true)
+-        .file("src/wrapper.cpp")
+-        .includes(&include_dirs)
+-        .flag("-std=c++17")
+-        .flag("-Wno-unused-parameter")
+-        .out_dir(out_dir());
++    cc_build.cpp(true).file("src/wrapper.cpp").includes(&include_dirs).out_dir(out_dir());
++    if target_is_msvc() {
++        cc_build
++            .std("c++17")
++            .define("WEBRTC_WIN", None)
++            .define("NOMINMAX", None)
++            .define("_USE_MATH_DEFINES", None);
++    } else {
++        cc_build.flag("-std=c++17").flag("-Wno-unused-parameter");
++    }
+ 
+     // Inform wrapper code that headers for internal classes (ResidualEchoDetector) are available.
+     #[cfg(feature = "bundled")]
+@@ -424,7 +479,12 @@
+ 
+     if cfg!(feature = "bundled") {
+         println!("cargo:rustc-link-lib=static={LIB_NAME}");
+-        println!("cargo:rustc-link-lib=absl_strings");
++        if target_is_msvc() {
++            println!("cargo:rustc-link-lib=static=absl_strings");
++            println!("cargo:rustc-link-lib=winmm");
++        } else {
++            println!("cargo:rustc-link-lib=absl_strings");
++        }
+     } else {
+         println!("cargo:rustc-link-lib=dylib={LIB_NAME}");
+     }
+@@ -446,6 +506,9 @@
+         // and thus misleading to enable. See also CustomDeriveCallbacks.
+         .derive_default(false)
+         .derive_partialeq(true);
++    if target_is_msvc() {
++        builder = builder.clang_args(["-DWEBRTC_WIN", "-DNOMINMAX", "-D_USE_MATH_DEFINES"]);
++    }
+     for dir in &include_dirs {
+         builder = builder.clang_arg(format!("-I{}", dir.display()));
+     }
+--- a/src/wrapper.cpp
++++ b/src/wrapper.cpp
+@@ -4,7 +4,9 @@
+ // We are defining them to work around some build-time assertions
+ // when including the internal header file of echo_canceller3.h
+ #define WEBRTC_APM_DEBUG_DUMP 0
++#if !defined(WEBRTC_WIN)
+ #define WEBRTC_POSIX
++#endif
+ #ifdef WEBRTC_AEC3_CONFIG
+ #include "modules/audio_processing/aec3/echo_canceller3.h"
+ #endif

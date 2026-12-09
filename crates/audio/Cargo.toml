@@ -30,6 +30,7 @@ webrtc-audio-processing = { workspace = true, optional = true, features = ["bund
 
 [target.'cfg(target_os = "windows")'.dependencies]
 wasapi = { workspace = true, optional = true }
+webrtc-audio-processing = { workspace = true, optional = true, features = ["bundled"] }
 windows = { workspace = true, optional = true, features = [
     "Win32_Foundation",
     "Win32_Media_Audio",
