@@ -49,10 +49,12 @@ y renombra símbolos con `nm` y `objcopy`. El parche (`patches/webrtc-audio-proc
 solo cambia el camino de MSVC; en Linux el `build.rs` hace lo mismo que el original:
 
 - copia las fuentes con `fs_extra`;
-- `meson setup --vsenv -Db_vscrt=md`, y `meson compile` y `meson install` en vez de `ninja`;
+- `meson setup --vsenv -Db_vscrt=md -Dcpp_std=c++20` (MSVC no acepta inicializadores designados
+  antes de C++20; GCC y Clang sí), y `meson compile` y `meson install` en vez de `ninja`;
 - sin prefijo de símbolos (solo se enlaza una versión de la biblioteca) y las bibliotecas estáticas
   copiadas a `.lib`;
-- el envoltorio y `bindgen` con `WEBRTC_WIN`, `NOMINMAX` y `_USE_MATH_DEFINES`, y `winmm` al enlazar.
+- el envoltorio en C++20, y él y `bindgen` con `WEBRTC_WIN`, `NOMINMAX` y `_USE_MATH_DEFINES`, y
+  `winmm` al enlazar.
 
 Además, en nueve archivos de la biblioteca de C++ los símbolos matemáticos formados por una `H` y
 un número llevan un guion bajo en medio (`sed -E 's/\bH([0-9]{1,2})\b/H_\1/g'`), porque el control

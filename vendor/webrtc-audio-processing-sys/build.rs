@@ -245,7 +245,8 @@ mod webrtc {
 
         if target_is_msvc() {
             // The Visual Studio environment gives meson cl and link; Rust links the release CRT.
-            meson.arg("--vsenv").arg("-Db_vscrt=md");
+            // MSVC rejects designated initializers before C++20 (GCC and Clang accept them).
+            meson.arg("--vsenv").arg("-Db_vscrt=md").arg("-Dcpp_std=c++20");
         }
 
         let status = meson
@@ -451,7 +452,7 @@ fn main() -> Result<()> {
     cc_build.cpp(true).file("src/wrapper.cpp").includes(&include_dirs).out_dir(out_dir());
     if target_is_msvc() {
         cc_build
-            .std("c++17")
+            .std("c++20")
             .define("WEBRTC_WIN", None)
             .define("NOMINMAX", None)
             .define("_USE_MATH_DEFINES", None);
