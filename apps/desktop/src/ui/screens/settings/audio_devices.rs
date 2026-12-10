@@ -11,6 +11,7 @@ pub(super) fn mic_test(app: &App) -> MicTest {
         speaker: audio.speaker.clone(),
         hear: app.settings_page.mic_test_hear && !room_open(app),
         gain: voice_gain(audio.mic_volume),
+        noise: audio.noise_quality.processing(),
     }
 }
 

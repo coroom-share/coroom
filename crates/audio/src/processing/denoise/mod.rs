@@ -1,4 +1,6 @@
 #[cfg(feature = "noise-model")]
+mod backend;
+#[cfg(feature = "noise-model")]
 mod engine;
 #[cfg(feature = "noise-model")]
 mod model;
@@ -6,6 +8,8 @@ mod model;
 mod stft;
 #[cfg(not(feature = "noise-model"))]
 mod stub;
+#[cfg(all(test, feature = "noise-model"))]
+mod signals;
 #[cfg(all(test, feature = "noise-model"))]
 mod tests;
 

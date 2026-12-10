@@ -2,6 +2,18 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.3.0
+
+Noise suppression costs far less processor, and the microphone test sounds as in a room.
+
+- Standard and Advanced run the same models in int8 with `coroom-denoise`, our own runtime, on
+  processors with AVX2 (most from the last ten years), using AVX-VNNI or AVX-512 where there are:
+  Standard uses about a quarter of the processor it did and Advanced about what Standard used. The
+  quality you choose is always the one used, with the same delay; processors without AVX2 keep the
+  previous engine.
+- The microphone test in Settings → Audio applies the same processing as a room, with the chosen
+  noise suppression, and a quality change is heard at once.
+
 ## 1.2.0
 
 Typing and the voices around you no longer reach the room.

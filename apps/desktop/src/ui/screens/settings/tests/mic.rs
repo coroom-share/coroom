@@ -175,3 +175,15 @@ fn the_noise_quality_reaches_an_open_room_at_once() {
     );
     assert_eq!(app.settings.audio.noise_quality, NoiseQuality::Advanced);
 }
+
+#[test]
+fn the_mic_test_sounds_with_the_chosen_noise_quality() {
+    use coroom_session::audio::processing::NoiseQuality as Processing;
+
+    let mut app = open(SettingsPage::Audio);
+    let effects = app.update(Message::Settings(Msg::MicTest(true)));
+    assert_eq!(started(&effects).noise, Processing::Standard);
+    let advanced = choice(NoiseQuality::Advanced, "Avanzada");
+    let effects = app.update(Message::Settings(Msg::NoiseQuality(advanced)));
+    assert_eq!(started(&effects).noise, Processing::Advanced, "{effects:?}");
+}

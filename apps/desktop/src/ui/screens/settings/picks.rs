@@ -121,6 +121,9 @@ pub(super) fn set_noise_quality(app: &mut App, quality: NoiseQuality) -> Vec<Eff
             quality: quality.processing(),
         });
     }
+    if app.settings_page.mic_test.is_some() {
+        effects.push(start_mic_test(app));
+    }
     effects
 }
 

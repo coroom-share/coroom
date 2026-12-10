@@ -1233,7 +1233,7 @@ dependencies = [
 
 [[package]]
 name = "coroom"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "ashpd",
  "clap",
@@ -1272,7 +1272,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-android"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "coroom-session",
  "coroom-transport",
@@ -1290,9 +1290,10 @@ dependencies = [
 
 [[package]]
 name = "coroom-audio"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "bytemuck",
+ "coroom-denoise",
  "coroom-testkit",
  "libc",
  "ndk",
@@ -1312,7 +1313,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-capture"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "ashpd",
  "coroom-proto",
@@ -1326,7 +1327,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-codec"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "ash",
  "coroom-proto",
@@ -1344,7 +1345,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-crypto"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -1366,8 +1367,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "coroom-denoise"
+version = "0.1.0"
+source = "git+https://github.com/coroom-share/coroom-denoise?rev=e5a0eb4eb4db63c9b720d8004f718ad108da6339#e5a0eb4eb4db63c9b720d8004f718ad108da6339"
+
+[[package]]
 name = "coroom-input"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "ashpd",
  "coroom-crypto",
@@ -1390,7 +1396,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-proto"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "postcard",
  "proptest",
@@ -1400,7 +1406,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-render"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "ash",
  "bytemuck",
@@ -1410,7 +1416,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-server"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "argon2",
  "bytes",
@@ -1443,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-session"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "bytes",
  "coroom-audio",
@@ -1464,11 +1470,11 @@ dependencies = [
 
 [[package]]
 name = "coroom-testkit"
-version = "1.2.0"
+version = "1.3.0"
 
 [[package]]
 name = "coroom-transport"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "aws-lc-rs",
  "bytes",
@@ -1503,7 +1509,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-ui"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "iced_core",
  "iced_widget",
@@ -1511,7 +1517,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-vhci-attach"
-version = "1.2.0"
+version = "1.3.0"
 dependencies = [
  "rustix 1.1.6",
 ]

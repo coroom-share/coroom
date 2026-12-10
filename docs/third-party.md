@@ -29,7 +29,12 @@ dependencies and their licenses are checked by `cargo deny` (`deny.toml`).
   statically linked by `webrtc-audio-processing`, whose build script for Windows is patched in
   [`vendor/`](../vendor/README.md)): BSD-3-Clause, with **abseil-cpp** (Apache-2.0).
 - **FastEnhancer** (the M and L noise suppression models of the `onnx-48khz-v1` release, embedded
-  unchanged): MIT ([`FASTENHANCER-MIT.txt`](../apps/desktop/assets/licenses/FASTENHANCER-MIT.txt)).
-  They run with **tract** (`tract-onnx`, pure Rust): Apache-2.0 or MIT.
+  unchanged in `coroom-denoise`): MIT
+  ([`FASTENHANCER-MIT.txt`](../apps/desktop/assets/licenses/FASTENHANCER-MIT.txt)).
+- **coroom-denoise** (the int8 runtime of those models, a Rust port of **faster-enhancer.c** with
+  its own SIMD paths): MIT
+  ([`COROOM-DENOISE-MIT.txt`](../apps/desktop/assets/licenses/COROOM-DENOISE-MIT.txt)). Where the
+  processor lacks AVX2, FMA and F16C the models run with **tract** (`tract-onnx`, pure Rust):
+  Apache-2.0 or MIT.
 - **Project Fluent** (`fluent-bundle`, `fluent-syntax` and `unic-langid`, the text catalogs):
   Apache-2.0 or MIT.

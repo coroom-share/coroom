@@ -1,7 +1,6 @@
 use std::collections::VecDeque;
 
-use super::model::{ADVANCED, Model, STANDARD};
-use super::stft::{BINS, Stft};
+use super::backend::Backend;
 use crate::processing::NoiseQuality;
 use crate::{AudioError, SAMPLES_PER_CHANNEL};
 
@@ -18,36 +17,32 @@ pub(super) const fn priming(hop: usize) -> usize {
 }
 
 pub(super) struct Frames {
-    stft: Stft,
     hop: usize,
     pending: Vec<f32>,
     ready: VecDeque<f32>,
-    spectrum: Vec<f32>,
+    output: Vec<f32>,
 }
 
 impl Frames {
     pub(super) fn new(hop: usize) -> Self {
         Self {
-            stft: Stft::new(hop),
             hop,
             pending: Vec::with_capacity(SAMPLES_PER_CHANNEL + hop),
             ready: std::iter::repeat_n(0.0, priming(hop)).collect(),
-            spectrum: vec![0.0; BINS * 2],
+            output: vec![0.0; hop],
         }
     }
 
     pub(super) fn process<E>(
         &mut self,
         frame: &mut [f32],
-        mut enhance: impl FnMut(&mut [f32]) -> Result<(), E>,
+        mut enhance: impl FnMut(&[f32], &mut [f32]) -> Result<(), E>,
     ) -> Result<(), E> {
         self.pending.extend_from_slice(frame);
         let mut start = 0;
         while self.pending.len() - start >= self.hop {
-            self.stft
-                .analyze(&self.pending[start..start + self.hop], &mut self.spectrum);
-            enhance(&mut self.spectrum)?;
-            self.stft.synthesize(&self.spectrum, &mut self.ready);
+            enhance(&self.pending[start..start + self.hop], &mut self.output)?;
+            self.ready.extend(&self.output);
             start += self.hop;
         }
         self.pending.drain(..start);
@@ -60,31 +55,34 @@ impl Frames {
 
 pub(in crate::processing) struct Denoiser {
     frames: Frames,
-    model: Model,
+    backend: Backend,
 }
 
 impl Denoiser {
     pub(in crate::processing) fn new(quality: NoiseQuality) -> Result<Option<Self>, AudioError> {
-        let (bytes, hop) = match quality {
-            NoiseQuality::Basic => return Ok(None),
-            NoiseQuality::Standard => (STANDARD, STANDARD_HOP),
-            NoiseQuality::Advanced => (ADVANCED, ADVANCED_HOP),
+        Self::with(quality, Backend::load)
+    }
+
+    pub(super) fn with(
+        quality: NoiseQuality,
+        load: impl FnOnce(NoiseQuality) -> Result<Option<Backend>, AudioError>,
+    ) -> Result<Option<Self>, AudioError> {
+        let Some(backend) = load(quality)? else {
+            return Ok(None);
         };
-        let model = Model::load(bytes).map_err(failed)?;
         Ok(Some(Self {
-            frames: Frames::new(hop),
-            model,
+            frames: Frames::new(backend.hop()),
+            backend,
         }))
     }
 
-    pub(in crate::processing) fn process(&mut self, frame: &mut [f32]) -> Result<(), AudioError> {
-        let model = &mut self.model;
-        self.frames
-            .process(frame, |spectrum| model.run(spectrum))
-            .map_err(failed)
+    pub(in crate::processing) fn engine(&self) -> &'static str {
+        self.backend.name()
     }
-}
 
-fn failed(err: impl std::fmt::Display) -> AudioError {
-    AudioError::Backend(format!("noise suppression model: {err}"))
+    pub(in crate::processing) fn process(&mut self, frame: &mut [f32]) -> Result<(), AudioError> {
+        let backend = &mut self.backend;
+        self.frames
+            .process(frame, |input, output| backend.run(input, output))
+    }
 }

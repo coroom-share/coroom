@@ -51,8 +51,8 @@ backend modules (`pipewire`, `wasapi`, `aaudio`, which carry their own `#![cfg(t
 - `bundled-opus`: libopus bundled in the crate and built with CMake (without it, the system one).
 - `webrtc-apm`: WebRTC voice processing (Linux and Windows: its build uses meson and ninja, plus
   `nm` and `objcopy` on Linux and Visual Studio on Windows).
-- `noise-model`: the FastEnhancer noise suppression models (`tract-onnx` and `realfft`, about
-  7 MB of embedded models). On Android it only runs when the device has no noise suppression of
+- `noise-model`: the FastEnhancer noise suppression models (`coroom-denoise`, `tract-onnx` and
+  `realfft`, about 7 MB of embedded models). On Android it only runs when the device has no noise suppression of
   its own (`ProcessingOptions::without_platform`).
 - `aaudio`: AAudio on Android (the guest), not a default feature: the Android app builds with
   `--no-default-features --features bundled-opus,aaudio` (libopus with CMake and the NDK

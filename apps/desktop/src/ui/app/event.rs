@@ -110,6 +110,7 @@ pub struct MicTest {
     pub speaker: Option<String>,
     pub hear: bool,
     pub gain: f32,
+    pub noise: coroom_session::audio::processing::NoiseQuality,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

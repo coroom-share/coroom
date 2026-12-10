@@ -11,7 +11,7 @@ impl std::fmt::Debug for NoiseStage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("NoiseStage")
             .field("quality", &self.quality)
-            .field("model", &self.denoiser.is_some())
+            .field("engine", &self.denoiser.as_ref().map(Denoiser::engine))
             .finish()
     }
 }

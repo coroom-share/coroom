@@ -23,7 +23,8 @@ Continues `settings-screen.md`.
 ## audio and voice
 
 - `room_open(app)`: a room is open (sharing or as guest).
-- `mic_test(app)`: the microphone test with what is chosen now. With a room open one does not hear
+- `mic_test(app)`: the microphone test with what is chosen now (devices, volume and noise
+  quality, so it sounds as in a room). With a room open one does not hear
   oneself: what plays through the output would come back through the room's microphone, and echo
   cancellation does not know it (the others would hear echo). `start_mic_test(app)`: starts (or
   updates) the test with what is chosen now and notes whether one hears oneself.
@@ -53,7 +54,7 @@ Continues `settings-screen.md`.
   `METER_GIRTH` (8): thickness of the level and progress bars.
 - `voice_options(app)` (`view/voice.rs`): the rest of "Your voice": noise suppression, always on,
   as one picker (Basic, Standard, Advanced; the help says that Standard and Advanced also remove
-  typing and nearby voices, what delay they add, that Advanced uses much more processor and that
+  typing and nearby voices, what delay they add, that Advanced uses more processor and that
   echo cancellation is always on), applied at once, also with a room open; push to talk; sharing
   the microphone. `noise_quality_label(quality)`: the word of each quality.
 
@@ -174,7 +175,7 @@ All under `apps/desktop/src/ui/screens/settings/`. `mod.rs` holds the shared imp
 
 All unit tests (they use private items): `settings/tests/saving.rs` (forgetting the share permission
 clears the tokens file; every change is saved after a delay), `tests/mic.rs` (the microphone test
-follows the volume and never hears itself in a room; its failures are explained; a device that does
+follows the volume and the noise quality and never hears itself in a room; its failures are explained; a device that does
 not open in the room is reverted and explained; audio issues in the room are explained),
 `tests/tones.rs` (notification tones are chosen, picked and tested; a picked tone is not read on the
 interface thread; every notification offers every tone), `tests/pages.rs` (actions ask for what they

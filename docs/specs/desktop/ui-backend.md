@@ -115,9 +115,13 @@ waits for the sessions (`SHUTDOWN_WAIT`) and returns the guest's summary and rea
 ## microphone test (`mic`)
 
 `mic_level`: a frame's RMS on a −60 dBFS (0) to 0 dBFS (1) scale, the one desktop voice meters
-use. `run_mic_test` reads the microphone with the own volume (read on every frame, so the slider
-changes it live), reports the level every `MIC_LEVEL_PERIOD` (50 ms) and, if asked, plays it on the
-output, until stopped or failing. A new request with the same devices only changes the volume.
+use. `run_mic_test` reads the microphone, processes it as a room does (a `VoiceProcessor` with the
+chosen noise quality, gain control and no echo cancellation, without what the system already
+applies) and then applies the own volume (read on every frame, so the slider changes it live),
+reports the level every `MIC_LEVEL_PERIOD` (50 ms) and, if asked, plays it on the output, until
+stopped or failing. A new request with the same devices only changes the volume and the noise
+quality: `load_mic_test_noise` loads the new `NoiseStage` off the audio thread and the test adopts
+it if it is still the one asked for.
 
 ## public helpers
 

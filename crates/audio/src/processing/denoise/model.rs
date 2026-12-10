@@ -5,10 +5,6 @@ use tract_onnx::tract_hir::internal::DimLike;
 
 use super::stft::BINS;
 
-pub(super) const STANDARD: &[u8] = include_bytes!("../../../models/fastenhancer_m.onnx");
-
-pub(super) const ADVANCED: &[u8] = include_bytes!("../../../models/fastenhancer_l.onnx");
-
 pub(super) struct Model {
     plan: Arc<TypedRunnableModel>,
     caches: Vec<Tensor>,

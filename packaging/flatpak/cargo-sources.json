@@ -1,5 +1,11 @@
 [
     {
+        "type": "git",
+        "url": "https://github.com/coroom-share/coroom-denoise",
+        "commit": "e5a0eb4eb4db63c9b720d8004f718ad108da6339",
+        "dest": "flatpak-cargo/git/coroom-denoise-e5a0eb4"
+    },
+    {
         "type": "archive",
         "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/ab_glyph/ab_glyph-0.2.32.crate",
@@ -1635,6 +1641,24 @@
         "type": "inline",
         "contents": "{\"package\": \"77745e017f5edba1a9c1d854f6f3a52dac8a12dd5af5d2f54aecf61e43d80d30\", \"files\": {}}",
         "dest": "cargo/vendor/core_maths-0.1.1",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "shell",
+        "commands": [
+            "cp -r --reflink=auto \"flatpak-cargo/git/coroom-denoise-e5a0eb4/.\" \"cargo/vendor/coroom-denoise\""
+        ]
+    },
+    {
+        "type": "inline",
+        "contents": "[package]\nname = \"coroom-denoise\"\nversion = \"0.1.0\"\nedition = \"2024\"\nlicense = \"MIT\"\ndescription = \"Pure Rust int8 runtime for the FastEnhancer Medium and Large speech enhancement models at 48 kHz\"\nrepository = \"https://github.com/coroom-share/coroom-denoise\"\npublish = false\ninclude = [\"src/**\", \"models/**\", \"LICENSE\", \"NOTICE\", \"README.md\"]\n\n[lib]\nname = \"coroom_denoise\"\npath = \"src/lib.rs\"\n\n[[bin]]\nname = \"coroom-denoise-run\"\npath = \"src/bin/coroom-denoise-run.rs\"\n\n[features]\nreference = []\n\n[dev-dependencies]\nsha2 = \"=0.11.0\"\n\n[profile.release]\nopt-level = 3\ncodegen-units = 1\nlto = \"fat\"\npanic = \"abort\"\ndebug = false\n\n[profile.test]\nopt-level = 3\n",
+        "dest": "cargo/vendor/coroom-denoise",
+        "dest-filename": "Cargo.toml"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": null, \"files\": {}}",
+        "dest": "cargo/vendor/coroom-denoise",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -11038,7 +11062,7 @@
     },
     {
         "type": "inline",
-        "contents": "[source.vendored-sources]\ndirectory = \"cargo/vendor\"\n\n[source.crates-io]\nreplace-with = \"vendored-sources\"\n",
+        "contents": "[source.vendored-sources]\ndirectory = \"cargo/vendor\"\n\n[source.crates-io]\nreplace-with = \"vendored-sources\"\n\n[source.\"https://github.com/coroom-share/coroom-denoise\"]\ngit = \"https://github.com/coroom-share/coroom-denoise\"\nreplace-with = \"vendored-sources\"\nrev = \"e5a0eb4eb4db63c9b720d8004f718ad108da6339\"\n",
         "dest": "cargo",
         "dest-filename": "config"
     }

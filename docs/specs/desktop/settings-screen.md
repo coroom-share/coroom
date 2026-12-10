@@ -50,9 +50,10 @@ Every change saves itself shortly after (`App::settings_changed`).
   ask the router to open the port; local port; view a known peer's safety number; audio output;
   microphone; as host, share the microphone with the room; as guest, push to talk (`false`: open
   microphone); the noise suppression quality (with a room open it reaches the voice at once,
-  `Effect::SetNoiseQuality`); guests join muted; a notice's tone chosen in its picker
-  (it plays to be heard); the file picker came back for a notice (a file already checked by
-  `sound::pick_checked` in the picker task, nothing when cancelled, or the reason in words); hear a
+  `Effect::SetNoiseQuality`, and it reaches a running microphone test); guests join muted; a
+  notice's tone chosen in its picker (it plays to be heard); the file picker came back for a
+  notice (a file already checked by `sound::pick_checked` in the picker task, nothing when
+  cancelled, or the reason in words); hear a
   notice's tone ("Test"); notices volume (percent) while dragging and on release (one plays to be
   heard); interface sounds volume while dragging and on release ("Confirm" plays); hear an interface
   sound; forget the portal's screen permission (the system dialog will show again); desktop

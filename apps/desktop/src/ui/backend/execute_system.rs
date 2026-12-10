@@ -71,6 +71,10 @@ impl Backend {
                     && running.same_devices(request)
                 {
                     running.set_gain(request.gain);
+                    if running.set_noise(request.noise) {
+                        let (running, quality) = (Arc::clone(running), request.noise);
+                        self.spawn("noise", move |_| load_mic_test_noise(&running, quality));
+                    }
                     return;
                 }
                 if let Some(running) = self.mic_test.take() {

@@ -61,8 +61,10 @@ root `Cargo.toml`; the rules for adding one are in [`CONTRIBUTING.md`](../../CON
   libxkbcommon (and the Flatpak Platform's).
 - Audio: `opusic-c` (libopus 1.6.1 bundled and built with CMake, no bindgen; DRED with its weights
   in the source, no downloads), `webrtc-audio-processing` (WebRTC 2.1 processing built with meson
-  and ninja; on Windows with MSVC from the patched copy in `vendor/`), `tract-onnx` and `realfft`
-  (the FastEnhancer noise model, pure Rust; the models are embedded, nothing is downloaded) and
+  and ninja; on Windows with MSVC from the patched copy in `vendor/`), `coroom-denoise` (the
+  FastEnhancer noise models and their int8 runtime, pure Rust, pinned by commit), `tract-onnx` and
+  `realfft` (the same models in fp32 where the processor lacks AVX2; everything is embedded,
+  nothing is downloaded) and
   `wasapi` (with per-process loopback).
 
 ## Texts, settings and images

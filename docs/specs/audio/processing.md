@@ -12,7 +12,7 @@ detection, on 10 ms mono frames.
   `RenderFeed`). The crate takes a vector of one pointer per frame (8 bytes): the only allocation
   on the path. See `platform::apm`.
 - **Noise model** (feature `noise-model`, every platform): with noise suppression on and quality
-  Standard or Advanced, FastEnhancer (M or L, embedded in the binary, run with `tract`) replaces the
+  Standard or Advanced, FastEnhancer (M or L, embedded in the binary, see `processing::denoise`) replaces the
   WebRTC NS: it also removes typing and voices in the background. Chain: high-pass filter and AEC
   (one WebRTC module) → model → AGC2 (a second module, so the gain is measured on the clean voice)
   → VAD. See `processing::denoise`.
@@ -43,7 +43,7 @@ M adds 18 ms and keeps more of the voice.
 
 - `NoiseQuality::{Basic, Standard, Advanced}` (Standard by default; `ALL` in that order): Basic is
   the WebRTC NS (no added delay), Standard FastEnhancer M (18 ms) and Advanced FastEnhancer L
-  (21 ms, about three times the processor of M).
+  (21 ms, two to three times the processor of M).
 - `ProcessingOptions { noise_suppression, noise_quality, gain_control, echo_cancellation }` (all
   `true` and Standard by default; echo cancellation only with the WebRTC module). `NONE`: no
   processing (only VAD), for synthetic test sources. `is_none()`: no noise suppression, gain or
@@ -117,26 +117,35 @@ it), clamped to `[-90, VAD_MAX_FLOOR_DBFS]`; it starts at −90.
 
 ## processing::denoise
 
-FastEnhancer (48 kHz, MIT, `aask1357/fastenhancer`, release `onnx-48khz-v1`, the `_spec` models:
-the spectrum goes in and out, the STFT is ours), run with `tract-onnx` in pure Rust: nothing is
-downloaded and nothing leaves the computer. Without the feature `noise-model`, `Denoiser` is an
+FastEnhancer (48 kHz, MIT, `aask1357/fastenhancer`, release `onnx-48khz-v1`), embedded in the
+crate `coroom-denoise` (`coroom-share/coroom-denoise`, MIT, pinned by commit), which also runs it in
+int8: nothing is downloaded and nothing leaves the computer. The chosen quality is always the one
+used; only the engine changes, never the delay or the model. Without the feature `noise-model`, `Denoiser` is an
 uninhabited type and `Denoiser::new` returns `Ok(None)`. `ENABLED`: whether the binary has it.
 
-- `model`: `STANDARD` (`models/fastenhancer_m.onnx`, 2.1 MB) and `MAXIMUM`
-  (`models/fastenhancer_l.onnx`, 4.6 MB) embedded with `include_bytes!`; a test checks their
-  sha256 against the published files. `Model::load(bytes)` optimizes the graph and starts the
+- `backend`: `Backend::load(quality)`: `None` for Basic; the int8 runtime of `coroom-denoise`
+  (`Enhancer::bundled`, the best of AVX-512 VNNI, AVX-VNNI and AVX2 with FMA and F16C) or, when the
+  processor has none of them (`Unsupported`), `Backend::tract`: the same model in fp32 with the STFT
+  below. `hop()`, `name()` (the int8 tier or `tract`) and `run(input, output)` on one hop of time
+  samples.
+- `model`: the `_spec` models (`Variant::model()` of `coroom-denoise`: the spectrum goes in and
+  out, the STFT is ours) run with `tract-onnx`; a test checks their sha256 against the published
+  files. `Model::load(bytes)` optimizes the graph and starts the
   recurrent caches at zero; `run(spectrum)` enhances one spectrum in place (513 bins as re, im) and
   keeps the caches for the next.
 - `stft`: `FFT` 1024, `BINS` 513, periodic Hann window. `Stft::analyze` windows the last 1024
   samples (no centring); `synthesize` does the inverse FFT, windows again, adds the overlap and
   divides each output hop by the sum of the squared windows that cover it, so without a model the
-  output is the input delayed by `FFT − hop`.
-- `engine`: `STANDARD_HOP` 320 (M) and `MAXIMUM_HOP` 200 (L). `Frames` cuts the 480-sample frames
+  output is the input delayed by `FFT − hop`; the int8 runtime has the same delay.
+- `engine`: `STANDARD_HOP` 320 (M) and `ADVANCED_HOP` 200 (L). `Frames` cuts the 480-sample frames
   into hops and joins the output again; it starts with `priming(hop)` samples of silence (the hop
   minus the greatest common divisor of 480 and the hop: 160) so that every 10 ms frame always has a
   whole output. Total delay: `FFT − hop + priming` = 864 samples (18 ms) with M and 984 (20.5 ms)
-  with L. `Denoiser::new(quality)`: `None` for Basic; `process(frame)` in place.
-- Tests (synthetic signals only, no recorded voices): the models are the published ones; the
-  framing alone returns the input after the stated delay; both models lower hiss and typing by more
-  than 20 dB and keep a synthetic voice within 3 dB; over a voice with typing the output is closer
-  to the voice; silence stays silent; M processes faster than real time (`timing_assert!`).
+  with L. `Denoiser::new(quality)`: `None` for Basic; `engine()` (the backend's name);
+  `process(frame)` in place.
+- Tests (synthetic signals only, no recorded voices, in `signals`): the models are the published
+  ones; the framing alone returns the input after the stated delay; with both engines and both
+  models hiss and typing drop by more than 20 dB and a synthetic voice stays within 3 dB; over a
+  voice with typing the output comes out aligned with the stated delay and closer to the voice;
+  silence stays silent and Basic loads no model; the int8 engine is chosen exactly where the
+  processor supports it; every model processes faster than real time (`timing_assert!`).

@@ -1,4 +1,3 @@
-use std::collections::VecDeque;
 use std::sync::Arc;
 
 use realfft::num_complex::Complex;
@@ -47,6 +46,10 @@ impl Stft {
         }
     }
 
+    pub(super) fn hop(&self) -> usize {
+        self.hop
+    }
+
     pub(super) fn analyze(&mut self, input: &[f32], spectrum: &mut [f32]) {
         self.history.copy_within(self.hop.., 0);
         self.history[FFT - self.hop..].copy_from_slice(input);
@@ -59,7 +62,7 @@ impl Stft {
         }
     }
 
-    pub(super) fn synthesize(&mut self, spectrum: &[f32], output: &mut VecDeque<f32>) {
+    pub(super) fn synthesize(&mut self, spectrum: &[f32], output: &mut [f32]) {
         for (bin, pair) in self.bins.iter_mut().zip(spectrum.as_chunks::<2>().0) {
             *bin = Complex::new(pair[0], pair[1]);
         }
@@ -69,12 +72,9 @@ impl Stft {
         for ((sum, time), window) in self.overlap.iter_mut().zip(&self.time).zip(&self.window) {
             *sum += time / FFT as f32 * window;
         }
-        output.extend(
-            self.overlap
-                .iter()
-                .zip(&self.envelope)
-                .map(|(sum, weight)| sum / weight),
-        );
+        for ((out, sum), weight) in output.iter_mut().zip(&self.overlap).zip(&self.envelope) {
+            *out = sum / weight;
+        }
         self.overlap.copy_within(self.hop.., 0);
         self.overlap[FFT - self.hop..].fill(0.0);
     }

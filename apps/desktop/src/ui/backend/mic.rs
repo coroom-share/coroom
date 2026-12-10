@@ -1,4 +1,7 @@
 use super::*;
+use coroom_session::audio::processing::{
+    NoiseQuality, NoiseStage, ProcessingOptions, VoiceProcessor,
+};
 
 pub(crate) struct RunningMicTest {
     pub(crate) mic: Option<String>,
@@ -6,6 +9,8 @@ pub(crate) struct RunningMicTest {
     pub(crate) hear: bool,
     pub(crate) stop: AtomicBool,
     pub(crate) gain: std::sync::atomic::AtomicU32,
+    noise: Mutex<NoiseQuality>,
+    stage: Mutex<Option<NoiseStage>>,
 }
 
 impl RunningMicTest {
@@ -16,6 +21,8 @@ impl RunningMicTest {
             hear: request.hear,
             stop: AtomicBool::new(false),
             gain: std::sync::atomic::AtomicU32::new(1.0f32.to_bits()),
+            noise: Mutex::new(request.noise),
+            stage: Mutex::new(None),
         };
         test.set_gain(request.gain);
         test
@@ -38,6 +45,55 @@ impl RunningMicTest {
 
     fn gain(&self) -> f32 {
         f32::from_bits(self.gain.load(Ordering::Acquire))
+    }
+
+    pub(crate) fn set_noise(&self, quality: NoiseQuality) -> bool {
+        let mut noise = lock(&self.noise);
+        let changed = *noise != quality;
+        *noise = quality;
+        changed
+    }
+
+    pub(crate) fn offer(&self, stage: NoiseStage) {
+        *lock(&self.stage) = Some(stage);
+    }
+
+    fn new_stage(&self) -> Option<NoiseStage> {
+        let stage = lock(&self.stage).take()?;
+        (stage.quality() == *lock(&self.noise)).then_some(stage)
+    }
+}
+
+pub(crate) fn load_mic_test_noise(running: &RunningMicTest, quality: NoiseQuality) {
+    match NoiseStage::load(quality) {
+        Ok(stage) => running.offer(stage),
+        Err(err) => tracing::warn!(error = %err, ?quality, "mic test noise suppression not changed"),
+    }
+}
+
+fn mic_test_processor(
+    request: &MicTest,
+    mic: &dyn coroom_session::audio::AudioSource,
+) -> Option<VoiceProcessor> {
+    let options = ProcessingOptions {
+        noise_quality: request.noise,
+        echo_cancellation: false,
+        ..ProcessingOptions::default()
+    };
+    VoiceProcessor::new(options.without_platform(mic.platform_processing()))
+        .inspect_err(|err| tracing::warn!(error = %err, "mic test without voice processing"))
+        .ok()
+}
+
+fn process_mic_test(processor: Option<&mut VoiceProcessor>, frame: &mut [i16]) {
+    use coroom_session::audio::SAMPLES_PER_CHANNEL;
+    let Some(processor) = processor else {
+        return;
+    };
+    for chunk in frame.as_chunks_mut::<{ SAMPLES_PER_CHANNEL }>().0 {
+        if let Err(err) = processor.process(chunk) {
+            tracing::debug!(error = %err, "mic test voice processing");
+        }
     }
 }
 
@@ -72,6 +128,7 @@ pub(crate) fn run_mic_test(request: &MicTest, running: &RunningMicTest, notify: 
     if let Err(err) = mic.start(&AudioConfig::voice()) {
         return fail(MicTestError::Mic(err));
     }
+    let mut processor = mic_test_processor(request, &*mic);
     let mut speaker = None;
     if request.hear {
         let config = AudioConfig {
@@ -97,6 +154,12 @@ pub(crate) fn run_mic_test(request: &MicTest, running: &RunningMicTest, notify: 
             fail(MicTestError::Mic(err));
             break;
         }
+        if let (Some(processor), Some(stage)) = (processor.as_mut(), running.new_stage())
+            && let Err(err) = processor.set_noise(stage)
+        {
+            tracing::warn!(error = %err, "mic test noise suppression not changed");
+        }
+        process_mic_test(processor.as_mut(), &mut frame);
         let gain = running.gain();
         if gain != 1.0 {
             for sample in &mut frame {
