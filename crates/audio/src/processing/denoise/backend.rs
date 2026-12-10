@@ -8,11 +8,13 @@ use crate::processing::NoiseQuality;
 
 pub(super) enum Backend {
     Int8(Box<Enhancer>),
-    Tract {
-        stft: Stft,
-        spectrum: Vec<f32>,
-        model: Model,
-    },
+    Tract(Box<Tract>),
+}
+
+pub(super) struct Tract {
+    stft: Stft,
+    spectrum: Vec<f32>,
+    model: Model,
 }
 
 fn variant(quality: NoiseQuality) -> Option<(Variant, usize)> {
@@ -39,38 +41,34 @@ impl Backend {
         let Some((model, hop)) = variant(quality) else {
             return Ok(None);
         };
-        Ok(Some(Self::Tract {
+        Ok(Some(Self::Tract(Box::new(Tract {
             stft: Stft::new(hop),
             spectrum: vec![0.0; BINS * 2],
             model: Model::load(model.model()).map_err(failed)?,
-        }))
+        }))))
     }
 
     pub(super) fn hop(&self) -> usize {
         match self {
             Self::Int8(enhancer) => enhancer.frame_size(),
-            Self::Tract { stft, .. } => stft.hop(),
+            Self::Tract(tract) => tract.stft.hop(),
         }
     }
 
     pub(super) fn name(&self) -> &'static str {
         match self {
             Self::Int8(enhancer) => enhancer.tier().name(),
-            Self::Tract { .. } => "tract",
+            Self::Tract(_) => "tract",
         }
     }
 
     pub(super) fn run(&mut self, input: &[f32], output: &mut [f32]) -> Result<(), AudioError> {
         match self {
             Self::Int8(enhancer) => enhancer.process(input, output),
-            Self::Tract {
-                stft,
-                spectrum,
-                model,
-            } => {
-                stft.analyze(input, spectrum);
-                model.run(spectrum).map_err(failed)?;
-                stft.synthesize(spectrum, output);
+            Self::Tract(tract) => {
+                tract.stft.analyze(input, &mut tract.spectrum);
+                tract.model.run(&mut tract.spectrum).map_err(failed)?;
+                tract.stft.synthesize(&tract.spectrum, output);
             }
         }
         Ok(())

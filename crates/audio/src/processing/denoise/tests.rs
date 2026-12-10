@@ -138,7 +138,11 @@ fn a_voice_over_typing_comes_out_aligned_and_closer_to_the_voice() {
 fn silence_stays_silent_and_basic_has_no_model() {
     assert!(Denoiser::new(NoiseQuality::Basic).expect("basic").is_none());
     for load in ENGINES {
-        assert!(Denoiser::with(NoiseQuality::Basic, load).expect("basic").is_none());
+        assert!(
+            Denoiser::with(NoiseQuality::Basic, load)
+                .expect("basic")
+                .is_none()
+        );
         for quality in MODELS {
             let output = run(load, quality, &vec![0.0; 48_000]);
             assert!(output.iter().all(|sample| sample.abs() < 1e-4));

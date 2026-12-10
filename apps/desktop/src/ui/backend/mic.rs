@@ -67,7 +67,9 @@ impl RunningMicTest {
 pub(crate) fn load_mic_test_noise(running: &RunningMicTest, quality: NoiseQuality) {
     match NoiseStage::load(quality) {
         Ok(stage) => running.offer(stage),
-        Err(err) => tracing::warn!(error = %err, ?quality, "mic test noise suppression not changed"),
+        Err(err) => {
+            tracing::warn!(error = %err, ?quality, "mic test noise suppression not changed")
+        }
     }
 }
 
