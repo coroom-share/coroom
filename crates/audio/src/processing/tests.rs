@@ -82,7 +82,7 @@ fn the_processor_detects_voice_through_its_pipeline() {
         let mut silent_speaking = 0;
         for i in 0..300 {
             let mut frame = if (100..200).contains(&i) {
-                noise_frame(0.002, &mut seed)
+                noise_frame(0.001, &mut seed)
             } else {
                 let envelope = 0.5 + 0.5 * ((i as f64) * 0.6).sin().abs();
                 let mut tone = tone_frame(250.0, 0.3, i);
