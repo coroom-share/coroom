@@ -77,9 +77,10 @@ arrives within 40 ms (`platform::ring`).
 and `render_pacing`.
 
 
-- `Opened { client, handle, io, prefilled, device }`: the initialised and started client, its
-  event, the capture or render client (with its pacing), the silent frames written before
-  starting, and the device frame format (ours, or the mix format if that gave low latency).
+- `Opened { client, handle, io, prefilled, device, follows }`: the initialised and started client,
+  its event, the capture or render client (with its pacing), the silent frames written before
+  starting, the device frame format (ours, or the mix format if that gave low latency) and, when
+  it opened the default device, its flow and id (the stream follows that default).
 - `open(endpoint, format)`: opens the stream. Loopback goes in classic mode. For playback, one
   period of silence is written before starting: the engine's first pass has something to read and
   the first event already fills up to the target.

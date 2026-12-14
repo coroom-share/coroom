@@ -2,6 +2,7 @@ use std::time::Duration;
 
 pub mod apps;
 pub mod codec;
+pub mod follow;
 pub mod jitter;
 pub mod mix;
 pub mod pacing;

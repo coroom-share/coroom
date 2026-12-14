@@ -3,6 +3,7 @@ use wasapi::{AudioClient, DeviceEnumerator, Direction, Handle, StreamMode};
 use super::endpoint::{Endpoint, Io, backend, device, pcm16_wave};
 use super::shared::{open_shared, render_pacing};
 use super::{CAPTURE_BUFFER_HNS, RENDER_BUFFER_HNS};
+use crate::follow::Flow;
 use crate::platform::convert::DeviceFormat;
 use crate::{AudioError, AudioFormat, SAMPLE_RATE_HZ};
 
@@ -12,6 +13,7 @@ pub(super) struct Opened {
     pub(super) io: Io,
     pub(super) prefilled: u64,
     pub(super) device: DeviceFormat,
+    pub(super) follows: Option<(Flow, Option<String>)>,
 }
 
 pub(super) fn open(endpoint: &Endpoint, format: AudioFormat) -> Result<Opened, AudioError> {
@@ -35,6 +37,18 @@ pub(super) fn open(endpoint: &Endpoint, format: AudioFormat) -> Result<Opened, A
             .map_err(backend)?;
         Ok(client)
     };
+    let mut follows = None;
+    let mut chosen = |direction: Direction, name: Option<&str>| {
+        let found = device(&enumerator, direction, name)?;
+        if name.is_none() {
+            let flow = match direction {
+                Direction::Render => Flow::Output,
+                Direction::Capture => Flow::Input,
+            };
+            follows = Some((flow, found.get_id().ok()));
+        }
+        Ok::<_, AudioError>(found)
+    };
     let (client, device, engine_period) = match endpoint {
         Endpoint::AllButSelf => {
             let client = match AudioClient::new_application_loopback_client(
@@ -48,7 +62,7 @@ pub(super) fn open(endpoint: &Endpoint, format: AudioFormat) -> Result<Opened, A
                         "no per-process loopback: the whole output is captured, including the voices \
                          coroom plays"
                     );
-                    device(&enumerator, Direction::Render, None)?
+                    chosen(Direction::Render, None)?
                         .get_iaudioclient()
                         .map_err(backend)?
                 }
@@ -66,14 +80,14 @@ pub(super) fn open(endpoint: &Endpoint, format: AudioFormat) -> Result<Opened, A
             (classic(client)?, ours, None)
         }
         Endpoint::Capture(name) => open_shared(
-            &device(&enumerator, Direction::Capture, name.as_deref())?,
+            &chosen(Direction::Capture, name.as_deref())?,
             &wave,
             format,
             direction,
             classic,
         )?,
         Endpoint::Render(name) => open_shared(
-            &device(&enumerator, Direction::Render, name.as_deref())?,
+            &chosen(Direction::Render, name.as_deref())?,
             &wave,
             format,
             direction,
@@ -114,5 +128,6 @@ pub(super) fn open(endpoint: &Endpoint, format: AudioFormat) -> Result<Opened, A
         io,
         prefilled,
         device,
+        follows,
     })
 }

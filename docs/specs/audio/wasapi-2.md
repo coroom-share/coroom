@@ -1,11 +1,24 @@
-# coroom-audio: wasapi thread, running, sources, sink, devices, sessions
+# coroom-audio: wasapi thread, stream, watch, running, sources, sink, devices, sessions
 
-## wasapi::thread, wasapi::running
+## wasapi::thread, wasapi::stream, wasapi::watch, wasapi::running
 
 - `run(endpoint, format, shared, pull, stop, ready)`: body of the `wasapi-audio` thread. It first
   asks for MMCSS `Pro Audio` (like the Windows audio engine) through `realtime`, initialises COM
-  (MTA) and opens the stream; buffers are reserved once (100 ms or the device buffer, whichever is
-  larger).
+  (MTA) and opens the stream. A stream opened on the default device (playback, microphone, or the
+  loopback of the whole output when there is no per-process loopback) starts a `Watch`; then
+  `serve` runs the stream until stopped. When the `Follower` (see [follow](follow.md)) says so, the
+  stream stops and opens again on the new default, keeping the ring and the pull source, so the
+  session goes on after a short gap and nothing is shown. A failed reopen fails the stream as any
+  other error. The per-process loopbacks are not tied to a device and are never moved.
+- `serve`: waits for the device event (100 ms at most) and steps the stream. An error
+  `AUDCLNT_E_DEVICE_INVALIDATED` on a followed stream is noted as `Invalidated` and the stream
+  idles until the reopen; any other error, or that one on a named device, fails the stream.
+- `Watch::start((flow, device))`: registers an `IMMNotificationClient` (through `wasapi`) whose
+  `OnDefaultDeviceChanged` sends `DeviceEvent`s to the thread; `due` reads them into the
+  `Follower`, `lost` notes `Invalidated`, `opened` records the new device. If it cannot register,
+  a warning in the log and the stream stays where it is.
+- `Stream::new(opened, format)`: buffers are reserved once per open (100 ms or the device buffer,
+  whichever is larger). `step(event, shared, pull)`:
   - Capture: on each event, reads the device clock (QPC ↔ local clock, to date the packets with
     their device stamp) and then every packet. A discontinuity measured by the device position
     is pushed as silence (`Shared::push_gap`); silent packets push zeros; a packet with a timestamp
