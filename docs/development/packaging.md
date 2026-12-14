@@ -146,6 +146,15 @@ Limit: with Smart App Control on, Windows runs only apps signed through Microsof
 authority, so it still blocks Coroom. It is in Windows Security, App & browser control, Smart App
 Control settings; once turned off, Windows may not let it be turned on again without a reinstall.
 
+## Update feed
+
+The app finds new versions in `latest.json` on the project's GitHub Pages, not through the GitHub
+API (no rate limit, no 403 on shared networks). `scripts/latest-json.sh` writes it in the release
+from the built packages (sizes and SHA-256 of the files); the `pages` job deploys it together with
+the signed Flatpak repository after the release is public, and fails rather than deploy a site
+without that repository. Format: [`docs/specs/session/latest-json.md`](../specs/session/latest-json.md).
+Versions up to 1.3.0 still ask the GitHub API, so the releases keep their assets as they are.
+
 ## Android
 
 | Permission | Why |

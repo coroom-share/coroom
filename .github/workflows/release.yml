@@ -84,6 +84,14 @@ jobs:
         run: |
           (cd upload && sha256sum -- * > SHA256SUMS)
           cosign sign-blob --yes --bundle upload/SHA256SUMS.sigstore.json upload/SHA256SUMS
+      - name: latest.json
+        run: scripts/latest-json.sh "$VERSION" upload > latest.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: latest-json
+          path: latest.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Draft v${{ env.VERSION }}
         run: |
           scripts/release.sh notes > notes.md
@@ -109,9 +117,8 @@ jobs:
     steps:
       - run: gh release edit "v${{ needs.version.outputs.version }}" --repo "$GITHUB_REPOSITORY" --draft=false --latest
   pages:
-    name: Flatpak repository (GitHub Pages)
+    name: GitHub Pages (Flatpak repository and latest.json)
     needs: [version, flatpak, publish]
-    if: needs.flatpak.outputs.repo == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -121,9 +128,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Flatpak repository built
+        if: needs.flatpak.outputs.repo != 'true'
+        run: |
+          echo "::error::the Flatpak repository was not built; the site is never deployed without it"
+          exit 1
       - uses: actions/download-artifact@v8
         with:
           name: flatpak-repo
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: latest-json
           path: site
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -16,12 +16,14 @@ pub use machine::{
     Channel, Command, Failure, HomeNotice, NoticeOnly, Progress, Stage, Updater, Wait,
 };
 pub use protocol::{ProtocolGap, is_protocol_rejection, protocol_gap, protocol_gap_with};
-pub use release::{Asset, Package, Release, newer_than, parse_digest};
+pub use release::{Asset, FORMAT, Package, Release, newer_than, parse_sha256};
 pub use version::Version;
 
 pub const REPOSITORY: &str = "coroom-share/coroom";
 
-pub const API_URL: &str = "https://api.github.com";
+pub const PAGES_URL: &str = "https://coroom-share.github.io";
+
+pub const LATEST_PATH: &str = "/coroom/latest.json";
 
 pub const RELEASES_PAGE: &str = "https://github.com/coroom-share/coroom/releases";
 
@@ -50,28 +52,33 @@ pub fn check(current: &str) -> Result<Option<Release>, UpdateError> {
     runtime.block_on(async {
         let trust =
             ServerTrust::system_roots().map_err(|err| UpdateError::Other(err.to_string()))?;
-        let client = ApiClient::new(API_URL, trust)
+        let client = ApiClient::new(PAGES_URL, trust)
             .and_then(|client| {
                 client
                     .tcp_only()
                     .with_header("user-agent", &user_agent(current))
             })
-            .and_then(|client| client.with_header("accept", "application/vnd.github+json"))
             .map_err(|err| UpdateError::Other(err.to_string()))?;
-        let path = format!("/repos/{REPOSITORY}/releases/latest");
-        let response = tokio::time::timeout(TIMEOUT, client.get(&path))
+        let response = tokio::time::timeout(TIMEOUT, client.get(LATEST_PATH))
             .await
             .map_err(|_| UpdateError::Network("GitHub did not respond in time".to_owned()))?
-            .map_err(|err| UpdateError::Network(format!("could not query GitHub: {err}")))?;
-        match response.status.as_u16() {
-            200 => newer_than(current, &response.body).map_err(UpdateError::Other),
-            404 => Ok(None),
-            403 | 429 => Err(UpdateError::Network(
-                "GitHub is rate-limiting requests from this network; will retry later".to_owned(),
-            )),
-            status => Err(UpdateError::Network(format!("GitHub responded {status}"))),
-        }
+            .map_err(|err| UpdateError::Network(format!("could not query GitHub Pages: {err}")))?;
+        read_answer(current, response.status.as_u16(), &response.body)
     })
+}
+
+pub fn read_answer(
+    current: &str,
+    status: u16,
+    body: &[u8],
+) -> Result<Option<Release>, UpdateError> {
+    match status {
+        200 => newer_than(current, body).map_err(UpdateError::Other),
+        404 => Ok(None),
+        status => Err(UpdateError::Network(format!(
+            "GitHub Pages responded {status}"
+        ))),
+    }
 }
 
 pub fn user_agent(current: &str) -> String {
