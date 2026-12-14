@@ -59,9 +59,8 @@ metadata is ignored; `pre` is empty for a release (`beta.2` → `["beta", "2"]`)
 - `Package`: the self-installing packages, each with a fixed name in the release.
   `WindowsZip` (portable Windows zip, `coroom-X.Y.Z-windows-x64.zip`), `AndroidApk`
   (`coroom-X.Y.Z-android.apk`). `asset_name(version)` builds the name for `version` (`2.1.0`).
-- `Asset { name, url, size, sha256: Option<[u8; 32]> }`: one package of a release; `url` always
-  from the project's releases; `sha256` from `latest.json` (always present there; `None` only in
-  hand-made assets, which `download` refuses).
+- `Asset { name, url, size, sha256: [u8; 32] }`: one package of a release; `url` always from the
+  project's releases; `sha256` from `latest.json`, which the download is checked against.
 - `Release { version, url, assets }`: a release newer than this version (`version` like `2.1.0`, `url`
   the release page with notes and packages).
   - `Release::new(version)`: a release with no packages (tests and screenshots); url

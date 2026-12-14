@@ -60,7 +60,7 @@ fn packages_are_chosen_by_name_and_only_from_the_project_releases() {
     let zip = release.asset(Package::WindowsZip).expect("zip");
     assert_eq!(zip.name, "coroom-2.1.0-windows-x64.zip");
     assert_eq!(zip.size, 63_963_136);
-    assert_eq!(zip.sha256, Some([0xab; 32]));
+    assert_eq!(zip.sha256, [0xab; 32]);
     let apk = release.asset(Package::AndroidApk).expect("apk");
     assert_eq!(apk.name, "coroom-2.1.0-android.apk");
     assert_eq!(release.assets.len(), 2);

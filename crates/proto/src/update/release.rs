@@ -25,7 +25,7 @@ pub struct Asset {
     pub name: String,
     pub url: String,
     pub size: u64,
-    pub sha256: Option<[u8; 32]>,
+    pub sha256: [u8; 32],
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -100,7 +100,7 @@ pub fn newer_than(current: &str, body: &[u8]) -> Result<Option<Release>, String>
                 name: asset.name,
                 url: asset.url,
                 size: asset.size,
-                sha256: Some(sha256),
+                sha256,
             })
         })
         .collect::<Result<_, String>>()?;

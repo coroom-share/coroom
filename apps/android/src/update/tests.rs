@@ -32,7 +32,7 @@ fn release_in(dir: &Path) -> Release {
         url: format!("{}v{NEXT}/{name}", shared::DOWNLOADS),
         name,
         size: 14,
-        sha256: Some(shared::sha256_file(&path).expect("sha")),
+        sha256: shared::sha256_file(&path).expect("sha"),
     });
     release
 }

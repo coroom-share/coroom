@@ -38,7 +38,7 @@ each target for 120 s with AddressSanitizer every week and on demand.
 | `proto_control` | `FrameBuffer` + `ControlMessage`; round trip | Stream chunks |
 | `proto_signal` | `FrameBuffer::with_max(MAX_SIGNAL_MESSAGE)` + `SignalMessage` | Stream chunks |
 | `proto_relay` | `relay::Frame::parse`, `data_peer` and `set_data_peer`; round trip; nothing with the QUIC fixed bit belongs to the relay | The frame |
-| `proto_update` | `update::newer_than` on `latest.json` and `Version` round trip; only newer versions, links from the project's releases, every package with its SHA-256 | Own version (`Bytes::chunk`), then the body |
+| `proto_update` | `update::newer_than` on `latest.json` and `Version` round trip; only newer versions and links from the project's releases | Own version (`Bytes::chunk`), then the body |
 | `proto_api` | API JSON types (23 types) and hexadecimal | Type byte and the body |
 | `transport_media` | `ReceiverCore`: FEC, `Nack`, deadlines; bounded memory | Commands: `op % 4 == 0` advances `u8` ms and fires deadlines; `0xFF` sets the video interval (`u16` × 10 µs); otherwise a datagram (chunk) |
 | `transport_loopback` | Local loopback `Reassembler` | Datagrams (chunks) |

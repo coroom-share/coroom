@@ -16,6 +16,5 @@ fuzz_target!(|data: &[u8]| {
         assert!(Version::parse(&current).is_some_and(|own| found > own));
         assert!(release.url.starts_with(RELEASES_PAGE));
         assert!(release.assets.iter().all(|asset| asset.url.starts_with(DOWNLOADS)));
-        assert!(release.assets.iter().all(|asset| asset.sha256.is_some()));
     }
 });

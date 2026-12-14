@@ -79,8 +79,8 @@ pub fn verify_sha256(path: &Path, expected: &[u8; 32], name: &str) -> Result<(),
     }
 }
 
-pub fn part_name(asset: &Asset, sha256: &[u8; 32]) -> String {
-    let short: String = sha256[..8]
+pub fn part_name(asset: &Asset) -> String {
+    let short: String = asset.sha256[..8]
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect();
@@ -114,12 +114,6 @@ pub fn download(
     control: &DownloadControl,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<Downloaded, UpdateError> {
-    let expected = asset.sha256.ok_or_else(|| {
-        UpdateError::Damaged(format!(
-            "GitHub does not publish the SHA-256 of {}; it is not installed without it",
-            asset.name
-        ))
-    })?;
     if asset.name.contains(['/', '\\']) || asset.name.starts_with('.') {
         return Err(UpdateError::Damaged(format!(
             "invalid package name: {}",
@@ -129,10 +123,10 @@ pub fn download(
     fs::create_dir_all(dir)
         .map_err(|err| UpdateError::Disk(format!("could not create {}: {err}", dir.display())))?;
     let done_path = dir.join(&asset.name);
-    let part_path = dir.join(part_name(asset, &expected));
+    let part_path = dir.join(part_name(asset));
     remove_others(dir, &[&done_path, &part_path]);
     if done_path.exists() {
-        if verify_sha256(&done_path, &expected, &asset.name).is_ok() {
+        if verify_sha256(&done_path, &asset.sha256, &asset.name).is_ok() {
             progress(asset.size, asset.size);
             return Ok(Downloaded::Done(done_path));
         }
@@ -178,7 +172,7 @@ pub fn download(
                 asset.name
             )));
         }
-        if let Err(err) = verify_sha256(&part_path, &expected, &asset.name) {
+        if let Err(err) = verify_sha256(&part_path, &asset.sha256, &asset.name) {
             let _ = fs::remove_file(&part_path);
             return Err(UpdateError::Damaged(err));
         }

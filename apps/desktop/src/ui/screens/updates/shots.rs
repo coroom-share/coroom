@@ -12,7 +12,7 @@ pub(crate) fn release() -> Release {
         url: format!("{}v2.1.0/{name}", coroom_session::update::DOWNLOADS),
         name,
         size: 61_000_000,
-        sha256: Some([7; 32]),
+        sha256: [7; 32],
     });
     release
 }

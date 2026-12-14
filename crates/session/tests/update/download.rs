@@ -6,7 +6,7 @@ use coroom_session::update::{
 };
 use sha2::{Digest, Sha256};
 
-fn asset(body: &[u8], sha: Option<[u8; 32]>) -> Asset {
+fn asset(body: &[u8], sha: [u8; 32]) -> Asset {
     Asset {
         name: "coroom-2.1.0-windows-x64.zip".to_owned(),
         url: "https://github.com/coroom-share/coroom/releases/download/v2.1.0/x.zip".to_owned(),
@@ -39,7 +39,7 @@ fn a_verified_package_on_disk_is_not_downloaded_again() {
     let dir = tempfile::tempdir().expect("directory");
     let body = b"sample package".to_vec();
     let sha: [u8; 32] = Sha256::digest(&body).into();
-    let asset = asset(&body, Some(sha));
+    let asset = asset(&body, sha);
     fs::write(dir.path().join(&asset.name), &body).expect("write");
     let mut seen = Vec::new();
     let control = DownloadControl::new();
@@ -55,8 +55,8 @@ fn a_paused_control_stops_before_touching_the_network() {
     let dir = tempfile::tempdir().expect("directory");
     let body = vec![7u8; 1000];
     let sha: [u8; 32] = Sha256::digest(&body).into();
-    let asset = asset(&body, Some(sha));
-    fs::write(dir.path().join(part_name(&asset, &sha)), &body[..300]).expect("part");
+    let asset = asset(&body, sha);
+    fs::write(dir.path().join(part_name(&asset)), &body[..300]).expect("part");
     let control = DownloadControl::new();
     control.pause();
     let result = download(&asset, dir.path(), "coroom/test", &control, &mut |_, _| {});
@@ -74,9 +74,15 @@ fn other_versions_are_removed_and_parts_carry_the_digest() {
     let dir = tempfile::tempdir().expect("directory");
     let body = b"sample package".to_vec();
     let sha: [u8; 32] = Sha256::digest(&body).into();
-    let asset = asset(&body, Some(sha));
-    assert!(part_name(&asset, &sha).starts_with("coroom-2.1.0-windows-x64.zip."));
-    assert_ne!(part_name(&asset, &sha), part_name(&asset, &[0; 32]));
+    let asset = asset(&body, sha);
+    assert!(part_name(&asset).starts_with("coroom-2.1.0-windows-x64.zip."));
+    assert_ne!(
+        part_name(&asset),
+        part_name(&Asset {
+            sha256: [0; 32],
+            ..asset.clone()
+        })
+    );
     let older = dir.path().join("coroom-2.0.9-windows-x64.zip");
     let older_part = dir
         .path()
@@ -103,8 +109,8 @@ fn a_complete_part_is_verified_and_a_wrong_one_discarded() {
     let dir = tempfile::tempdir().expect("directory");
     let body = vec![9u8; 2048];
     let sha: [u8; 32] = Sha256::digest(&body).into();
-    let good = asset(&body, Some(sha));
-    let part = dir.path().join(part_name(&good, &sha));
+    let good = asset(&body, sha);
+    let part = dir.path().join(part_name(&good));
     fs::write(&part, &body).expect("part");
     let control = DownloadControl::new();
     assert_eq!(
@@ -113,9 +119,9 @@ fn a_complete_part_is_verified_and_a_wrong_one_discarded() {
     );
     assert!(!part.exists());
 
-    let bad = asset(&body, Some([1; 32]));
+    let bad = asset(&body, [1; 32]);
     let _ = fs::remove_file(dir.path().join(&bad.name));
-    let part = dir.path().join(part_name(&bad, &[1; 32]));
+    let part = dir.path().join(part_name(&bad));
     fs::write(&part, &body).expect("part");
     let err = download(&bad, dir.path(), "ua", &control, &mut |_, _| {}).expect_err("mismatch");
     assert!(
@@ -123,10 +129,4 @@ fn a_complete_part_is_verified_and_a_wrong_one_discarded() {
         "{err:?}"
     );
     assert!(!part.exists(), "a mismatching part is deleted");
-
-    let unsigned = asset(&body, None);
-    assert!(matches!(
-        download(&unsigned, dir.path(), "ua", &control, &mut |_, _| {}),
-        Err(UpdateError::Damaged(what)) if what.contains("SHA-256")
-    ));
 }

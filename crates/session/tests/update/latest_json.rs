@@ -32,7 +32,7 @@ fn the_release_script_writes_what_the_client_reads() {
     assert_eq!(release.assets.len(), 2);
     let asset = release.asset(Package::WindowsZip).expect("zip");
     assert_eq!(asset.size, 8);
-    assert_eq!(asset.sha256, Some(sha256_file(&zip).expect("sha")));
+    assert_eq!(asset.sha256, sha256_file(&zip).expect("sha"));
     assert_eq!(
         asset.url,
         format!("{DOWNLOADS}v2.1.0/coroom-2.1.0-windows-x64.zip")

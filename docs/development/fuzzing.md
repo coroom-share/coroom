@@ -67,7 +67,7 @@ Every target must never panic on any input; the properties below are asserted on
   keys and signatures.
 - `proto_update`: the update feed (`proto::update`). An own version (`Bytes::chunk`) and a
   `latest.json` body; an accepted release is newer than the own version, its page is under
-  `RELEASES_PAGE`, every package links under `DOWNLOADS` and carries its SHA-256. A parsed
+  `RELEASES_PAGE` and every package links under `DOWNLOADS`. A parsed
   `Version` reads back from its text. Seeds come from `scripts/latest-json.sh`.
 
 ### Transport (`coroom-transport`)
