@@ -2,6 +2,8 @@ use serde::Deserialize;
 
 use super::{DOWNLOADS, RELEASES_PAGE, Version};
 
+pub const FORMAT: u32 = 1;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Package {
     WindowsZip,
@@ -48,30 +50,22 @@ impl Release {
 }
 
 #[derive(Debug, Deserialize)]
-struct LatestRelease {
-    tag_name: String,
-    #[serde(default)]
-    html_url: Option<String>,
-    #[serde(default)]
-    draft: bool,
-    #[serde(default)]
-    prerelease: bool,
-    #[serde(default)]
-    assets: Vec<ReleaseAsset>,
+struct Latest {
+    format: u32,
+    version: String,
+    url: String,
+    assets: Vec<LatestAsset>,
 }
 
 #[derive(Debug, Deserialize)]
-struct ReleaseAsset {
+struct LatestAsset {
     name: String,
-    browser_download_url: String,
-    #[serde(default)]
+    url: String,
     size: u64,
-    #[serde(default)]
-    digest: Option<String>,
+    sha256: String,
 }
 
-pub fn parse_digest(digest: &str) -> Option<[u8; 32]> {
-    let hex = digest.trim().strip_prefix("sha256:")?;
+pub fn parse_sha256(hex: &str) -> Option<[u8; 32]> {
     if hex.len() != 64 {
         return None;
     }
@@ -86,37 +80,43 @@ pub fn parse_digest(digest: &str) -> Option<[u8; 32]> {
 pub fn newer_than(current: &str, body: &[u8]) -> Result<Option<Release>, String> {
     let current =
         Version::parse(current).ok_or_else(|| format!("invalid own version: {current}"))?;
-    let release: LatestRelease =
-        serde_json::from_slice(body).map_err(|err| format!("invalid GitHub response: {err}"))?;
-    if release.draft || release.prerelease {
-        return Ok(None);
-    }
-    let Some(latest) = Version::parse(&release.tag_name) else {
+    let latest: Latest =
+        serde_json::from_slice(body).map_err(|err| format!("invalid latest.json: {err}"))?;
+    if latest.format != FORMAT {
         return Err(format!(
-            "the latest release has a tag that is not a version: {}",
-            release.tag_name
+            "latest.json has format {}, this version reads {FORMAT}",
+            latest.format
         ));
-    };
-    if latest <= current {
+    }
+    let version = Version::parse(&latest.version).ok_or_else(|| {
+        format!(
+            "latest.json names a version that is not one: {}",
+            latest.version
+        )
+    })?;
+    if version <= current {
         return Ok(None);
     }
-    let url = release
-        .html_url
-        .filter(|url| url.starts_with("https://github.com/"))
+    let url = Some(latest.url)
+        .filter(|url| url.starts_with(RELEASES_PAGE))
         .unwrap_or_else(|| RELEASES_PAGE.to_owned());
-    let assets = release
+    let assets = latest
         .assets
         .into_iter()
-        .filter(|asset| asset.browser_download_url.starts_with(DOWNLOADS))
-        .map(|asset| Asset {
-            sha256: asset.digest.as_deref().and_then(parse_digest),
-            name: asset.name,
-            url: asset.browser_download_url,
-            size: asset.size,
+        .filter(|asset| asset.url.starts_with(DOWNLOADS))
+        .map(|asset| {
+            let sha256 = parse_sha256(&asset.sha256)
+                .ok_or_else(|| format!("latest.json has an invalid SHA-256 for {}", asset.name))?;
+            Ok(Asset {
+                name: asset.name,
+                url: asset.url,
+                size: asset.size,
+                sha256: Some(sha256),
+            })
         })
-        .collect();
+        .collect::<Result<_, String>>()?;
     Ok(Some(Release {
-        version: latest.to_string(),
+        version: version.to_string(),
         url,
         assets,
     }))

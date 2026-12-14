@@ -3,7 +3,7 @@ use std::cmp::Ordering;
 use coroom_session::transport::TransportError;
 use coroom_session::transport::proto::signal::ErrorCode;
 use coroom_session::update::{
-    ProtocolGap, Version, due, is_protocol_rejection, parse_digest, protocol_gap_with,
+    ProtocolGap, Version, due, is_protocol_rejection, parse_sha256, protocol_gap_with,
 };
 
 fn v(text: &str) -> Version {
@@ -60,14 +60,11 @@ fn precedence_follows_the_spec() {
 }
 
 #[test]
-fn digests_are_sha256_hex() {
-    assert_eq!(
-        parse_digest(&format!("sha256:{}", "0f".repeat(32))),
-        Some([0x0f; 32])
-    );
-    assert_eq!(parse_digest(&format!("sha512:{}", "0f".repeat(32))), None);
-    assert_eq!(parse_digest("sha256:abc"), None);
-    assert_eq!(parse_digest(&format!("sha256:{}", "zz".repeat(32))), None);
+fn sha256_is_64_hex_digits() {
+    assert_eq!(parse_sha256(&"0f".repeat(32)), Some([0x0f; 32]));
+    assert_eq!(parse_sha256(&format!("sha256:{}", "0f".repeat(32))), None);
+    assert_eq!(parse_sha256("abc"), None);
+    assert_eq!(parse_sha256(&"zz".repeat(32)), None);
 }
 
 #[test]

@@ -4,10 +4,11 @@
 
 New application versions; the part shared by the desktop app and Android.
 
-- Asks the public GitHub API for the project's latest release
-  (`GET https://api.github.com/repos/<owner>/<repo>/releases/latest`, no token) ([`check`]), compares its
-  tag (`vX.Y.Z`) with the own version using SemVer 2.0 ([`Version`]) and reads its packages ([`Asset`]:
-  name, link, size and the SHA-256 GitHub publishes in `digest`).
+- Reads `latest.json`, which every release publishes on the project's GitHub Pages
+  (`GET https://coroom-share.github.io/coroom/latest.json`, no token, no GitHub API and so no rate
+  limit) ([`check`]), compares its version with the own one using SemVer 2.0 ([`Version`]) and reads
+  its packages ([`Asset`]: name, link, size and SHA-256). Versions up to 1.3.0 ask the GitHub API
+  instead, so the GitHub releases keep their names, assets and digests.
 - Picks each platform's package by name ([`Package`]): `coroom-X.Y.Z-windows-x64.zip` and
   `coroom-X.Y.Z-android.apk`.
 - Downloads it with progress, pause and resume ([`download`]) and checks its SHA-256.
@@ -19,19 +20,23 @@ New application versions; the part shared by the desktop app and Android.
 | Item | Meaning |
 |---|---|
 | `REPOSITORY` | GitHub project, `owner/name` (`coroom-share/coroom`). |
-| `API_URL` | GitHub API server, `https://api.github.com`. |
+| `PAGES_URL` | The project's GitHub Pages server, `https://coroom-share.github.io`. |
+| `LATEST_PATH` | Path of `latest.json` on it, `/coroom/latest.json`. |
 | `RELEASES_PAGE` | Releases page, used when there is no specific link. |
 | `DOWNLOADS` | Prefix of accepted download links (the project's own releases). |
-| `TIMEOUT` (private) | 20 s wait for GitHub's answer. |
+| `TIMEOUT` (private) | 20 s wait for the answer. |
 | `unix_now()` | Seconds since 1970 (0 if the clock is before the epoch). |
 | `due(last, now, hours)` | True when never checked, when `hours` (min 1) or more have passed, or when `last` is in the future (clock changed). |
-| `check(current)` | Blocks up to `TIMEOUT` on a current-thread runtime. `Ok(None)` if `current` is the latest. Uses the regular `ApiClient` (HTTP/2 over TCP, `tcp_only`) with the system trust roots. Sends nothing about the user: only `User-Agent: coroom/X.Y.Z` (GitHub requires it) and `Accept: application/vnd.github+json`. 200 → `newer_than`; 404 (no releases yet) → `Ok(None)`; 403/429 → rate-limit error ("will retry later"); other → `GitHub responded <status>`. Errors are `UpdateError`: `Network` (timeout, query, rate limit, status), `Other` (runtime, trust roots, client, release parsing). |
+| `check(current)` | Blocks up to `TIMEOUT` on a current-thread runtime. `Ok(None)` if `current` is the latest. Uses the regular `ApiClient` (HTTP/2 over TCP, `tcp_only`) with the system trust roots. Sends nothing about the user: only `User-Agent: coroom/X.Y.Z`. The answer goes to `read_answer`. Errors are `UpdateError`: `Network` (timeout, query, status), `Other` (runtime, trust roots, client, `latest.json` parsing). |
+| `read_answer(current, status, body)` | 200 → `newer_than`, its error as `Other`; 404 (nothing published yet) → `Ok(None)`; other → `Network` ("GitHub Pages responded <status>"). |
 | `user_agent(current)` | `coroom/X.Y.Z`. |
 
 Re-exports at `update::`: `DownloadControl, Downloaded, download, part_name, sha256_file, verify_sha256`,
 `Channel, Command, Failure, HomeNotice, NoticeOnly, Progress, Stage, Updater, Wait`,
 `ProtocolGap, is_protocol_rejection, protocol_gap, protocol_gap_with`,
-`Asset, Package, Release, newer_than, parse_digest`, `Version`.
+`Asset, FORMAT, Package, Release, newer_than, parse_sha256`, `Version`.
+
+The format of `latest.json`: [`latest-json.md`](latest-json.md).
 
 ## update::version
 
@@ -52,21 +57,21 @@ metadata is ignored; `pre` is empty for a release (`beta.2` → `["beta", "2"]`)
 - `Package`: the self-installing packages, each with a fixed name in the release.
   `WindowsZip` (portable Windows zip, `coroom-X.Y.Z-windows-x64.zip`), `AndroidApk`
   (`coroom-X.Y.Z-android.apk`). `asset_name(version)` builds the name for `version` (`2.1.0`).
-- `Asset { name, url, size, sha256: Option<[u8; 32]> }`: one package of a release; `url` is the
-  `browser_download_url` (always from the project's releases); `sha256` from GitHub's
-  `digest` (`sha256:<hex>`) when published.
+- `Asset { name, url, size, sha256: Option<[u8; 32]> }`: one package of a release; `url` always
+  from the project's releases; `sha256` from `latest.json` (always present there; `None` only in
+  hand-made assets, which `download` refuses).
 - `Release { version, url, assets }`: a release newer than this version (`version` like `2.1.0`, `url`
   the release page with notes and packages).
   - `Release::new(version)`: a release with no packages (tests and screenshots); url
     `RELEASES_PAGE/tag/v<version>`.
   - `asset(package)`: that package of this version, if present.
-- `parse_digest(text)`: reads `sha256:<64 hex>`; `None` otherwise.
-- `newer_than(current, body)`: parses a `releases/latest` JSON body (`tag_name`, optional `html_url`,
-  `draft`, `prerelease`, `assets[{name, browser_download_url, size, digest}]`) and returns it if newer
-  than `current`. Drafts and pre-releases → `Ok(None)`. Errors: invalid own version, invalid JSON, tag
-  that is not a version. `html_url` outside `https://github.com/` is replaced by `RELEASES_PAGE`.
-  Security: only assets whose link starts with `DOWNLOADS` are kept; nothing is downloaded from
-  anywhere else.
+- `FORMAT`: the `latest.json` format this version reads (1).
+- `parse_sha256(hex)`: reads 64 hex digits; `None` otherwise.
+- `newer_than(current, body)`: parses a `latest.json` body and returns its release if newer than
+  `current`. Errors: invalid own version, invalid JSON or a missing field (named), a `format` other
+  than `FORMAT`, a version that is not one, an invalid `sha256`. A `url` outside `RELEASES_PAGE` is
+  replaced by `RELEASES_PAGE`. Security: only assets whose link starts with `DOWNLOADS` are kept;
+  nothing is downloaded from anywhere else.
 
 ## update::protocol
 
@@ -83,7 +88,7 @@ metadata is ignored; `pre` is empty for a release (`beta.2` → `["beta", "2"]`)
 Downloads one release package with pause, resume and SHA-256 check.
 
 - The package is written to `<dir>/<name>.<short sha256>.part` (`part_name`) and, once the SHA-256
-  matches GitHub's `digest`, renamed to `<dir>/<name>`.
+  matches the one `latest.json` publishes, renamed to `<dir>/<name>`.
 - Pausing (`DownloadControl::pause`) cuts the connection and keeps the `.part`; the next download of
   the same package asks for the rest with `Range`; if the server ignores it (answers 200) it starts
   over. Since the `.part` name carries the SHA-256, a package re-uploaded with other content is never
