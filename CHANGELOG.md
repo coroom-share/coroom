@@ -2,6 +2,22 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.4.0
+
+Sound follows the system's default device on Windows, and the update check no longer depends on
+GitHub's API.
+
+- Windows: with output, microphone or the host's game sound on the system default, changing the
+  default device (or unplugging the one in use) moves Coroom's sound to the new one within a
+  second, without leaving the room. A device chosen by name stays where it is.
+- The update check reads a small file the release publishes on the project's GitHub Pages, so a
+  network that GitHub's API rate-limits no longer makes it fail. Every package in it carries its
+  SHA-256, checked before installing.
+- The server image is only published when the server changed; the release notes name the image
+  that applies.
+- owned_ttf_parser 0.25.3 and ab_glyph 0.2.33: the previous owned_ttf_parser was withdrawn for a
+  memory safety fault.
+
 ## 1.3.0
 
 Noise suppression costs far less processor, and the microphone test sounds as in a room.
