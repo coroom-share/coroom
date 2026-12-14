@@ -13,6 +13,7 @@ workspace crate (`docs/development/architecture.md` §5). It fixes:
   `codec`;
 - the guest input events (`input`), the audio packet header (`audio`);
 - the JSON types of the server account API (`api`, with `hex`);
+- the update feed `latest.json` and SemVer versions (`update`, `docs/specs/proto/update.md`);
 - the video stream geometry shared by capture, encoder and session (`video::fit`).
 
 Items carry no doc comments: documentation lives in this spec.

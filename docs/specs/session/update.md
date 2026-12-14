@@ -1,4 +1,4 @@
-# coroom-session: update, update::version, update::release, update::protocol, update::download, update::download::fetch, update::machine, update::machine::query, update::machine::events
+# coroom-session: update, update::protocol, update::download, update::download::fetch, update::machine, update::machine::query, update::machine::events
 
 ## update
 
@@ -22,8 +22,6 @@ New application versions; the part shared by the desktop app and Android.
 | `REPOSITORY` | GitHub project, `owner/name` (`coroom-share/coroom`). |
 | `PAGES_URL` | The project's GitHub Pages server, `https://coroom-share.github.io`. |
 | `LATEST_PATH` | Path of `latest.json` on it, `/coroom/latest.json`. |
-| `RELEASES_PAGE` | Releases page, used when there is no specific link. |
-| `DOWNLOADS` | Prefix of accepted download links (the project's own releases). |
 | `TIMEOUT` (private) | 20 s wait for the answer. |
 | `unix_now()` | Seconds since 1970 (0 if the clock is before the epoch). |
 | `due(last, now, hours)` | True when never checked, when `hours` (min 1) or more have passed, or when `last` is in the future (clock changed). |
@@ -34,44 +32,9 @@ New application versions; the part shared by the desktop app and Android.
 Re-exports at `update::`: `DownloadControl, Downloaded, download, part_name, sha256_file, verify_sha256`,
 `Channel, Command, Failure, HomeNotice, NoticeOnly, Progress, Stage, Updater, Wait`,
 `ProtocolGap, is_protocol_rejection, protocol_gap, protocol_gap_with`,
-`Asset, FORMAT, Package, Release, newer_than, parse_sha256`, `Version`.
-
-The format of `latest.json`: [`latest-json.md`](latest-json.md).
-
-## update::version
-
-`Version { major, minor, patch, pre: Vec<String> }`: SemVer `MAJOR.MINOR.PATCH[-PRE][+BUILD]`; build
-metadata is ignored; `pre` is empty for a release (`beta.2` → `["beta", "2"]`).
-
-- `Version::parse(text)`: accepts `1.2.3`, `v1.2.3`/`V1.2.3`, `1.2.3-rc.1`, `1.2.3+abc`. `None` if not
-  SemVer: exactly three numeric parts, no leading zeros, pre-release identifiers non-empty and
-  `[0-9A-Za-z-]`.
-- `Display`: `X.Y.Z[-pre.joined.by.dots]`.
-- `Ord`: SemVer 2.0 precedence (§11): numbers first; a pre-release sorts before its release; between
-  identifiers, numeric ones by value and before alphanumeric ones (ASCII order); a longer pre-release
-  list wins when all shared identifiers are equal. Example chain (§11.4): `1.0.0-alpha < -alpha.1 <
-  -alpha.beta < -beta < -beta.2 < -beta.11 < -rc.1 < 1.0.0`.
-
-## update::release
-
-- `Package`: the self-installing packages, each with a fixed name in the release.
-  `WindowsZip` (portable Windows zip, `coroom-X.Y.Z-windows-x64.zip`), `AndroidApk`
-  (`coroom-X.Y.Z-android.apk`). `asset_name(version)` builds the name for `version` (`2.1.0`).
-- `Asset { name, url, size, sha256: Option<[u8; 32]> }`: one package of a release; `url` always
-  from the project's releases; `sha256` from `latest.json` (always present there; `None` only in
-  hand-made assets, which `download` refuses).
-- `Release { version, url, assets }`: a release newer than this version (`version` like `2.1.0`, `url`
-  the release page with notes and packages).
-  - `Release::new(version)`: a release with no packages (tests and screenshots); url
-    `RELEASES_PAGE/tag/v<version>`.
-  - `asset(package)`: that package of this version, if present.
-- `FORMAT`: the `latest.json` format this version reads (1).
-- `parse_sha256(hex)`: reads 64 hex digits; `None` otherwise.
-- `newer_than(current, body)`: parses a `latest.json` body and returns its release if newer than
-  `current`. Errors: invalid own version, invalid JSON or a missing field (named), a `format` other
-  than `FORMAT`, a version that is not one, an invalid `sha256`. A `url` outside `RELEASES_PAGE` is
-  replaced by `RELEASES_PAGE`. Security: only assets whose link starts with `DOWNLOADS` are kept;
-  nothing is downloaded from anywhere else.
+`Asset, DOWNLOADS, FORMAT, Package, RELEASES_PAGE, Release, Version, newer_than` from
+`coroom_proto::update` ([`docs/specs/proto/update.md`](../proto/update.md), with the format of
+`latest.json`).
 
 ## update::protocol
 

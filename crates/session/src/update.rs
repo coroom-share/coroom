@@ -7,27 +7,22 @@ mod download;
 mod error;
 pub mod machine;
 mod protocol;
-mod release;
-mod version;
 
+pub use coroom_transport::proto::update::{
+    Asset, DOWNLOADS, FORMAT, Package, RELEASES_PAGE, Release, Version, newer_than,
+};
 pub use download::{DownloadControl, Downloaded, download, part_name, sha256_file, verify_sha256};
 pub use error::UpdateError;
 pub use machine::{
     Channel, Command, Failure, HomeNotice, NoticeOnly, Progress, Stage, Updater, Wait,
 };
 pub use protocol::{ProtocolGap, is_protocol_rejection, protocol_gap, protocol_gap_with};
-pub use release::{Asset, FORMAT, Package, Release, newer_than, parse_sha256};
-pub use version::Version;
 
 pub const REPOSITORY: &str = "coroom-share/coroom";
 
 pub const PAGES_URL: &str = "https://coroom-share.github.io";
 
 pub const LATEST_PATH: &str = "/coroom/latest.json";
-
-pub const RELEASES_PAGE: &str = "https://github.com/coroom-share/coroom/releases";
-
-pub const DOWNLOADS: &str = "https://github.com/coroom-share/coroom/releases/download/";
 
 const TIMEOUT: Duration = Duration::from_secs(20);
 

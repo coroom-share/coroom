@@ -57,6 +57,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "proto_update"
+path = "fuzz_targets/proto_update.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "proto_hid"
 path = "fuzz_targets/proto_hid.rs"
 test = false

@@ -33,6 +33,7 @@ jobs:
           - proto_signal
           - proto_relay
           - proto_api
+          - proto_update
           - transport_media
           - transport_loopback
           - crypto_sframe

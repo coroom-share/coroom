@@ -1,6 +1,7 @@
 use serde::Deserialize;
 
 use super::{DOWNLOADS, RELEASES_PAGE, Version};
+use crate::hex;
 
 pub const FORMAT: u32 = 1;
 
@@ -65,18 +66,6 @@ struct LatestAsset {
     sha256: String,
 }
 
-pub fn parse_sha256(hex: &str) -> Option<[u8; 32]> {
-    if hex.len() != 64 {
-        return None;
-    }
-    let mut out = [0u8; 32];
-    for (byte, pair) in out.iter_mut().zip(hex.as_bytes().chunks(2)) {
-        let text = std::str::from_utf8(pair).ok()?;
-        *byte = u8::from_str_radix(text, 16).ok()?;
-    }
-    Some(out)
-}
-
 pub fn newer_than(current: &str, body: &[u8]) -> Result<Option<Release>, String> {
     let current =
         Version::parse(current).ok_or_else(|| format!("invalid own version: {current}"))?;
@@ -105,7 +94,7 @@ pub fn newer_than(current: &str, body: &[u8]) -> Result<Option<Release>, String>
         .into_iter()
         .filter(|asset| asset.url.starts_with(DOWNLOADS))
         .map(|asset| {
-            let sha256 = parse_sha256(&asset.sha256)
+            let sha256 = hex::decode_array::<32>(&asset.sha256)
                 .ok_or_else(|| format!("latest.json has an invalid SHA-256 for {}", asset.name))?;
             Ok(Asset {
                 name: asset.name,

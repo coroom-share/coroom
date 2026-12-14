@@ -65,6 +65,10 @@ Every target must never panic on any input; the properties below are asserted on
 - `proto_api`: API JSON bodies (`proto::api`). The first byte selects the type; whatever is
   accepted serializes again in a stable way. The last selector tests the hexadecimal encoding of
   keys and signatures.
+- `proto_update`: the update feed (`proto::update`). An own version (`Bytes::chunk`) and a
+  `latest.json` body; an accepted release is newer than the own version, its page is under
+  `RELEASES_PAGE`, every package links under `DOWNLOADS` and carries its SHA-256. A parsed
+  `Version` reads back from its text. Seeds come from `scripts/latest-json.sh`.
 
 ### Transport (`coroom-transport`)
 

@@ -8,6 +8,7 @@ pub mod input;
 pub mod media;
 pub mod relay;
 pub mod signal;
+pub mod update;
 pub mod video;
 
 pub const PROTOCOL_VERSION: u16 = 24;

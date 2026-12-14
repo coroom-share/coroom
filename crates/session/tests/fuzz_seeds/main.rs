@@ -9,6 +9,7 @@ mod input;
 mod media;
 mod png;
 mod signal;
+mod update;
 
 use common::Seeds;
 
@@ -30,6 +31,7 @@ fn fuzz_seeds() {
     api::api(&mut seeds);
     png::avatar(&mut seeds);
     png::codec(&mut seeds);
+    update::update(&mut seeds);
     println!("{} seeds in fuzz/seeds", seeds.written);
     assert!(seeds.written >= 50, "{} seeds", seeds.written);
 }
