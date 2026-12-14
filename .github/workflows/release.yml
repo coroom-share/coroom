@@ -15,10 +15,14 @@ jobs:
     outputs:
       version: ${{ steps.status.outputs.version }}
       publish: ${{ steps.status.outputs.publish }}
+      server: ${{ steps.status.outputs.server }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: ./.github/actions/rust
+        with:
+          native: "false"
       - id: status
         run: scripts/release.sh status | tee -a "$GITHUB_OUTPUT"
   flatpak:
@@ -92,6 +96,9 @@ jobs:
           path: latest.json
           if-no-files-found: error
           retention-days: 7
+      - uses: ./.github/actions/rust
+        with:
+          native: "false"
       - name: Draft v${{ env.VERSION }}
         run: |
           scripts/release.sh notes > notes.md
@@ -101,13 +108,15 @@ jobs:
           gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "Coroom $VERSION" --notes-file notes.md upload/*
   image:
     needs: [version, draft]
+    if: needs.version.outputs.server == 'true'
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/server-image.yml
   publish:
     name: Publish
-    needs: [version, image]
+    needs: [version, draft, image]
+    if: ${{ !cancelled() && needs.draft.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.image.result) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

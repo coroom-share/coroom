@@ -158,7 +158,10 @@ By area:
   move a package.
 - `release.yml` runs only on pushes to `master` and does only version, build, sign, package and
   publish. If the workspace version is newer than the latest tag, it builds the signed packages, drafts the release with an SBOM and Sigstore-signed checksums,
-  pushes the server image and publishes; otherwise it publishes nothing.
+  pushes the server image only if, since the latest tag, the server's crates or locked packages
+  (`cargo metadata` graph), the Dockerfile, toolchain, cargo config or release profile changed
+  (`scripts/release.sh status`, tested by `scripts/release-tests.sh`), and publishes; otherwise it
+  publishes nothing. Without a new image the notes name the one that applies.
 
 ## Running
 - `cargo run -p coroom-server`: HTTP/3 on UDP 4433 and HTTP/2 with TLS on TCP 8443 (self-signed,

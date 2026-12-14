@@ -76,6 +76,8 @@ jobs:
         run: scripts/test-shards.sh check
       - name: Shellcheck
         run: git ls-files -z '*.sh' .githooks | xargs -0 shellcheck
+      - name: Release script
+        run: scripts/release-tests.sh
       - name: Translations
         run: scripts/translations.sh
       - name: Locks current

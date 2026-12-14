@@ -49,8 +49,10 @@ Variables, relay quotas, security and troubleshooting are in [`configuration.md`
 
 ## Image
 
-Each release pushes the image to GitHub Container Registry for **amd64**, **arm64** and
-**arm/v7** (a Raspberry Pi with a 32-bit system):
+Each release that changes the server pushes the image to GitHub Container Registry for
+**amd64**, **arm64** and **arm/v7** (a Raspberry Pi with a 32-bit system). A release that leaves
+the server as it was has no image of its own: its notes name the image that still applies (the
+last version that changed the server), and `latest` stays on it.
 
 ```
 ghcr.io/coroom-share/coroom-server:X.Y.Z    # a specific version (recommended)
@@ -58,7 +60,7 @@ ghcr.io/coroom-share/coroom-server:latest   # the latest stable version
 ```
 
 `docker-compose.yml` uses `ghcr.io/coroom-share/coroom-server:${COROOM_VERSION}`. Pin the version
-in `.env`: clients and server must speak the same protocol version. To build the image yourself,
+in `.env`: clients and server must speak the same protocol version, not run the same release. To build the image yourself,
 from the repository root: `docker buildx build -f deploy/Dockerfile -t
 ghcr.io/coroom-share/coroom-server:X.Y.Z .` (cross-compiled: `--platform linux/arm64` or
 `--platform linux/arm/v7` also work from an amd64 machine).

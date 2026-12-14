@@ -3,7 +3,8 @@
 How each package is built and signed, every permission it asks for and why, and the host setup the
 packages need. CI builds them in `.github/workflows/` (`flatpak.yml`, `windows.yml`, `android.yml`,
 `driver.yml`, `server-image.yml`); `release.yml` signs them with the secrets of the `release`
-environment.
+environment. The server image is built only in releases that change the server (see "Continuous
+integration" in `CONTRIBUTING.md`); `latest` points to the newest one.
 
 ## Signing
 

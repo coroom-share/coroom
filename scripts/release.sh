@@ -35,6 +35,55 @@ check() {
   echo "version $v (latest tag: ${last:-none})"
   return $failed
 }
+platforms=(x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu armv7-unknown-linux-gnueabihf)
+graph() {
+  if [ -n "${RELEASE_METADATA:-}" ]; then
+    cat "$RELEASE_METADATA"
+  else
+    cargo metadata --format-version 1 --locked "${platforms[@]/#/--filter-platform=}"
+  fi | jq -r '
+    .workspace_root as $root
+    | (.resolve.nodes | map({key: .id, value: [.deps[]
+        | select(any(.dep_kinds[]; .kind != "dev")) | .pkg]}) | from_entries) as $deps
+    | def reach: . as $seen | ([$seen[] | $deps[.][]?] + $seen | unique) as $next
+        | if ($next | length) == ($seen | length) then $seen else $next | reach end;
+    ([.packages[] | select(.name == "coroom-server") | .id] | reach) as $ids
+    | .packages[] | select(.id as $id | $ids | index($id))
+    | if .source == null then "path \(.manifest_path | ltrimstr($root + "/") | rtrimstr("/Cargo.toml"))"
+      else "crate \(.name)" end'
+}
+locked() {
+  git show "$1:Cargo.lock" 2>/dev/null | awk -v names="$2" '
+    function flush() { if (name in want) print entry }
+    BEGIN { n = split(names, list, "\n"); for (i = 1; i <= n; i++) want[list[i]] = 1 }
+    /^\[\[package\]\]/ { flush(); name = ""; entry = ""; next }
+    /^(name|version|source|checksum) = / { v = $3; gsub(/"/, "", v); if ($1 == "name") name = v; entry = entry " " v }
+    END { flush() }' | sort
+}
+profile() { git show "$1:Cargo.toml" 2>/dev/null | awk '/^\[/ { p = ($0 == "[profile.release]") } p'; }
+changed() {
+  local from=$1 to=$2 paths crates
+  [ -n "$from" ] || { echo true; return; }
+  mapfile -t paths < <(sed -n 's/^path //p' <<<"$server_graph")
+  crates=$(sed -n 's/^crate //p' <<<"$server_graph")
+  if ! git diff --quiet "$from" "$to" -- "${paths[@]}" deploy/Dockerfile rust-toolchain.toml .cargo/config.toml ||
+    [ "$(locked "$from" "$crates")" != "$(locked "$to" "$crates")" ] ||
+    [ "$(profile "$from")" != "$(profile "$to")" ]; then
+    echo true
+  else
+    echo false
+  fi
+}
+image() {
+  local v to=HEAD tag
+  v=$(version)
+  server_graph=$(graph)
+  for tag in $(git tag --merged HEAD 'v*' | sed 's/^v//' | grep -E "$semver" | sort -rV); do
+    [ "$(changed "v$tag" "$to")" = true ] && break
+    v=$tag to=v$tag
+  done
+  echo "$v"
+}
 status() {
   local v last
   v=$(version)
@@ -42,15 +91,21 @@ status() {
   echo "version=$v"
   if [ -z "$last" ] || newer "$v" "$last"; then
     echo "publish=true"
+    server_graph=$(graph)
+    echo "server=$(changed "${last:+v$last}" HEAD)"
   else
     echo "publish=false"
+    echo "server=false"
     echo "version $v is not newer than v$last: nothing is published" >&2
   fi
 }
 notes() {
-  local v last
+  local v last image server
   v=$(version)
   last=$(latest)
+  image=$(image)
+  server="\`docker pull ghcr.io/${GITHUB_REPOSITORY_OWNER:-coroom-share}/coroom-server:$image\`"
+  [ "$image" = "$v" ] || server="no changes since $image, whose image still applies (also \`latest\`): $server"
   cat <<NOTES
 ## Coroom $v
 
@@ -59,7 +114,7 @@ notes() {
 - **Linux**: \`coroom-$v-x86_64.flatpak\` (\`flatpak install --user coroom-$v-x86_64.flatpak\`); the repository's public key is \`coroom.gpg\`.
 - **Windows**: in PowerShell, \`irm https://github.com/coroom-share/coroom/releases/download/v$v/coroom-install.ps1 | iex\` installs it for the user (no administrator; run it again to update); or the portable \`coroom-$v-windows-x64.zip\`, which updates itself, or \`coroom-$v-x64.msix\`, signed by \`CN=Coroom\` (public certificate: \`coroom.cer\`).
 - **Android** (9 or later, guest): \`coroom-$v-android.apk\`.
-- **Server**: \`docker pull ghcr.io/${GITHUB_REPOSITORY_OWNER:-coroom-share}/coroom-server:$v\`.
+- **Server**: $server.
 - **Virtual gamepad driver** (Windows 10 22H2 or 11, x64 or ARM64): \`coroomvhid-$v-x64.zip\` or \`coroomvhid-$v-ARM64.zip\`; install with \`install.ps1\` from an administrator console.
 - \`SHA256SUMS\` is signed with Sigstore (\`SHA256SUMS.sigstore.json\`); \`sbom.spdx.json\` lists the dependencies.
 
@@ -73,5 +128,6 @@ case "${1:-}" in
   check) check "${2:-}" ;;
   status) status ;;
   notes) notes ;;
-  *) echo "usage: release.sh version | check [BASE] | status | notes" >&2; exit 2 ;;
+  image) image ;;
+  *) echo "usage: release.sh version | check [BASE] | status | notes | image" >&2; exit 2 ;;
 esac
