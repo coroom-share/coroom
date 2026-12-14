@@ -11,7 +11,9 @@ mod sessions;
 mod shared;
 mod sink;
 mod sources;
+mod stream;
 mod thread;
+mod watch;
 
 #[cfg(test)]
 mod tests;

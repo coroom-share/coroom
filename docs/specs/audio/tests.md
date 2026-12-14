@@ -16,6 +16,9 @@ Unit tests of private items live in a `tests` module file next to each module (`
 - `platform::tuning`: the buffer starts at one burst, grows only on new xruns, never passes the
   capacity and follows the granted size; presentation and capture times from the device stamp;
   the capture backlog is trimmed to two frames; AAudio counts and Android device ids.
+- `follow`: a new default of the same flow and the `Console` role moves the stream; another flow,
+  another role, the device already in use or no device do not; a lost device reopens; a burst of
+  events reopens once after it settles, and an endless one still reopens.
 - `pacing`: against a simulated device (each pass consumes `rate` frames, with the fractional part
   accumulated like a 44.1 → 48 kHz conversion, ±1 frame of wobble, and some lost events): a steady
   device settles at one period plus its wobble; a lost event is covered and then measured; the old

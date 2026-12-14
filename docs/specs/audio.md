@@ -31,6 +31,7 @@ backend modules (`pipewire`, `wasapi`, `aaudio`, which carry their own `#![cfg(t
 | root | constants, `AudioFormat`, `AudioConfig`, `AudioError`, `Captured`, `Played`, `AudioSource`, `AudioSink`, `GameCapture`, devices, PCM helpers, platform selection |
 | `apps` | per-application audio: `PlayingApp`, `AppFilter`, `AppMixSource` |
 | `codec` | `OpusEncoder`, `OpusDecoder`, `Profile`, `Recovery` |
+| `follow` | `Follower`: which device events move a stream on the default device |
 | `jitter` | `JitterBuffer` and its results |
 | `mix` | `Mixer` with per-sender gain and a peak limiter |
 | `pacing` | `Pacing`: how much to write on each event of an event-driven playback device |
@@ -79,6 +80,7 @@ backend modules (`pipewire`, `wasapi`, `aaudio`, which carry their own `#![cfg(t
 - [ring](audio/ring.md): `platform::ring` (`Shared`, `Arrivals`, `Pull`)
 - [device-math](audio/device-math.md): `platform::convert`, `platform::tuning`, `pacing`
 - [codec](audio/codec.md): `codec`, `codec::encoder`, `codec::decoder`
+- [follow](audio/follow.md): `follow` (`Follower`, `DeviceEvent`)
 - [jitter](audio/jitter.md): `jitter` (algorithm and constants)
 - [jitter-2](audio/jitter-2.md): `jitter` items, `jitter::push`, `jitter::pop`, `jitter::conceal`
 - [mix](audio/mix.md): `mix`, `sync`
@@ -89,7 +91,7 @@ backend modules (`pipewire`, `wasapi`, `aaudio`, which carry their own `#![cfg(t
   `synthetic::recording`
 - [pipewire](audio/pipewire.md): `pipewire`, `pipewire::{stream, process, run, sources, sink, registry, apps}`
 - [wasapi](audio/wasapi.md): `wasapi`, `wasapi::endpoint`, `wasapi::clock`, `wasapi::open`, `wasapi::shared`
-- [wasapi-2](audio/wasapi-2.md): `wasapi::thread`, `wasapi::running`, `wasapi::sources`, `wasapi::sink`,
-  `wasapi::devices`, `wasapi::sessions`
+- [wasapi-2](audio/wasapi-2.md): `wasapi::thread`, `wasapi::stream`, `wasapi::watch`, `wasapi::running`,
+  `wasapi::sources`, `wasapi::sink`, `wasapi::devices`, `wasapi::sessions`
 - [aaudio](audio/aaudio.md): `aaudio`, `aaudio::{stream, render, playing, open, sink, recording, mic}`
 - [tests](audio/tests.md): unit and integration tests
