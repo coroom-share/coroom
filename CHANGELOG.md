@@ -2,6 +2,14 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.4.1
+
+The server's relay keeps its full UDP buffers on any Linux host.
+
+- Server: with the Compose file's new `cap_add: NET_ADMIN`, the relay gets its full 8 MB UDP
+  buffers without raising `net.core.rmem_max`/`wmem_max` on the host by hand. Existing setups
+  add those two lines to their Compose file; without them the server works as before.
+
 ## 1.4.0
 
 Sound follows the system's default device on Windows, and the update check no longer depends on
