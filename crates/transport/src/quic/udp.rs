@@ -9,9 +9,6 @@ use crate::socket::HookedSocket;
 
 mod force;
 
-/// Asks for `SOCKET_BUFFER` both ways: forced past the system cap where the process may
-/// (`CAP_NET_ADMIN` on Linux, which the server's Compose file grants), else the usual request,
-/// which Linux caps at `net.core.rmem_max`/`wmem_max`.
 pub fn grow_socket_buffers(socket: &socket2::Socket) {
     let forced = force::grow(socket, SOCKET_BUFFER).is_ok();
     if !forced {

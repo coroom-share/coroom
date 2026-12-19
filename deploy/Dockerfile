@@ -44,9 +44,6 @@ RUN --mount=type=cache,id=coroom-registry-${TARGETARCH},target=/usr/local/cargo/
     && python3 -c 'import os, struct, sys; os.setxattr(sys.argv[1], "security.capability", struct.pack("<5I", 0x02000000, 1 << 12, 0, 0, 0))' /out/coroom-server \
     && install -d -m 0700 /out/data
 
-# coroom-server carries CAP_NET_ADMIN as a permitted file capability (VFS v2 xattr, no effective
-# bit): granted only when the container adds it (Compose does) and used just to force the UDP
-# socket buffers past net.core.rmem_max/wmem_max. Without it the binary runs the same.
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=build /out/coroom-server /usr/local/bin/coroom-server
 COPY --from=build --chown=65532:65532 /out/data /data

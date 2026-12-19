@@ -1,9 +1,3 @@
-//! Socket buffers above the system cap where the process may: on Linux with `CAP_NET_ADMIN`,
-//! `SO_RCVBUFFORCE`/`SO_SNDBUFFORCE` ignore `net.core.rmem_max`/`wmem_max`. The server image gives
-//! its binary `CAP_NET_ADMIN` as a permitted file capability (granted only when the container
-//! adds it, as the Compose file does); it is made effective just for these two calls on this
-//! thread. Elsewhere, or without the capability, an error and the caller asks the usual way.
-
 use std::io;
 
 #[cfg(target_os = "linux")]
