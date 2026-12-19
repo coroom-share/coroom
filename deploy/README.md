@@ -34,18 +34,20 @@ Variables, relay quotas, security and troubleshooting are in [`configuration.md`
 
 - No reverse proxy in front: WebTransport and the relay need direct UDP. A proxy would have to speak
   HTTP/3 and pass UDP; that is not the recommended setup.
-- **Kernel UDP buffers** (recommended for the relay): the server asks for 8 MB receive and send
-  buffers and Linux caps them at `net.core.rmem_max` / `net.core.wmem_max` (208 KB by default, less
-  than a keyframe; a burst that does not fit is lost whole and the guest asks for another intra
-  frame). On the Docker host:
+- **Kernel UDP buffers**: the server asks for 8 MB receive and send buffers (a keyframe burst
+  that does not fit is lost whole and the guest asks for another intra frame). Linux caps the usual
+  request at `net.core.rmem_max` / `net.core.wmem_max` (208 KB by default); the Compose file adds
+  `NET_ADMIN` to the container so the server forces the full 8 MB on its own socket, without
+  touching the host. Without that capability (another orchestrator, an older Compose file) it asks
+  the usual way; then raise the cap on the host:
 
   ```bash
   sudo sysctl -w net.core.rmem_max=8388608 net.core.wmem_max=8388608
   echo -e "net.core.rmem_max=8388608\nnet.core.wmem_max=8388608" | sudo tee /etc/sysctl.d/90-coroom.conf
   ```
 
-  At startup the log says what the system granted (`recv` and `send` in bytes) and warns when
-  receive stays below 1 MB.
+  At startup the log says what the server got (`recv` and `send` in bytes, double what Linux
+  reserves; `forced` when it used the capability) and warns when receive stays below 1 MB.
 
 ## Image
 

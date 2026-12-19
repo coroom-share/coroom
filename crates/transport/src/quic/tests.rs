@@ -46,3 +46,12 @@ fn the_blocking_reader_waits_times_out_and_sees_the_close() {
     );
     assert_eq!(queue.pop_blocking(Duration::from_millis(5)), Err(()));
 }
+
+#[test]
+fn grown_socket_buffers_are_never_below_the_usual_request() {
+    let usual = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap();
+    usual.set_recv_buffer_size(super::SOCKET_BUFFER).unwrap();
+    let grown = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None).unwrap();
+    super::grow_socket_buffers(&grown);
+    assert!(grown.recv_buffer_size().unwrap() >= usual.recv_buffer_size().unwrap());
+}

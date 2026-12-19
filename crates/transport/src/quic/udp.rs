@@ -7,21 +7,30 @@ use crate::TransportError;
 use crate::relay::{RelayHook, SendRaw};
 use crate::socket::HookedSocket;
 
+mod force;
+
+/// Asks for `SOCKET_BUFFER` both ways: forced past the system cap where the process may
+/// (`CAP_NET_ADMIN` on Linux, which the server's Compose file grants), else the usual request,
+/// which Linux caps at `net.core.rmem_max`/`wmem_max`.
 pub fn grow_socket_buffers(socket: &socket2::Socket) {
-    if let Err(err) = socket.set_recv_buffer_size(SOCKET_BUFFER) {
-        tracing::warn!(error = %err, "could not grow the UDP socket receive buffer");
-    }
-    if let Err(err) = socket.set_send_buffer_size(SOCKET_BUFFER) {
-        tracing::warn!(error = %err, "could not grow the UDP socket send buffer");
+    let forced = force::grow(socket, SOCKET_BUFFER).is_ok();
+    if !forced {
+        if let Err(err) = socket.set_recv_buffer_size(SOCKET_BUFFER) {
+            tracing::warn!(error = %err, "could not grow the UDP socket receive buffer");
+        }
+        if let Err(err) = socket.set_send_buffer_size(SOCKET_BUFFER) {
+            tracing::warn!(error = %err, "could not grow the UDP socket send buffer");
+        }
     }
     let recv = socket.recv_buffer_size().unwrap_or(0);
     let send = socket.send_buffer_size().unwrap_or(0);
-    tracing::info!(recv, send, "UDP socket buffers");
+    tracing::info!(recv, send, forced, "UDP socket buffers");
     if recv < SMALL_SOCKET_BUFFER {
         tracing::warn!(
             recv,
             "the system granted a small UDP receive buffer: a large keyframe may be lost whole \
-             (on Linux: sysctl -w net.core.rmem_max=8388608 net.core.wmem_max=8388608)"
+             (on Linux: sysctl -w net.core.rmem_max=8388608 net.core.wmem_max=8388608, or \
+             CAP_NET_ADMIN for the process)"
         );
     }
 }

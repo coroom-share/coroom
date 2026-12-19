@@ -30,7 +30,7 @@ CLI subcommand entry points.
 - `Server::bind(config)`: rejects a negative/non-finite `COROOM_RELAY_QUOTA_GB_PER_MONTH`; opens the database, gets the certificate and opens UDP and TCP sockets. With port `0` the OS picks one; `udp_addr()`/`tcp_addr()` return the real ones.
   - QUIC uses the same transport config as clients (MTU, keep-alive, datagram buffers); server connections are signaling only and use `quinn`'s standard controller.
   - The relay is the UDP socket hook: it handles its frames before they reach `quinn`.
-  - The UDP socket uses the clients' enlarged buffers (`SO_RCVBUF`/`SO_SNDBUF` of 8 MB, whatever the OS grants: on Linux `net.core.rmem_max`/`wmem_max`, see `deploy/README.md`). With the default 208 KB the relay lost whole bursts (an intra frame from the host arriving while several guests request retransmissions).
+  - The UDP socket uses the clients' enlarged buffers (`SO_RCVBUF`/`SO_SNDBUF` of 8 MB, forced past `net.core.rmem_max`/`wmem_max` with the `NET_ADMIN` capability the Compose file adds, else whatever the OS grants; see `deploy/README.md`). With the default 208 KB the relay lost whole bursts (an intra frame from the host arriving while several guests request retransmissions).
   - Warns when TCP runs without TLS and when `COROOM_DEV_TOKEN` is set (signaling accepts that token without an account; not for public servers).
 - `udp_addr()`: real HTTP/3 UDP address. `tcp_addr()`: real HTTP/2 / HTTP/1.1 TCP address. `fingerprint()`: SHA-256 hex of the certificate in use. `certificates()`: the certificate resolver (to check hot swapping).
 

@@ -40,8 +40,8 @@ raptorq = { workspace = true, features = ["std"] }
 [target.'cfg(target_arch = "arm")'.dependencies]
 raptorq.workspace = true
 
-[target.'cfg(all(target_arch = "arm", target_os = "linux"))'.dependencies]
-rustix = { workspace = true, features = ["param"] }
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["param", "thread"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true, features = [

@@ -82,11 +82,15 @@ Public items (all at `coroom_transport::quic::*`; `Path`, `EndpointOptions`, `En
 
 ## quic::udp
 
-- `grow_socket_buffers(socket)`: requests `SOCKET_BUFFER` for receive and send and logs what the
-  OS granted (Linux caps to `net.core.rmem_max`/`wmem_max` and reports double what it reserves).
-  Used by client endpoints and by the server relay socket: with OS defaults (208 KB on Linux) the
-  relay lost the whole keyframe of every burst that did not fit. Warns with the sysctl hint
-  (`net.core.rmem_max=8388608 net.core.wmem_max=8388608`) when below 1 MiB.
+- `grow_socket_buffers(socket)`: requests `SOCKET_BUFFER` for receive and send. On Linux, when the
+  process has `CAP_NET_ADMIN` in its permitted set (the server image's file capability, granted by
+  the Compose file's `cap_add`), it forces them with `SO_RCVBUFFORCE`/`SO_SNDBUFFORCE` past
+  `net.core.rmem_max`/`wmem_max`, making the capability effective on the calling thread only for
+  those two calls (`udp/force.rs`). Otherwise, or if forcing fails, the usual request, which Linux
+  caps. Logs what it got (`recv`, `send`, `forced`; Linux reports double what it reserves). Used by
+  client endpoints and by the server relay socket: with OS defaults (208 KB on Linux) the relay
+  lost the whole keyframe of every burst that did not fit. Warns with the sysctl hint
+  (`net.core.rmem_max=8388608 net.core.wmem_max=8388608`) when receive is below 1 MiB.
 - `bind_udp_socket(addr)`: UDP socket with grown buffers, dual stack when `addr` is `[::]`; taken as
   is by `quinn::Endpoint::new` on clients and server.
 - `bind_socket(addr)` (private): `addr`, or `[::]:0` dual stack falling back to `0.0.0.0:0`.
