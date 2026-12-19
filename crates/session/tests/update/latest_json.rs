@@ -51,3 +51,26 @@ fn the_release_script_refuses_bad_input() {
         "not a version"
     );
 }
+
+#[test]
+fn the_committed_fuzz_seed_is_what_the_release_script_writes() {
+    let dir = tempfile::tempdir().expect("directory");
+    for name in ["coroom-2.1.0-windows-x64.zip", "coroom-2.1.0-android.apk"] {
+        fs::write(dir.path().join(name), "2.1.0").expect("package");
+    }
+    let output = script("2.1.0", dir.path());
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let seed = fs::read(root.join("fuzz/seeds/proto_update/newer")).expect("seed");
+    let own = b"2.0.6";
+    assert_eq!(&seed[..2], (own.len() as u16).to_be_bytes());
+    assert_eq!(&seed[2..2 + own.len()], own);
+    assert_eq!(
+        String::from_utf8_lossy(&seed[2 + own.len()..]),
+        String::from_utf8_lossy(&output.stdout)
+    );
+}

@@ -7,3 +7,4 @@
 *.otf binary
 *.sys binary
 *.cat binary
+fuzz/seeds/** binary

@@ -18,7 +18,10 @@ cargo test -p coroom-session --test fuzz_seeds -- --ignored
 
 The first command checks that the targets build (stable, reusing the root workspace's `target/`).
 The next three run one target on nightly: the growing corpus goes to `fuzz/corpus`, the seeds are
-never modified. The last one regenerates the seeds from the tests.
+never modified. The last one regenerates the seeds from the tests; commit what it changes. The
+`committed_seeds_match_the_generator` test of the same file fails while a committed seed differs
+from what the generator writes. Only `crypto_mls` is random (MLS keys and group secrets come from
+the system RNG on every run): its names are checked, not its bytes.
 
 A crash leaves its input in `fuzz/artifacts/<target>/`; reproduce it with
 `cargo +nightly fuzz run --target-dir target/fuzz <target> fuzz/artifacts/<target>/<file>`

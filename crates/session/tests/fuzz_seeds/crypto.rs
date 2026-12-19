@@ -41,7 +41,7 @@ pub fn sframe(seeds: &mut Seeds, payload: &[u8]) {
     );
 }
 
-pub fn mls(seeds: &mut Seeds) -> (Vec<u8>, Vec<u8>) {
+pub fn mls(seeds: &mut Seeds) {
     let host = Identity::generate().expect("host");
     let mut group = RoomGroup::create(&host).expect("group");
     let first = Identity::generate().expect("guest");
@@ -57,5 +57,4 @@ pub fn mls(seeds: &mut Seeds) -> (Vec<u8>, Vec<u8>) {
     seeds.write("crypto_mls", "application", &prefixed(&[1], &application));
     seeds.write("crypto_mls", "welcome", &prefixed(&[2], &welcome));
     seeds.write("crypto_mls", "key-package", &prefixed(&[3], &key_package));
-    (key_package, add.commit)
 }

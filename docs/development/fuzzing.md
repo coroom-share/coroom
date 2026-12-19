@@ -21,7 +21,12 @@ the targets cover are in [`security-findings.md`](security-findings.md).
 ## Shared reader (`fuzz/src/lib.rs`)
 
 The input formats of every target are in `fuzz/README.md`; the seeds in `fuzz/seeds/<target>/`
-are written by the `fuzz_seeds` test of `crates/session`.
+are written by the `fuzz_seeds` test of `crates/session` (ignored; run by hand) and checked by
+`committed_seeds_match_the_generator`, which regenerates them in a temporary folder and compares
+names and bytes. Every seed is deterministic except `crypto_mls`, whose keys and secrets come from
+the system RNG (the crypto crate takes no seeded RNG); signalling seeds carry fixed bytes in place of
+MLS messages, which the server and `proto::signal` treat as opaque. `.gitattributes` marks the seeds
+binary, so no checkout rewrites their line endings.
 
 | Item | Behaviour |
 |---|---|
@@ -68,7 +73,8 @@ Every target must never panic on any input; the properties below are asserted on
 - `proto_update`: the update feed (`proto::update`). An own version (`Bytes::chunk`) and a
   `latest.json` body; an accepted release is newer than the own version, its page is under
   `RELEASES_PAGE` and every package links under `DOWNLOADS`. A parsed
-  `Version` reads back from its text. Seeds come from `scripts/latest-json.sh`.
+  `Version` reads back from its text. Seeds are written in the exact output format of
+  `scripts/latest-json.sh`; a Unix test of `crates/session` compares one with the script's output.
 
 ### Transport (`coroom-transport`)
 

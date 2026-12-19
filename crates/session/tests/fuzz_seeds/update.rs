@@ -1,25 +1,28 @@
-use std::fs;
-use std::path::Path;
-use std::process::Command;
+use sha2::{Digest, Sha256};
 
 use crate::common::{Seeds, chunks};
 
 fn latest_json(version: &str) -> Vec<u8> {
-    let dir = tempfile::tempdir().expect("directory");
-    for name in [
-        format!("coroom-{version}-windows-x64.zip"),
-        format!("coroom-{version}-android.apk"),
-    ] {
-        fs::write(dir.path().join(name), version).expect("package");
-    }
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let output = Command::new(root.join("scripts/latest-json.sh"))
-        .args([version, &dir.path().to_string_lossy()])
-        .env("GITHUB_REPOSITORY", "coroom-share/coroom")
-        .output()
-        .expect("scripts/latest-json.sh");
-    assert!(output.status.success(), "latest-json.sh");
-    output.stdout
+    let sha: String = Sha256::digest(version)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let base = "https://github.com/coroom-share/coroom/releases";
+    let size = version.len();
+    let asset = |name: String| {
+        format!(
+            r#"    {{"name": "{name}", "url": "{base}/download/v{version}/{name}", "size": {size}, "sha256": "{sha}"}}"#
+        )
+    };
+    let assets = [
+        asset(format!("coroom-{version}-android.apk")),
+        asset(format!("coroom-{version}-windows-x64.zip")),
+    ]
+    .join(",\n");
+    format!(
+        "{{\n  \"format\": 1,\n  \"version\": \"{version}\",\n  \"url\": \"{base}/tag/v{version}\",\n  \"assets\": [\n{assets}\n  ]\n}}\n"
+    )
+    .into_bytes()
 }
 
 pub fn update(seeds: &mut Seeds) {
