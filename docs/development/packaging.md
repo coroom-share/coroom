@@ -84,8 +84,9 @@ and key, so installing it subscribes to updates).
 
 Not requested, because a portal covers it: screen capture (`ScreenCast`), host input
 (`RemoteDesktop`, libei), the keyring (`Secret`: identity and credentials are sealed with its key in
-the sandbox's data directory, without `--talk-name=org.freedesktop.secrets`), opening links and
-notifications.
+the sandbox's data directory, without `--talk-name=org.freedesktop.secrets`), choosing and saving
+files (`FileChooser`), files pasted or dropped from other programs (`FileTransfer`), opening links
+and notifications.
 
 ## Host setup
 

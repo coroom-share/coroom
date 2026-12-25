@@ -52,6 +52,7 @@ impl Runner {
         });
         let shell = redraw_shell(&wake);
         let renderer = make_renderer(&gpu, setup.render_format, &shell);
+        let drag_notify = Arc::clone(&notify);
         let watch_notify = Arc::clone(&notify);
         system::watch(Box::new(move |appearance| {
             watch_notify(Message::System(appearance));
@@ -118,7 +119,14 @@ impl Runner {
                 backend.start_join(Some(*identity), *options);
             }
         }
-        let clipboard = Clipboard::connect(Arc::clone(&window));
+        let clipboard = Clipboard::connect(
+            Arc::clone(&window),
+            event_loop.owned_display_handle(),
+            Arc::new(move |event| {
+                let drag = chat::PictureMsg::Drag(event);
+                drag_notify(Message::Chat(chat::Msg::Picture(drag)));
+            }),
+        );
         let clock = frame_clock(&window);
         Ok(Ready {
             window,

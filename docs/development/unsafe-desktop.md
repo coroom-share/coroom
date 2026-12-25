@@ -46,3 +46,13 @@ With `SPI_GETCLIENTAREAANIMATION`, `uiparam` is 0 and `pvparam` points to a `BOO
 
 The three write only into the local variables they receive; the null window is what the API asks
 for since Windows 8.1 (the desktop compositor's clock, not a window's).
+
+## `coroom` clip::linux::foreign (Backend::from_foreign_display)
+
+The pointer is the `wl_display` of `winit`'s connection, read from an `OwnedDisplayHandle`. The
+backend borrows it: it has its own event queue and never closes the display. `clip::linux::Shared`
+holds the handle, and with it the display, and whatever sends or reads through the backend holds
+`Shared`, so the display outlives every use. The worker is joined before the window is destroyed.
+The backend itself is never dropped (an offer still in flight when its queue goes would abort the
+process); its memory stays behind and nobody touches it again. When the compositor has no data
+device manager both are dropped while the window still holds the display.

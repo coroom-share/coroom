@@ -11,6 +11,7 @@ use coroom_session::codec::picture::{
 #[cfg(any(target_os = "windows", test))]
 mod contents;
 pub mod drops;
+pub mod window;
 
 #[cfg(target_os = "linux")]
 mod linux;

@@ -13,13 +13,14 @@ use iced_core::widget::{Id, operation};
 
 use iced_core::event::Status;
 use iced_core::{
-    Color, Event as UiEvent, Font, InputMethod, Pixels, Size, mouse, renderer, window,
+    Clipboard as _, Color, Event as UiEvent, Font, InputMethod, Pixels, Size, mouse, renderer,
+    window,
 };
 use iced_runtime::user_interface::{self, UserInterface};
 use iced_wgpu::graphics::shell::Notifier;
 use iced_wgpu::graphics::{Shell, Viewport};
 use iced_wgpu::{Engine, Renderer, wgpu};
-use iced_winit::{Clipboard, conversion};
+use iced_winit::conversion;
 use winit::application::ApplicationHandler;
 use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
 use winit::event::{DeviceEvent, DeviceId, ElementState, StartCause, WindowEvent};
@@ -38,6 +39,7 @@ use super::screens::settings as settings_screen;
 use super::settings::{self, Settings, Shortcuts};
 use super::system;
 use crate::clip::drops::Drops;
+use crate::clip::window::Clipboard;
 use crate::probe::{ProbeOptions, decode_output_for};
 use crate::remote::{Ended, JoinOptions};
 
