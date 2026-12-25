@@ -104,6 +104,22 @@ fn erased_pixels_do_not_keep_their_old_colour() {
 }
 
 #[test]
+fn a_few_clear_corners_do_not_cost_sharpness() {
+    let mut window = noise(860, 860, true);
+    let (pixels, _) = window.rgba.as_chunks_mut::<4>();
+    for row in 0..12 {
+        for pixel in &mut pixels[row * 860..][..12 - row] {
+            pixel[3] = 0;
+        }
+    }
+    let picture = prepare_rgba(860, 860, &window.rgba).unwrap();
+    assert_eq!(picture.format, Format::Jpeg);
+    assert_eq!((picture.width, picture.height), (860, 860));
+    let shown = decode(&picture.bytes, Some(430)).unwrap();
+    assert!(shown.rgba[..3].iter().all(|value| value.abs_diff(128) < 40));
+}
+
+#[test]
 fn a_cut_out_shrinks_the_same_wherever_its_detail_is() {
     let detail = noise(700, 800, true).rgba;
     let clear = vec![0; detail.len()];

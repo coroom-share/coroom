@@ -90,7 +90,7 @@ whoever wants another build exports those variables, which take priority. This f
 
 - `tests/picture.rs` (+ `tests/picture/*.rs`): chat pictures through the public API. `stills` (captures
   come back identical, photos within a mean difference of 2.91, when a PNG wins, alpha only when used and
-  without hidden colour, cut-outs, clipboard pixels, thumbnails, time), `orientation` (the
+  without hidden colour, window corners, cut-outs, clipboard pixels, thumbnails, time), `orientation` (the
   eight EXIF values in JPEG, PNG and WebP, also on a scaled photo), `metadata` (only the needed chunks and
   segments come out), `colours` (Display P3 against the matrix, grey profiles, sRGB untouched, alpha
   kept), `limits` (headers that lie, memory, wire limits to the byte, noise that must shrink), `previews`,

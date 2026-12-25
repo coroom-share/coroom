@@ -58,6 +58,12 @@ impl Raster<'_> {
         }
     }
 
+    pub(super) fn clear_share(&self) -> f64 {
+        let (pixels, _) = self.data.as_chunks::<4>();
+        let clear = pixels.iter().filter(|pixel| pixel[3] != u8::MAX).count();
+        clear as f64 / pixels.len() as f64
+    }
+
     pub(super) fn flattened(&self) -> Raster<'static> {
         let (pixels, _) = self.data.as_chunks::<4>();
         Raster {

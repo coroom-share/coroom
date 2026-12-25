@@ -22,6 +22,8 @@ pub(super) const FILTERED: Method = (Filter::Adaptive, 5);
 
 const CHUNK: usize = 64 * 1024;
 
+const FEW_CLEAR_PIXELS: f64 = 0.2;
+
 type Still<'a> = (Format, Raster<'a>, Vec<u8>);
 
 pub(super) fn still(raster: Raster<'_>) -> Result<Picture, PictureError> {
@@ -42,9 +44,15 @@ pub(super) fn still(raster: Raster<'_>) -> Result<Picture, PictureError> {
 }
 
 fn transparent(raster: Raster<'_>) -> Result<Still<'_>, PictureError> {
-    let attempt = |raster: &Raster<'_>| lossless(raster, STILL_MAX_BYTES, WhenFull::Count);
-    let (raster, bytes) = fitted(raster, attempt)?;
-    Ok((Format::Png, raster, bytes))
+    if raster.clear_share() > FEW_CLEAR_PIXELS {
+        let attempt = |raster: &Raster<'_>| lossless(raster, STILL_MAX_BYTES, WhenFull::Count);
+        let (raster, bytes) = fitted(raster, attempt)?;
+        return Ok((Format::Png, raster, bytes));
+    }
+    match lossless(&raster, STILL_MAX_BYTES, WhenFull::Stop) {
+        Ok(bytes) => Ok((Format::Png, raster, bytes)),
+        Err(_) => opaque(raster.flattened()),
+    }
 }
 
 fn opaque(raster: Raster<'_>) -> Result<Still<'_>, PictureError> {

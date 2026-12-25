@@ -59,12 +59,14 @@ enough to run off the UI thread; `Player` is `Send`.
   wins when it fits: captures and drawings stay identical, photos and game scenes go out as JPEG.
 - Over 2 MiB: JPEG at 80, 70 and 60; if none fits, the picture is scaled by the square root of what is
   over and tried again, always from the original.
-- With alpha: PNG, scaled down when it does not fit in 2 MiB.
+- With alpha: PNG. When it does not fit in 2 MiB, a picture with at most a fifth of see-through pixels (a
+  window with round corners and its shadow) is flattened on mid grey and goes the opaque way at full size;
+  any other, a real cut-out, keeps its transparency and is scaled down.
 - A PNG is written twice and the smaller one stays: unfiltered (deflate 6), where equal glyphs are equal
   bytes, which suits captures; and with adaptive filters (deflate 5), which suits gradients and smooth
   drawings, up to 30 times smaller there. `Sink` refuses the write that passes the limit (the room left,
-  or the first PNG), so a hopeless one stops after a fraction of the rows. Only pictures with alpha are
-  written to the end, to know by how much to scale.
+  or the first PNG), so a hopeless one stops after a fraction of the rows. Only cut-outs are written to
+  the end, to know by how much to scale.
 - Lossless WebP lost to PNG on every capture, and its decoder allocates by an inner size that its limits
   do not see (233 KiB that claim 16 × 16 took 207 MiB), so WebP is only a source.
 
