@@ -85,7 +85,7 @@ impl Ready {
     }
 
     pub(crate) fn set_composing(&mut self, typing: bool) {
-        if typing == self.app.chat.composing {
+        if !typing_settles(self.app.chat.composing, typing, self.pressing) {
             return;
         }
         if typing {

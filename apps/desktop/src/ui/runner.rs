@@ -115,6 +115,7 @@ struct Ready {
     ime: Option<(iced_core::Rectangle, iced_core::input_method::Purpose)>,
     interaction: mouse::Interaction,
     pointer_hidden: bool,
+    pressing: bool,
     quit: bool,
     pending: Vec<UiEvent>,
     idle_inhibit: Option<crate::inhibit::IdleInhibitor>,

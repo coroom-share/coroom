@@ -141,6 +141,7 @@ impl Runner {
             ime: None,
             interaction: mouse::Interaction::None,
             pointer_hidden: false,
+            pressing: false,
             quit: false,
             pending: Vec::new(),
             idle_inhibit: None,

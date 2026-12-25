@@ -34,7 +34,9 @@ impl Ready {
                 self.reread_monitor();
             }
             WindowEvent::Moved(_) => self.reread_monitor(),
+            WindowEvent::MouseInput { state, .. } => self.pressed(state.is_pressed()),
             WindowEvent::Focused(focused) => {
+                self.pressed(false);
                 if let Some(gamepads) = self.input.as_ref().and_then(|i| i.gamepads.as_ref()) {
                     gamepads.set_focused(*focused);
                 }
@@ -72,6 +74,13 @@ impl Ready {
             _ => {}
         }
         false
+    }
+
+    fn pressed(&mut self, pressing: bool) {
+        self.pressing = pressing;
+        if !pressing && self.app.chat.composing {
+            self.window.request_redraw();
+        }
     }
 
     pub(crate) fn capture_key(&mut self, event: &WindowEvent) -> bool {

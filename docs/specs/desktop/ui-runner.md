@@ -53,6 +53,9 @@ a code that does not explain it. A version that failed to install is reported on
   without closing the panel and the `Ctrl+Alt` room shortcuts keep working. AltGr is neither Ctrl
   nor Alt (`AltGr+Q` types `@` and does not leave the room). With a dialog open the room shortcuts
   wait.
+- **A click never moves what it presses**: a press outside the chat field takes its focus, and with
+  it the hint line under it, so the buttons above would leave the pointer before the release and
+  the click would be lost. The focus change waits for the release (`typing_settles`).
 - **Vsync** optional (guest Settings or the Connection panel): `Fifo`. Otherwise the surface uses
   the lowest-latency mode it offers (immediate, mailbox or FIFO, in that order), also at 120 fps.
 - **HDR**: with HDR in Settings and a surface that supports it (`GpuContext::hdr_available`), the

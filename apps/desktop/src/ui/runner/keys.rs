@@ -72,6 +72,10 @@ pub(crate) fn make_hdr(
     Some((output, surface))
 }
 
+pub(crate) fn typing_settles(composing: bool, typing: bool, pressing: bool) -> bool {
+    typing != composing && (typing || !pressing)
+}
+
 pub(crate) fn chat_focused<M, T, R: iced_core::Renderer>(
     interface: &mut UserInterface<'_, M, T, R>,
     renderer: &R,
