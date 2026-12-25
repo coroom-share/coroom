@@ -8,6 +8,7 @@ mod control;
 mod crypto;
 mod input;
 mod media;
+mod picture;
 mod png;
 mod signal;
 mod update;
@@ -30,6 +31,7 @@ fn write_all(root: PathBuf) -> usize {
     api::api(&mut seeds);
     png::avatar(&mut seeds);
     png::codec(&mut seeds);
+    picture::picture(&mut seeds);
     update::update(&mut seeds);
     seeds.written
 }

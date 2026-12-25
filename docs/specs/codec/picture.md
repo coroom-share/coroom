@@ -91,7 +91,7 @@ A received picture is hostile until decoded. `probe` accepts only what `prepare`
 RGB or RGBA, not interlaced, baseline JPEG with three components (no progressive scans, which multiply
 the work per byte), and GIF. `decode` checks that the decoder sees the size `probe` read, gives the
 PNG decoder 4 MiB for its own buffers and never more than 4 Mi pixels of output. A truncated JPEG is
-shown as far as it goes. Nothing panics on any input.
+shown as far as it goes. Nothing panics on any input: the fuzz target `codec_picture` checks it.
 
 `Player::open` surveys the whole file first: every frame inside the canvas, at most 2000, and a trailer
 at the end. It keeps the canvas, one decoded frame and, for frames that restore what was under them, that

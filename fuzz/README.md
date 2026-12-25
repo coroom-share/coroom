@@ -53,4 +53,5 @@ each target for 120 s with AddressSanitizer every week and on demand.
 | `server_relay` | `Relay` as the socket hook: bindings, forwarding, limits; at most the two room peers bound | Commands: byte with the source (`>> 4`, of 4) and the command (`% 4`): 0 and 1 bind the host or the guest with a valid `Bind`; otherwise a frame (chunk) |
 | `server_avatar` | Server `avatar::validate`: decoding limits, own PNG stable on revalidation | The uploaded file |
 | `codec_slices` | `split_slices` for H.264, HEVC and AV1 | Codec byte and the packet |
+| `codec_picture` | Chat pictures: `probe`, `decode` and `Player` within their limits; what `prepare` accepts opens again with the same size; `preview_rgba` | The file |
 | `audio_jitter` | `JitterBuffer` with arbitrary sequences | Commands: `op % 3 == 0` advances and pops; otherwise pushes a packet (sequence, capture, flags, advance and chunk) |

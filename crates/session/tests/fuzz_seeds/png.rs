@@ -21,13 +21,17 @@ pub fn gray_png(header: (u32, u32), data: (u32, u32)) -> Vec<u8> {
         raw.push(0);
         raw.extend((0..data.0).map(|x| (x * 16 + y * 4) as u8));
     }
+    png(header, 0, &raw)
+}
+
+pub fn png(header: (u32, u32), colour: u8, raw: &[u8]) -> Vec<u8> {
     let length = u16::try_from(raw.len()).expect("fits in one block");
     let mut zlib = vec![0x78, 0x01, 0x01];
     zlib.extend_from_slice(&length.to_le_bytes());
     zlib.extend_from_slice(&(!length).to_le_bytes());
-    zlib.extend_from_slice(&raw);
+    zlib.extend_from_slice(raw);
     let (mut a, mut b) = (1u32, 0u32);
-    for &byte in &raw {
+    for &byte in raw {
         a = (a + u32::from(byte)) % 65_521;
         b = (b + a) % 65_521;
     }
@@ -35,7 +39,7 @@ pub fn gray_png(header: (u32, u32), data: (u32, u32)) -> Vec<u8> {
     let mut ihdr = Vec::new();
     ihdr.extend_from_slice(&header.0.to_be_bytes());
     ihdr.extend_from_slice(&header.1.to_be_bytes());
-    ihdr.extend_from_slice(&[8, 0, 0, 0, 0]);
+    ihdr.extend_from_slice(&[8, colour, 0, 0, 0]);
     let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
     for (kind, body) in [
         (b"IHDR", ihdr.as_slice()),
