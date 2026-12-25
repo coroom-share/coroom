@@ -6,6 +6,7 @@ mod picture {
     mod hostile;
     mod limits;
     mod metadata;
+    mod odd_jpegs;
     mod orientation;
     mod painter;
     mod players;

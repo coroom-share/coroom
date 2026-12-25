@@ -5,6 +5,7 @@ use gif::{DisposalMethod, Frame};
 
 use super::files::{exif, jpeg, jpeg_with, png, segment, webp};
 use super::gifs::{Animation, comment, frame};
+use super::odd_jpegs::OddJpegs;
 use super::samples::{hash, logo, photo};
 
 fn try_everything(bytes: &[u8]) {
@@ -74,6 +75,14 @@ fn damaged_files_never_panic() {
             }
             try_everything(&damaged);
         }
+    }
+}
+
+#[test]
+fn oddly_built_jpegs_never_panic() {
+    let mut odd = OddJpegs::new(7);
+    for _ in 0..1500 {
+        try_everything(&odd.next());
     }
 }
 

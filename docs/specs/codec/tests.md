@@ -95,7 +95,8 @@ whoever wants another build exports those variables, which take priority. This f
   sRGB untouched, alpha kept), `limits` (headers that lie, wire limits,
   noise that must shrink), `previews`, `animations` (rebuilt frame by frame identical, blocks dropped,
   limits, files that lie or stop), `players` (disposal, delays, loops), `painter` (40 random
-  animations against a plain painter), `hostile` (cut and damaged files). `samples` draws the pictures, `gifs` the
+  animations against a plain painter), `hostile` (cut and damaged files), `odd_jpegs` (a generator of JPEG
+  files with odd sampling, scans and restart intervals). `samples` draws the pictures, `gifs` the
   animations, and `files` writes and reads the containers.
 
 ## Tests (behaviour they pin)
