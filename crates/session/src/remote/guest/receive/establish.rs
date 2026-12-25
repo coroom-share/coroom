@@ -1,13 +1,16 @@
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex};
+use std::time::Instant;
 
-use coroom_transport::Endpoint;
+use coroom_transport::bulk::BulkPacer;
 use coroom_transport::connect::{Connector, Established, ExtraCandidates};
 use coroom_transport::media::{MediaReceiver, MediaReceiverConfig};
 use coroom_transport::proto::PROTOCOL_VERSION;
 use coroom_transport::proto::control::{ControlMessage, Hello, Role as WireRole};
 use coroom_transport::quic::{ControlReceiver, ControlSender};
+use coroom_transport::{Endpoint, Path};
 
+use super::super::super::chat::image::image_upload_ceiling_kbps;
 use super::super::super::{Core, GUEST_FRAME_INTERVAL, REPLY_TIMEOUT, lock};
 use super::super::network;
 use super::Dial;
@@ -65,6 +68,10 @@ pub(super) async fn establish(
         link.connection = Some(connection.clone());
         link.receiver = Some(Arc::clone(&receiver));
         link.control = Some(reply.clone());
+        let relay = (established.path == Path::Relayed).then_some(link.relay_max_kbps);
+        let mut pacer = BulkPacer::new(Instant::now());
+        pacer.set_ceiling_kbps(image_upload_ceiling_kbps(0, relay));
+        link.bulk = Some(Arc::new(Mutex::new(pacer)));
         if core.video_paused.load(Ordering::Acquire) {
             let _ = reply.send(&ControlMessage::VideoPaused { paused: true });
         }

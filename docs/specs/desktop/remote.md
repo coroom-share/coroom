@@ -29,7 +29,11 @@ comments: documentation lives in this spec.
   microphone, and outputs that make no sound (for the tests).
 - **Chat**: `say TEXT` in the `coroom host` console and in the `coroom join --headless` one
   (`JoinCommand`), `clear-chat` in the host's; messages print as `[21:05] Name: text` in local time
-  (`chat_line`).
+  (`chat_line`). Pictures, in both consoles (`PictureCommand`): `image PATH [TEXT]` sends a file
+  (a path with spaces goes in double quotes), `save-image ID PATH` writes a picture of the chat to
+  a new file and `cancel-image ID` stops one whose message has not left. A message with a picture
+  prints it as `[image PNG 1280x720 88 KB <id>]`, and each change of a picture as
+  `Chat image <id>: <state>.`
 
 ## network (`net`)
 
@@ -67,8 +71,8 @@ Network; `None` = the system's) and, in development only, media without SFrame.
   converted to Xbox 360), `Voice`. `Revoke` (for `deny`): `KeyboardMouse`, `Pad`, `Raw` (the gamepad
   goes back to converted), `Voice`.
 - `ConsoleCommand`: `Invite(name)`, `Help`, `List` (guests and permissions), `Allow`, `Deny`,
-  `Pause` (everyone's input), `Resume`, `Kick`, `Say(text)`, `ClearChat` (for everyone), `Quit`
-  (close the room). `CONSOLE_HELP` lists them.
+  `Pause` (everyone's input), `Resume`, `Kick`, `Say(text)`, `Picture(command)`, `ClearChat` (for
+  everyone), `Quit` (close the room). `CONSOLE_HELP` lists them.
 - `say_text`: the text of `say TEXT` (everything after the command, as is, spaces and emoji
   included) when the line is that command. `parse_console` reads a command; `Ok(None)` for an
   empty line; unknown commands and extra words are errors that name them.
@@ -76,10 +80,18 @@ Network; `None` = the system's) and, in development only, media without SFrame.
   server user (for `invite`); `invite_friend` invites `name` to the room of `session`.
 - `apply_console` applies a command and returns what to print. A `say` prints when the session
   delivers it (`ChatMessage`), not before.
-- `JoinCommand`: `Say(text)`, `Help`, `Quit`; `JOIN_CONSOLE_HELP`. `parse_join_console`: an empty
-  line is quit. `run_join_console`: `say` writes to the chat until `quit` (or an empty line), the
-  end of the input or the end of the session; without a console (in the background) it runs until
-  the session ends.
+- `JoinCommand`: `Say(text)`, `Picture(command)`, `Help`, `Quit`; `JOIN_CONSOLE_HELP`.
+  `parse_join_console`: an empty line is quit. `run_join_console`: `say` writes to the chat until
+  `quit` (or an empty line), the end of the input or the end of the session; without a console (in
+  the background) it runs until the session ends.
+- `PictureCommand`: `Send { path, text }`, `Save { id, path }`, `Cancel(id)`. `picture_command`
+  reads one (`Ok(None)` when the line is another command); the identifier is the 32 hexadecimal
+  digits of the chat line. `apply_picture` applies it and returns what to print: `Send` reads and
+  prepares the file (`clip::load`) and queues it; `Save` writes the picture as it travelled and
+  never over an existing file; when the picture has not arrived it asks for it (or says it is on
+  its way) and to repeat the command, and for an own one that was not sent, to send the file
+  again; `Cancel` stops an upload and says so, or says why not (unknown, its message already left,
+  or it is in the chat, as every picture of the host is from the start).
 - `auto_allow_guest`: `--auto-allow` grants `guest` what was asked (the first free slot for `pad`).
   `stdin_lines` reads standard input on a blocking thread (it ends when the input closes).
 - `run_host_console`: handles commands and `--auto-allow` until `quit`, until the session ends or,

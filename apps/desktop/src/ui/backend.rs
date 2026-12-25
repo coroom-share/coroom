@@ -39,10 +39,8 @@ mod execute;
 mod failures;
 use failures::{failed, session_failed};
 
-mod execute_room;
-
 mod execute_guest;
-
+mod execute_room;
 mod execute_system;
 
 mod host;
@@ -59,6 +57,8 @@ use live::*;
 
 mod mic;
 pub use mic::*;
+
+mod pictures;
 
 mod restore;
 use restore::*;

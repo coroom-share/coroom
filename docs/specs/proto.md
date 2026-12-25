@@ -11,6 +11,7 @@ workspace crate (`docs/development/architecture.md` §5). It fixes:
 - the v2 media header following the Media over QUIC model (`media::ObjectHeader`);
 - the `postcard` control messages (`control`) and signalling messages (`signal`), length-framed by
   `codec`;
+- the frames that open the transfer of a chat picture on its own stream (`blob`);
 - the guest input events (`input`), the audio packet header (`audio`);
 - the JSON types of the server account API (`api`, with `hex`);
 - the update feed `latest.json` and SemVer versions (`update`, `docs/specs/proto/update.md`);
@@ -18,7 +19,7 @@ workspace crate (`docs/development/architecture.md` §5). It fixes:
 
 Items carry no doc comments: documentation lives in this spec.
 
-### `PROTOCOL_VERSION: u16 = 24`
+### `PROTOCOL_VERSION: u16 = 25`
 
 Protocol version spoken by client and server. Published at the server's `GET /version`, bumped on
 every incompatible change. History:
@@ -47,6 +48,7 @@ every incompatible change. History:
 | 22 | `RelayToken` without address: the relay listens on the same UDP socket as signalling, so each client binds to the address it already used to reach the server |
 | 23 | guest video off (`ControlMessage::VideoPaused`, last): host sends it no video, does not count it for rate or codec, ignores its input |
 | 24 | guest pad status on the host machine (`ControlMessage::GamepadStatus`, last): created, paused, or not created and why |
+| 25 | pictures in room chat: a chat entry may carry one (`control::ChatEntry::image`, `control::ChatImage`), which travels sealed with its own key on a stream of its own (`blob`) |
 
 ### `Alpn`
 
@@ -70,6 +72,7 @@ ALPN identifiers (RFC 7301) used by the QUIC socket to demultiplex connections.
 - [signal](proto/signal.md): `signal`, `signal::message`
 - [control](proto/control.md): `control`, `control::video`, `control::peer`, `control::chat`, `control::message`
 - [control-2](proto/control-2.md): `control::datagram`
+- [chat-image](proto/chat-image.md): `control::chat::image`, `blob`
 - [input](proto/input.md): `input`, `input::event`, `input::pad`, `input::state`, `input::state::diff`, `input::error`, `input::packet`, `input::wire`
 - [hid](proto/hid.md): `hid`, `hid::parse`
 - [media](proto/media.md): `media`, `media::error`

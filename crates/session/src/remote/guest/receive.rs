@@ -15,6 +15,7 @@ use super::super::{Core, SessionEvent, lock};
 use super::audio::audio_receiver;
 use super::control::control_loop;
 use super::cursor::control_datagrams;
+use super::images::fetch_images;
 use super::media::{capabilities, media_loop};
 use super::{FrameQueue, network};
 use crate::loopback::DecodeControl;
@@ -84,12 +85,14 @@ pub(super) async fn receive(
     }
     let quality_task = quality::spawn(core, &receiver, &connection, probe);
     let datagram_task = tokio::spawn(control_datagrams(Arc::clone(core), connection.clone()));
+    let images_task = tokio::spawn(fetch_images(Arc::clone(core), connection.clone()));
     playing.store(true, Ordering::Release);
     let input_task = spawn_input(core, &connection, &receiver);
     let result = media_loop(core, &connection, &receiver, &reply, frames, &decode).await;
     input_task.abort();
     quality_task.abort();
     datagram_task.abort();
+    images_task.abort();
     if let Some(task) = &audio_task {
         task.stop();
     }

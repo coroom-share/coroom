@@ -49,6 +49,16 @@ pub(super) struct Id {
 }
 
 #[derive(Debug, Deserialize)]
+pub(super) struct Key {
+    pub(super) key: u64,
+}
+
+#[derive(Debug, Deserialize)]
+pub(super) struct ImageId {
+    pub(super) id: String,
+}
+
+#[derive(Debug, Deserialize)]
 pub(super) struct User {
     pub(super) user: u64,
 }
@@ -80,6 +90,7 @@ pub(super) struct Join {
     pub(super) server: Option<String>,
     #[serde(default)]
     pub(super) mic: bool,
+    pub(super) muted: bool,
 }
 
 #[derive(Debug, Deserialize)]

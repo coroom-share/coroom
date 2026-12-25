@@ -31,6 +31,7 @@ fun RoomScreen(
         when {
             phase is RoomPhase.Failed -> onClose()
             phase == RoomPhase.Joining -> onCancelJoin()
+            state.viewing != null -> actions.chat.onView(null)
             state.panel != Panel.None -> actions.onClosePanel()
             else -> actions.onAskLeave(true)
         }

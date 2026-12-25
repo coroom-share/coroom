@@ -81,6 +81,19 @@ wrote. Limit of 10 messages per 10 s per person: the host drops the excess and t
 first. Nothing goes to disk or to the server; system notices (joins, leaves, permissions) do not
 travel through the chat.
 
+A message may carry one picture: a still one (JPEG or PNG, up to 2 MiB and 4 Mi pixels) or an
+animated GIF (up to 8 MiB and 2 Mi pixels). The application prepares it before sending: a still
+one is scaled down to the limits and an animation over them is refused; both are written again
+without metadata, with a tiny preview that travels in the message. The picture never
+goes on the control stream. Whoever sends it seals it with a key of its own and uploads it to the
+host on a stream of its own (`coroom_proto::blob`); the key travels inside the sealed message, so
+the host stores and the relay forwards bytes that only room members open. The host keeps the
+pictures of the last 50 messages, sealed and in memory (up to 64 MiB, oldest out first), and each
+member fetches them one at a time: at once for live messages, the newest 8 of a history, the rest
+on request. Transfers are paced under what video is using (`coroom_transport::bulk`), and QUIC
+sends media datagrams ahead of stream data, so a picture does not disturb the game. Limit of 8
+pictures and 32 MiB per minute per person.
+
 ## Security in transit
 Every connection runs over QUIC with TLS 1.3 and a hybrid post-quantum key exchange (also through
 the relay, which only forwards its packets), and above it the content is end-to-end encrypted: the
@@ -90,6 +103,7 @@ blocks the stream; input uses a pairwise HPKE key with X-Wing, so no guest can r
 another's. The relay does not even see media headers, and the SFrame layer sits above QUIC on both
 paths. Chat is sealed with AES-256-GCM and a per-epoch group key (MLS exporter `coroom chat v1`):
 neither the forwarding host nor the relay reads it, and whoever leaves stops reading what is
-written after; the host sets authorship. The main known limit is that the server acts as the key
+written after; the host sets authorship. Each chat picture is sealed with its own random key, which
+travels only inside the sealed message. The main known limit is that the server acts as the key
 directory: the safety number mitigates it, and comparing it the first time is advisable. Details in
 [security](security.md).

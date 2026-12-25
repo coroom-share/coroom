@@ -43,6 +43,11 @@ impl Room {
             }
             Some(Command::Video(change)) => ctx.change_video(change),
             Some(Command::Chat(text)) => ctx.chat_from_host(text),
+            Some(Command::ChatImage {
+                text,
+                image,
+                sealed,
+            }) => ctx.chat_image_from_host(text, image, sealed),
             Some(Command::ChatClear) => ctx.chat_clear(),
             Some(Command::OfferHandoff(guest)) => {
                 let can_host = lock(&ctx.core.guests)

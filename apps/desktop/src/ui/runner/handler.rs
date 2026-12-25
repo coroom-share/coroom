@@ -107,9 +107,12 @@ impl ApplicationHandler<UserEvent> for Runner {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
-        let Some(ready) = self.ready.as_ref() else {
+        let Some(ready) = self.ready.as_mut() else {
             return;
         };
+        if let Some(event) = ready.drops.flush() {
+            ready.drag(event);
+        }
         match ready.next_wake() {
             Some(at) => event_loop.set_control_flow(ControlFlow::WaitUntil(at)),
             None => event_loop.set_control_flow(ControlFlow::Wait),

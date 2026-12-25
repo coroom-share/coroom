@@ -84,8 +84,9 @@ and key, so installing it subscribes to updates).
 
 Not requested, because a portal covers it: screen capture (`ScreenCast`), host input
 (`RemoteDesktop`, libei), the keyring (`Secret`: identity and credentials are sealed with its key in
-the sandbox's data directory, without `--talk-name=org.freedesktop.secrets`), opening links and
-notifications.
+the sandbox's data directory, without `--talk-name=org.freedesktop.secrets`), choosing and saving
+files (`FileChooser`), files pasted or dropped from other programs (`FileTransfer`), opening links
+and notifications.
 
 ## Host setup
 
@@ -166,6 +167,9 @@ Versions up to 1.3.0 still ask the GitHub API, so the releases keep their assets
 | `POST_NOTIFICATIONS` | Invitation notices while the app stays open in the background |
 | `VIBRATE` | Gamepad rumble sent by the game |
 | `REQUEST_INSTALL_PACKAGES` | Hand a verified release APK to the system installer for updates (Android asks first; the app explains why before) |
+
+Chat images need no storage or media permission: the system's photo picker hands over only the
+images the user picks, and its "create document" dialog the file where one is saved.
 
 Touchscreen, microphone, gamepad and Wi-Fi are declared as optional features, so TVs, tablets
 without a microphone and phones without a gamepad can install it. The version is read from the

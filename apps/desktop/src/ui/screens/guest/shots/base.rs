@@ -71,7 +71,7 @@ pub(crate) fn video(app: &mut App) {
     }
 }
 
-pub(super) fn settled(app: &mut App) {
+pub(crate) fn settled(app: &mut App) {
     let second = Duration::from_secs(1);
     if let Some(state) = app.guest.as_mut() {
         state.panel_at -= second;

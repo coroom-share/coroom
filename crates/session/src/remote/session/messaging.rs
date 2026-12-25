@@ -89,12 +89,8 @@ impl RemoteSession {
                     .ring
                     .own_leaf()
                     .ok_or(SessionError::Chat(ChatError::NoKeys))?;
-                let message = lock(&self.core.chat)
-                    .seal_own(own_leaf, &text, Instant::now())
-                    .map_err(SessionError::Chat)?;
-                control
-                    .send(&message)
-                    .map_err(|err| SessionError::Chat(ChatError::Failed(err.to_string())))
+                chat::send_own(&self.core, &control, own_leaf, &text, None)
+                    .map_err(SessionError::Chat)
             }
         }
     }

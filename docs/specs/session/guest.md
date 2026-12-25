@@ -1,8 +1,9 @@
 # coroom-session: remote::chat, remote::chat::text, remote::chat::rate, remote::chat::wire, remote::chat::state, remote::chat::events, remote::guest, remote::guest::audio, remote::guest::lifecycle, remote::guest::join, remote::guest::run
 
 ## remote::chat
-Room text chat: text validation, rate limit, host-side history, and end-to-end encryption with the
+Room chat: text validation, rate limit, host-side history, and end-to-end encryption with the
 chat key of the MLS epoch (`coroom_crypto::chat`). Neither the server nor the relay can read it.
+A message may carry one picture (`docs/specs/session/chat-images.md`).
 
 - **Star topology**: the guest seals its message with the newest epoch key it has and sends it to
   the host on the control stream (`ControlMessage::Chat`). The host opens it, checks that it was
@@ -29,7 +30,7 @@ chat key of the MLS epoch (`coroom_crypto::chat`). Neither the server nor the re
 | `CHAT_ECHO_EXPIRY = 20 s` | how long an un-echoed own message counts on the guest (two windows since sent) |
 | `CHAT_PENDING_MAX = 64` | max messages kept for an epoch the guest does not have yet |
 | `ChatAuthor { guest, leaf, name }` | `guest`: guest id (0 = host), as in `RoomMember::guest`; `leaf`: MLS leaf when written (leaves can be reused after someone leaves); `name`: display name, empty only on the host for its own lines |
-| `ChatLine { author, text, at_unix_ms, own }` | one message (`SessionEvent::ChatMessage`/`ChatHistory`); plain text with newlines and emoji; Unix ms set by the host; `own`: written by this device. `Display`: `"{name}: {text}"`, `"You: …"` for own unnamed, `"Host: …"` for others unnamed |
+| `ChatLine { author, text, at_unix_ms, own, image }` | one message (`SessionEvent::ChatMessage`/`ChatHistory`); plain text with newlines and emoji, empty only next to a picture; Unix ms set by the host; `own`: written by this device; `image`: its picture, if any (`ChatPicture`). `Display`: `"{name}: {text}"`, `"You: …"` for own unnamed, `"Host: …"` for others unnamed; a picture shows as its `label()` before the text |
 | `unix_ms_now()` (crate) | system clock Unix time in ms, 0 if before the epoch |
 
 ## remote::chat::text
@@ -38,6 +39,8 @@ chat key of the MLS epoch (`coroom_crypto::chat`). Neither the server nor the re
   `CHAT_TEXT_MAX_CHARS` characters and `CHAT_TEXT_MAX_BYTES` bytes (inputs above twice the byte
   limit are rejected up front): `Empty`, `TooLong { chars }`, `ControlCharacters`. Tests:
   `remote::chat::tests::text::texts_are_trimmed_and_checked`.
+- `validate_caption(text)`: the same, except that an empty text is fine: the text of a message
+  with a picture.
 
 ## remote::chat::error
 `ChatError`: why a message was not sent; apps match it for a translated sentence, `Display` (English)
@@ -45,7 +48,8 @@ is for the log and the CLI. `Empty`, `TooLong { chars }`, `ControlCharacters` (f
 `validate_text`); `TooFast { wait_secs }` (own rate limit; `ChatError::too_fast(wait)` rounds the
 wait up, at least 1 s); `Opening` (host, room still opening); `NoHost` (guest, no control link yet);
 `NoKeys` (guest, no chat epoch yet); `Ended` (the session ended); `Failed(detail)` (encoding,
-sealing or sending failed). Tests: `remote::chat::tests::rate::the_rate_limit_allows_ten_messages_every_ten_seconds`,
+sealing or sending failed); `ImageTooLarge { bytes }`, `ImageInvalid` (from `check_picture`);
+`TooManyImages { wait_secs }` (own picture allowance; `ChatError::too_many_images(wait)`). Tests: `remote::chat::tests::rate::the_rate_limit_allows_ten_messages_every_ten_seconds`,
 `remote::chat::tests::text::chat_events_render_as_text`.
 
 ## remote::chat::rate

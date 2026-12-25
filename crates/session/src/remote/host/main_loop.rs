@@ -11,7 +11,7 @@ use super::server_loss::{ServerLoss, lost, retry};
 use super::stall::{CAPTURE_STALL, CaptureStall};
 use crate::SessionError;
 use crate::remote::SessionWarning;
-use crate::remote::{Command, SessionEvent, mapping_report};
+use crate::remote::{Command, SessionEvent, lock, mapping_report};
 
 pub(super) async fn main_loop(
     room: &mut Room,
@@ -51,6 +51,7 @@ pub(super) async fn main_loop(
                     core.emit(SessionEvent::SourceLost);
                 }
                 ctx.announce_sharing();
+                lock(&core.images.vault).expire(Instant::now());
                 if let Some(state) = loss.as_mut()
                     && retry(state, room, signal).await
                 {

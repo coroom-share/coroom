@@ -121,6 +121,9 @@ impl App {
         if let Some(at) = self.chat.next_tick(self.now) {
             consider(at);
         }
+        if let Some(at) = chat::next_frame(self) {
+            consider(at);
+        }
         if let Some(at) = home::next_tick(self) {
             consider(at);
         }

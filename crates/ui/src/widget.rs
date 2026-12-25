@@ -1,10 +1,12 @@
 mod badge;
 mod buttons;
 mod code;
+mod drop;
 mod field;
 mod notice;
 mod page;
 mod rail;
+mod ring;
 mod seat;
 mod select;
 mod settings;
@@ -22,6 +24,7 @@ pub use buttons::{
     Button, Kind, button_with, destructive, flat, icon_button, normal, primary, with_tooltip,
 };
 pub use code::{CodeSize, code_cells, code_groups, code_width};
+pub use drop::{dashed_outline, drop_target};
 pub use field::{Field, field};
 pub use notice::{banner, dialog, modal, toast, with_toasts};
 pub use page::{card, card_button, equal_height_row, page, page_header};
@@ -29,6 +32,7 @@ pub use rail::{
     RAIL_GLYPH, RAIL_ITEM, RAIL_NARROW, RAIL_WIDE, RAIL_WIDE_FROM, RailItem, rail, rail_count,
     rail_glyph_id, rail_is_wide, rail_tooltip,
 };
+pub use ring::{RING, ring, ring_arc, ring_step};
 pub(crate) use seat::seat_outline;
 pub use seat::{avatar, empty_seat, empty_seat_on, initials, vacant_seat};
 pub use select::{ellipsize, menu, segmented, select, select_fixed};

@@ -3,6 +3,7 @@ use super::*;
 impl App {
     pub(crate) fn navigate(&mut self, page: Page) -> Vec<Effect> {
         self.account_menu = false;
+        self.chat.pictures.viewer = None;
         let mut effects = Vec::new();
         if self.in_room_as_guest() && self.screen != Screen::Login {
             if page == Page::Host && self.host.room.is_none() {

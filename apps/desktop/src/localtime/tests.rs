@@ -16,6 +16,16 @@ fn civil_dates_round_trip() {
 }
 
 #[test]
+fn stamps_name_a_file_by_its_local_date_and_time() {
+    assert_eq!(stamp(SUMMER, 0), "20260701-120000");
+    assert_eq!(stamp(SUMMER, 13 * 3600), "20260702-010000");
+    assert_eq!(stamp(WINTER, -13 * 3600), "20260114-230000");
+    assert_eq!(stamp(-1, 0), "19691231-235959");
+    let leap = days_from_civil(2028, 2, 29) * 86_400;
+    assert_eq!(stamp(leap, 61), "20280229-000101");
+}
+
+#[test]
 fn posix_rules_give_summer_and_winter_time() {
     let europe = PosixTz::parse("CET-1CEST,M3.5.0,M10.5.0/3").expect("regla");
     assert_eq!(europe.offset(SUMMER), 2 * 3600);

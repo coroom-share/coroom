@@ -2,7 +2,10 @@ package coroom.android.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleDefaults
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -22,7 +25,11 @@ fun CoroomTheme(
         darkTheme -> FallbackDark
         else -> FallbackLight
     }
-    CompositionLocalProvider(LocalCoroomColors provides if (darkTheme) DarkExtra else LightExtra) {
+    CompositionLocalProvider(
+        LocalCoroomColors provides if (darkTheme) DarkExtra else LightExtra,
+        LocalContentColor provides scheme.onSurface,
+        LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             shapes = CoroomShapes,

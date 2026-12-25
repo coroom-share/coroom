@@ -19,6 +19,9 @@ this spec.
 | `settings` | Settings |
 | `diagnostics` | Diagnostics |
 | `rail` | The navigation rail at narrow and wide window sizes |
+| `chat` | The room chat with images, as guest and as host |
+| `controllers` | The controllers page |
+| `readiness` | The readiness check |
 
 The units are the screens' scene builders of `ui::shots` (`UNITS`, `unit_scenes`), the same
 scenes as `cargo test -p coroom --test shots`, which still draws them all.

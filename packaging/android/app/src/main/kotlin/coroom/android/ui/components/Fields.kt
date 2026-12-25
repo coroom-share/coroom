@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -116,7 +117,15 @@ fun PillTextField(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (state.text.isEmpty()) Text(placeholder, style = style, color = colors.onSurfaceVariant)
+                if (state.text.isEmpty()) {
+                    Text(
+                        text = placeholder,
+                        style = style,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 inner()
             }
         },

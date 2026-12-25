@@ -1,3 +1,4 @@
+use super::mic::ClosedMic;
 use super::*;
 
 pub(super) fn pad_state_event(guest: &Guest, slot: u8) -> UiEvent {
@@ -109,22 +110,24 @@ pub(super) fn guest_audio(request: &JoinRequest, emit: &Emit) -> GuestAudio {
             None
         }
     };
-    let voice = if request.mic {
-        match coroom_session::audio::mic_source(None) {
-            Ok(mic) => Some(VoiceInput {
-                talk: TalkMode::VoiceActivity,
-                ..VoiceInput::new(mic)
-            }),
-            Err(err) => {
-                tracing::warn!(error = %err, "no microphone");
+    let voice = match coroom_session::audio::mic_source(None) {
+        Ok(mic) => Some(VoiceInput {
+            talk: TalkMode::VoiceActivity,
+            ..VoiceInput::new(if request.mic {
+                mic
+            } else {
+                Box::new(ClosedMic(mic))
+            })
+        }),
+        Err(err) => {
+            tracing::warn!(error = %err, "no microphone");
+            if request.mic {
                 emit(UiEvent::Warning {
                     sentence: sentence::audio(&AudioIssue::MicUnavailable(err)),
                 });
-                None
             }
+            None
         }
-    } else {
-        None
     };
     GuestAudio {
         speaker,

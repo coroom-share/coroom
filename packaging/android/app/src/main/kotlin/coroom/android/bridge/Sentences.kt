@@ -22,7 +22,11 @@ class Sentences(private val context: Context) {
 
     fun localized(json: JsonObject): JsonObject = JsonObject(
         json.mapValues { (key, value) ->
-            if (key in SAID && value is JsonObject) JsonPrimitive(resolve(value)) else value
+            when {
+                key in SAID && value is JsonObject -> JsonPrimitive(resolve(value))
+                key in LISTS && value is JsonArray -> JsonArray(value.map { if (it is JsonObject) localized(it) else it })
+                else -> value
+            }
         },
     )
 
@@ -41,5 +45,6 @@ class Sentences(private val context: Context) {
 
     private companion object {
         val SAID = setOf("error", "check_error", "sentence", "note")
+        val LISTS = setOf("images")
     }
 }

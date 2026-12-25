@@ -19,9 +19,9 @@ has its own label. All are listed here, taken from each module's constants (not 
 
 | Item | Description |
 |---|---|
-| `Use` | `HkdfSalt`, `HkdfInfo`, `MlsExporter` (RFC 9420 §8.5), `HpkeInfo` (prefix of HPKE `info`, RFC 9180), `HpkeExport` (`Context.Export`), `Hash` (SHA-2 prefix), `Signature` (prefix of an identity-signed message), `MlDsaContext` (FIPS 204 context), `Magic` (file header). |
+| `Use` | `HkdfSalt`, `HkdfInfo`, `MlsExporter` (RFC 9420 §8.5), `HpkeInfo` (prefix of HPKE `info`, RFC 9180), `HpkeExport` (`Context.Export`), `Hash` (SHA-2 prefix), `Signature` (prefix of an identity-signed message), `MlDsaContext` (FIPS 204 context), `Magic` (file header), `AeadAad` (start of the associated data of an AEAD seal). |
 | `Label { name, kind, secret, bytes }` | `name` = module and constant; `secret` = input secret it derives from (`None` if it derives no key). |
-| `labels()` | All labels: input (pairwise secret), hpke seal / pairwise (HPKE), MLS exporters (sframe, chat), safety, sealed (portal secret); with `pq` the X-Wing seed salt (Ed25519 seed) and X-Wing key signature label; with `pq-sign` the ML-DSA seed salt, hybrid prefix, ML-DSA context and ML-DSA key binding prefix. |
+| `labels()` | All labels: input (pairwise secret), hpke seal / pairwise (HPKE), MLS exporters (sframe, chat), chat image (its own key), safety, sealed (portal secret); with `pq` the X-Wing seed salt (Ed25519 seed) and X-Wing key signature label; with `pq-sign` the ML-DSA seed salt, hybrid prefix, ML-DSA context and ML-DSA key binding prefix. |
 
 ## domains::signature
 

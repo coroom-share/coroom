@@ -1,5 +1,7 @@
 mod attach;
+mod blob;
 mod chat;
+mod chat_image;
 mod codec;
 mod commands;
 mod connect;

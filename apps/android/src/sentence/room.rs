@@ -42,6 +42,11 @@ pub fn chat(err: &ChatError) -> Sentence {
         ChatError::NoKeys => Sentence::new("chat_still_not_available"),
         ChatError::Ended => Sentence::new("chat_error_ended"),
         ChatError::Failed(_) => Sentence::new("chat_error_failed"),
+        ChatError::ImageTooLarge { .. } => Sentence::new("chat_error_image_too_large"),
+        ChatError::ImageInvalid => Sentence::new("chat_error_image_invalid"),
+        ChatError::TooManyImages { wait_secs } => {
+            Sentence::new("chat_error_too_many_images").with(*wait_secs)
+        }
     }
 }
 

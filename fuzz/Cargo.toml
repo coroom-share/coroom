@@ -22,24 +22,18 @@ coroom-transport = { path = "../crates/transport" }
 coroom-codec = { path = "../crates/codec", default-features = false }
 coroom-audio = { path = "../crates/audio", default-features = false, features = ["bundled-opus"] }
 coroom-server = { path = "../apps/server", features = ["fuzzing"] }
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+gif = { version = "=0.14.2", default-features = false, features = ["raii_no_panic", "std"] }
 
 [profile.dev]
 debug = "line-tables-only"
 
-[profile.dev.package.openh264-sys2]
-opt-level = 3
-
-[profile.dev.package.yuv]
-opt-level = 3
-
-[profile.dev.package.raptorq]
-opt-level = 3
-
-[profile.dev.package.argon2]
-opt-level = 3
-
-[profile.dev.package.blake2]
-opt-level = 3
+[profile.dev.package]
+openh264-sys2 = { opt-level = 3 }
+yuv = { opt-level = 3 }
+raptorq = { opt-level = 3 }
+argon2 = { opt-level = 3 }
+blake2 = { opt-level = 3 }
 
 [profile.release]
 debug = "line-tables-only"
@@ -87,6 +81,13 @@ bench = false
 [[bin]]
 name = "proto_control"
 path = "fuzz_targets/proto_control.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "proto_chat"
+path = "fuzz_targets/proto_chat.rs"
 test = false
 doc = false
 bench = false
@@ -164,6 +165,13 @@ bench = false
 [[bin]]
 name = "codec_slices"
 path = "fuzz_targets/codec_slices.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "codec_picture"
+path = "fuzz_targets/codec_picture.rs"
 test = false
 doc = false
 bench = false

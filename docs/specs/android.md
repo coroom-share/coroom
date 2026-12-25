@@ -14,6 +14,7 @@ Everything else is tested on the development machine without Android.
 | `app` | Process state and the JSON operations ([app.md](android/app.md)) |
 | `events` | The events the interface receives ([events.md](android/events.md)) |
 | `guest` | The session inside a room: video, audio, touch, keyboard, gamepads, cursor ([guest.md](android/guest.md)) |
+| `images` | Chat images: the queue waiting to be sent, open images and their frames ([images.md](android/images.md)) |
 | `mouse` | A mouse or touchpad attached to the phone, and on-screen keyboard text ([guest.md](android/guest.md)) |
 | `store` | Credentials and identity sealed with the key kept by the Android Keystore ([storage.md](android/storage.md)) |
 | `avatars` | The disk cache of avatars ([storage.md](android/storage.md)) |

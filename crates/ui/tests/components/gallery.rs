@@ -83,6 +83,9 @@ fn widgets(theme: &Theme) -> Vec<Element<'static, Msg>> {
         ui::toast(Tone::Error, "Could not"),
         ui::progress("Checking…", None, 0.3),
         ui::progress("Uploading…", Some(0.5), 0.0),
+        ui::ring(0.0),
+        ui::ring(0.64),
+        ui::drop_target("Drop to attach"),
         ui::empty_state(
             Icon::Users,
             "No friends",

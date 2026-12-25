@@ -40,6 +40,8 @@ every public item of its submodules (`chat`, `datagram`, `message`, `peer`, `vid
 - Since v24 the host tells the guest the state of the pad of its slot on the host machine
   (`GamepadStatus`): created, paused, or not created and why. Before, the guest only knew raw vs
   converted. Also last.
+- Since v25 a chat message may carry a picture (`ChatEntry::image`). No control message changed:
+  the picture travels sealed on its own stream (`docs/specs/proto/chat-image.md`).
 
 | Constant | Value | Meaning |
 |---|---|---|
@@ -105,7 +107,7 @@ End-to-end encrypted chat payloads and limits.
 | `CHAT_TEXT_MAX_BYTES` | 8000 | max UTF-8 bytes (2000 × 4); implied by the char limit, but lets a huge text be rejected without counting chars |
 | `CHAT_HISTORY_MAX` | 50 | messages the host keeps and sends to newcomers |
 | `CHAT_TAG_LEN` | 16 | AES-GCM tag added by sealing |
-| `CHAT_ENTRY_MAX_BYTES` | `CHAT_TEXT_MAX_BYTES + MEMBER_NAME_MAX + 32` | max encoded `ChatEntry`: text, name and `postcard` bound for integers and lengths |
+| `CHAT_ENTRY_MAX_BYTES` | `CHAT_TEXT_MAX_BYTES + MEMBER_NAME_MAX + 32 + CHAT_IMAGE_ENTRY_MAX_BYTES` | max encoded `ChatEntry`: text, name, `postcard` bound for integers and lengths, and its picture |
 | `CHAT_MESSAGE_SEALED_MAX` | `CHAT_ENTRY_MAX_BYTES + CHAT_TAG_LEN` | max ciphertext of `Chat` |
 | `CHAT_HISTORY_SEALED_MAX` | `CHAT_HISTORY_MAX * CHAT_ENTRY_MAX_BYTES + 8 + CHAT_TAG_LEN` | max ciphertext of `ChatHistory` |
 
@@ -113,12 +115,13 @@ End-to-end encrypted chat payloads and limits.
   of an MLS epoch (AES-256-GCM). Nonce = `sender_leaf (u32 BE) ‖ counter (u64 BE)`; associated data
   = `epoch (u64 BE) ‖ kind`. `sender_leaf` is the sealer's MLS leaf (author guest towards host; host
   towards guests); `counter` grows with every seal in that epoch; `ciphertext` includes the tag.
-- `ChatEntry { guest, leaf, name, text, at_unix_ms }`: plaintext of a chat message. `guest` (author
-  id, 0 = host, as `Member::guest`), `leaf` and `name` are set by the host; `name` <=
+- `ChatEntry { guest, leaf, name, text, at_unix_ms, image }`: plaintext of a chat message. `guest`
+  (author id, 0 = host, as `Member::guest`), `leaf` and `name` are set by the host; `name` <=
   `MEMBER_NAME_MAX` bytes, empty when the author is the host (the guest already has it from
   signalling); `text` within `CHAT_TEXT_MAX_CHARS`/`CHAT_TEXT_MAX_BYTES`; `at_unix_ms` set by the
-  host when forwarding (or writing its own).
-  - `within_limits()`: name and text within their limits.
+  host when forwarding (or writing its own); `image` is the picture it carries, if any (`ChatImage`).
+  The protocol allows an empty `text`; the session only accepts it next to a picture.
+  - `within_limits()`: name, text and picture within their limits.
   - `history_within_limits(&[ChatEntry])`: at most `CHAT_HISTORY_MAX` entries, each within limits.
 - `chat_text_within_limits(&str)`: text within `CHAT_TEXT_MAX_BYTES` and `CHAT_TEXT_MAX_CHARS`.
 - Invariant (tested): the largest entry and the largest history fit their caps, and the largest

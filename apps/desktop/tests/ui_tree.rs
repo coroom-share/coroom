@@ -79,6 +79,7 @@ fn say(app: &mut App, seq: u64, text: &str) {
             text: text.to_owned(),
             at_unix_ms: 1_000 + seq,
             own: true,
+            image: None,
         },
     ))));
 }
@@ -134,4 +135,27 @@ fn clearing_the_room_chat_keeps_the_tree() {
         let _ = frame(&mut app, &mut renderer, SIZES[1], cache);
     }
     assert!(rooms > 0, "no scene with the room open");
+}
+
+#[test]
+fn the_chat_field_keeps_the_focus_when_the_tray_empties() {
+    use iced_core::widget::{Id, operation::focusable};
+    let Some(mut renderer) = renderer() else {
+        return;
+    };
+    let scene = coroom_desktop::ui::shots::scene("14-chat-image-tray-light");
+    let mut app = scene.expect("scene with a tray").app;
+    let size = Size::new(SIZE.0 as f32, SIZE.1 as f32);
+    let mut interface = UserInterface::build(app.view(), size, Cache::new(), &mut renderer);
+    let mut field = focusable::focus::<()>(Id::new(chat::INPUT_ID));
+    interface.operate(&renderer, &mut field);
+    let focus = coroom_desktop::ui::focus::focus(&mut interface, &renderer);
+    assert!(focus.focused.is_some(), "the field takes the focus");
+    let cache = interface.into_cache();
+    assert!(!app.chat.pictures.tray.is_empty());
+    app.update(Message::Chat(chat::Msg::Send));
+    assert!(app.chat.pictures.tray.is_empty());
+    let mut interface = UserInterface::build(app.view(), size, cache, &mut renderer);
+    let after = coroom_desktop::ui::focus::focus(&mut interface, &renderer);
+    assert_eq!(after, focus, "writing goes on after sending");
 }

@@ -18,6 +18,7 @@ fn the_history_keeps_the_last_fifty_and_clears() {
             name: String::new(),
             text: format!("mensaje {i}"),
             at_unix_ms: i as u64,
+            image: None,
         };
         host.post(entry, 0).expect("send");
     }
@@ -64,6 +65,7 @@ fn messages_of_an_epoch_not_yet_processed_wait_for_it() {
         name: String::new(),
         text: "already in epoch 4".into(),
         at_unix_ms: 9,
+        image: None,
     };
     let sealed = sealed_of(host.post(entry, 0).expect("send").0);
     assert_eq!(sealed.epoch, 4);

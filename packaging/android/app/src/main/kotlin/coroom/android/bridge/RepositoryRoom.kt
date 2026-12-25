@@ -28,17 +28,20 @@ suspend fun CoroomRepository.askToJoin(user: Long) {
     call("ask_to_join") { put("user", user) }
 }
 
-suspend fun CoroomRepository.join(code: String, mic: Boolean) {
+suspend fun CoroomRepository.join(code: String, mic: Boolean, muted: Boolean) {
     dismissInvitation(code)
-    call("join") {
-        put("code", code)
-        put("server", _account.value?.server)
-        put("mic", mic)
+    roomMutex.withLock {
+        call("join") {
+            put("code", code)
+            put("server", _account.value?.server)
+            put("mic", mic)
+            put("muted", muted)
+        }
     }
 }
 
 suspend fun CoroomRepository.leave() {
-    runCatching { call("leave") }
+    roomMutex.withLock { runCatching { call("leave") } }
 }
 
 suspend fun CoroomRepository.sendChat(text: String) {
@@ -59,10 +62,6 @@ suspend fun CoroomRepository.setMicMuted(muted: Boolean) {
 
 suspend fun CoroomRepository.setVideoPaused(paused: Boolean) {
     call("set_video_paused") { put("paused", paused) }
-}
-
-suspend fun CoroomRepository.setJoinMuted(muted: Boolean) {
-    call("set_join_muted") { put("muted", muted) }
 }
 
 suspend fun CoroomRepository.logFiles(): List<String> = callAs("log_files", ListSerializer(String.serializer()))

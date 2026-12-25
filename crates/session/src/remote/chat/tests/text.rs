@@ -16,6 +16,7 @@ fn chat_events_render_as_text() {
         text: "shall we start? 🎮".into(),
         at_unix_ms: 0,
         own: false,
+        image: None,
     };
     assert_eq!(
         SessionEvent::ChatMessage(line.clone()).to_string(),

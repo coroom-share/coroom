@@ -45,7 +45,7 @@ Summary of the findings (details in [§4](security-findings.md#4-findings)):
 |---|---|---|
 | **Honest but curious server** (the operator looks at the database, the log and the traffic going through the relay) | See accounts, friends, open rooms, who enters which room and when, IP addresses, volume, size and timing of the packets the relay forwards | Read anything of the peer connection, not even the media headers: the relay does not terminate QUIC (it forwards the packets encrypted end to end between the peers' identities); read video, audio, voice, input or chat (moreover, SFrame, HPKE and the epoch's chat key, which it never has); know what is typed or played |
 | **Malicious** (or compromised) **server** | All of the above; deny service; cut or reorder messages; present a fake identity key on first contact (I-1); impersonate the pairwise key offer: **no** (it is signed); downgrade to X25519: **no longer** (C-1) | Decrypt or forge media, input or chat of a room whose safety numbers were checked; make MLS commits (only the host's, signed, is valid) |
-| **Malicious guest** (room member) | See and hear what the host shares while inside; send input if permitted; read the chat while inside and the last 50 messages on entering; write in it (10 every 10 s); try to exhaust resources of the host or of other guests with hostile packets (bounded: M-1) | Read or forge another guest's input (pairwise key); write in the chat under someone else's name (the host sets the author according to the stream it arrives on); keep reading input, media or chat after being kicked (new MLS epoch); make MLS commits |
+| **Malicious guest** (room member) | See and hear what the host shares while inside; send input if permitted; read the chat while inside and the last 50 messages on entering; write in it (10 every 10 s) and send pictures (8 and 32 MiB a minute, each checked by the host before it is forwarded); try to exhaust resources of the host or of other guests with hostile packets (bounded: M-1) | Read or forge another guest's input (pairwise key); write in the chat under someone else's name (the host sets the author according to the stream it arrives on); keep reading input, media or chat after being kicked (new MLS epoch); make MLS commits |
 | **Hostile network** (on the path, without the server) | See addresses, sizes and timings; drop or delay packets | Read or modify anything: QUIC with TLS 1.3 (X25519MLKEM768) end to end between peers (also through the relay), raw keys pinned between peers and the server certificate pinned or validated |
 | **Host** | Is trusted for its room: sees and decides everything, and input is injected into its machine; sets the author and time of every chat message and keeps the history (in memory, while the room lasts) | — |
 
@@ -57,7 +57,7 @@ Summary of the findings (details in [§4](security-findings.md#4-findings)):
 | MLS (RFC 9420, `openmls`) | Room membership, forward secrecy and post-compromise recovery when someone enters or leaves | MLS control messages go as `PublicMessage` (signed, not encrypted): the server sees who enters and leaves (it already knows through signalling) |
 | SFrame (RFC 9605) | Content of video, audio and voice against the server and against whoever forwards without being the sender; replays | Metadata against room members: sizes, timing, track, intra flag |
 | HPKE (RFC 9180) with X-Wing | Each guest's input against the other guests and the server; post-quantum | — |
-| Chat (MLS exporter per epoch, AES-256-GCM) | Text, author and time against the server and the relay; whoever leaves stops reading what is written afterwards; replays; a history or a clear order passing as a message | Authentication of each member: the key is a group key (see below); size and timing of the messages; nothing against the host |
+| Chat (MLS exporter per epoch, AES-256-GCM; one random key per picture) | Text, pictures, author and time against the server and the relay; whoever leaves stops reading what is written afterwards; replays; a history or a clear order passing as a message; a picture served under another identifier | Authentication of each member: the key is a group key (see below); size and timing of the messages and of the pictures; nothing against the host |
 | Accounts | Only linked devices open signalling and the relay | The server not lying about keys (I-1) |
 
 **The chat and the group key.** The chat goes over each guest's control stream with the host
@@ -71,6 +71,26 @@ between that guest and the host, with TLS end to end also through the relay (whi
 its packets and does not have its keys). Before protocol 19, the relay terminated TLS and a guest in
 collusion with whoever controlled it could impersonate the host in the chat; that is no longer
 possible.
+
+**Pictures in the chat.** A picture is hostile until decoded, whoever sent it. Before sending,
+the application writes every picture again (`coroom_codec::picture`): metadata (EXIF with its place
+and camera, colour profiles, text blocks) and the hidden colour of erased pixels never leave the
+computer. On arrival, the host (for what guests upload) and every guest (for what they fetch) check
+that the bytes are the announced size, open with the key of the message and are exactly the kind
+and dimensions the message announced. That check walks the whole file, block by block, in code of
+our own, and accepts only what the application itself writes: no metadata, no extra blocks, one
+plain scan in a JPEG. No decoder sees a file before that, and decoding runs with fixed limits of
+memory, pixels and, for animations, pixels a second. A
+picture travels sealed with a key of its own (AES-256-GCM, fresh per picture, associated data bound
+to its identifier) that exists only inside sealed chat messages: the relay sees size and timing,
+and the host, a room member, is the only one that stores it, sealed and in memory, while its
+message is among the last 50. An identifier names one picture for as long as the room lives: the
+host never takes a second upload under an identifier that was posted, and a guest never lets a
+later message change what an identifier means, so no member can put a picture under somebody
+else's message. A guest holds at most two unclaimed uploads and three transfers at once, its
+allowance follows its identity key (leaving and joining again does not renew it), and what the
+host sends it is paced below the video of the whole room; a member who leaves keeps the pictures
+it already had, like the text. Dropped or pasted links are never fetched.
 
 **User-installed certificates on Android.** The Android app trusts CA certificates that the user
 installs on the phone, also in release builds, on purpose: servers are self-hosted and often signed

@@ -44,14 +44,34 @@ pub(crate) fn is_modifier(code: KeyCode) -> bool {
     )
 }
 
-pub(crate) fn make_renderer(gpu: &GpuContext, format: wgpu::TextureFormat) -> Renderer {
+struct Redraw(crate::ui::video::Wake);
+
+impl Notifier for Redraw {
+    fn request_redraw(&self) {
+        (self.0)();
+    }
+
+    fn invalidate_layout(&self) {
+        (self.0)();
+    }
+}
+
+pub(crate) fn redraw_shell(wake: &crate::ui::video::Wake) -> Shell {
+    Shell::new(Redraw(Arc::clone(wake)))
+}
+
+pub(crate) fn make_renderer(
+    gpu: &GpuContext,
+    format: wgpu::TextureFormat,
+    shell: &Shell,
+) -> Renderer {
     let engine = Engine::new(
         &gpu.adapter,
         gpu.device.clone(),
         gpu.queue.clone(),
         format,
         None,
-        Shell::headless(),
+        shell.clone(),
     );
     Renderer::new(engine, Font::DEFAULT, Pixels(14.0))
 }
@@ -70,6 +90,26 @@ pub(crate) fn make_hdr(
         "HDR surface (Rgba16Float, ExtendedSrgbLinear)"
     );
     Some((output, surface))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ViewerKey {
+    Step { forward: bool },
+    Nothing,
+    Other,
+}
+
+pub(crate) fn viewer_key(code: KeyCode, modified: bool) -> ViewerKey {
+    match code {
+        KeyCode::Tab => ViewerKey::Nothing,
+        KeyCode::ArrowLeft if !modified => ViewerKey::Step { forward: false },
+        KeyCode::ArrowRight if !modified => ViewerKey::Step { forward: true },
+        _ => ViewerKey::Other,
+    }
+}
+
+pub(crate) fn typing_settles(composing: bool, typing: bool, pressing: bool) -> bool {
+    typing != composing && (typing || !pressing)
 }
 
 pub(crate) fn chat_focused<M, T, R: iced_core::Renderer>(

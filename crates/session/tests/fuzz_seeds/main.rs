@@ -3,11 +3,13 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 mod api;
+mod chat;
 mod common;
 mod control;
 mod crypto;
 mod input;
 mod media;
+mod picture;
 mod png;
 mod signal;
 mod update;
@@ -25,11 +27,13 @@ fn write_all(root: PathBuf) -> usize {
     crypto::sframe(&mut seeds, &payload);
     crypto::mls(&mut seeds);
     control::control(&mut seeds);
+    chat::chat(&mut seeds);
     signal::signal(&mut seeds, &payload[..240], &payload[..180]);
     signal::relay(&mut seeds);
     api::api(&mut seeds);
     png::avatar(&mut seeds);
     png::codec(&mut seeds);
+    picture::picture(&mut seeds);
     update::update(&mut seeds);
     seeds.written
 }

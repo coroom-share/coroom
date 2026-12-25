@@ -28,7 +28,7 @@ pub(super) fn composer(app: &App, look: Look) -> Element<'_, Message> {
         editor = editor.on_action(|action| Message::Chat(Msg::Edit(action)));
     }
     let draft = chat.draft.text();
-    let empty = draft.trim().is_empty();
+    let empty = draft.trim().is_empty() && chat.pictures.tray.is_empty();
     let send = ui::with_tooltip(
         button(center(icon_with(
             Icon::Send,
@@ -46,32 +46,16 @@ pub(super) fn composer(app: &App, look: Look) -> Element<'_, Message> {
         .on_press_maybe((ready && !empty).then_some(Message::Chat(Msg::Send))),
         t!("chat-send"),
     );
-    let mut content = column![
-        row![editor, send]
-            .spacing(space::XS)
-            .align_y(Alignment::End)
-    ]
-    .spacing(space::XXS);
+    let line = row![attach_button(app, look), editor, send]
+        .spacing(space::XS)
+        .align_y(Alignment::End);
+    let mut content = column![column![ui::slot(tray(app, look)), line]].spacing(space::XXS);
     let chars = draft.trim_end_matches('\n').chars().count();
     let mut notes = row![].spacing(space::XS).align_y(Alignment::Center);
     let mut any = false;
     if let Some(error) = &chat.error {
         any = true;
-        notes = notes.push(
-            row![
-                icon_with(Icon::CircleAlert, 14.0, SvgClass::Tone(Tone::Error)),
-                text(error.as_str())
-                    .size(type_size::CAPTION)
-                    .class(match look.surface {
-                        Surface::Overlay => TextClass::Overlay,
-                        Surface::Window => TextClass::Tone(Tone::Error),
-                    })
-                    .wrapping(Wrapping::WordOrGlyph)
-            ]
-            .spacing(6)
-            .align_y(Alignment::Center)
-            .width(Length::Fill),
-        );
+        notes = notes.push(container(sentence(look, error)).width(Length::Fill));
     } else if chat.composing && look.surface == Surface::Overlay {
         any = true;
         notes = notes.push(

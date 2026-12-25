@@ -5,10 +5,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import coroom.android.bridge.ChatImage
 import coroom.android.bridge.ChatMessage
+import coroom.android.bridge.ImagePreview
+import coroom.android.bridge.ImageProgress
+import coroom.android.bridge.ImageState
 import coroom.android.bridge.Member
+import coroom.android.bridge.OutgoingImage
 import coroom.android.bridge.RoomStats
 import coroom.android.ui.text
 import coroom.android.ui.theme.CoroomTheme
@@ -63,6 +69,26 @@ private fun RoomChatPreview() {
     }
 }
 
+@Preview(name = "Room: chat images", widthDp = 844, heightDp = 390)
+@Composable
+private fun RoomChatImagesPreview() {
+    CoroomTheme(darkTheme = true, dynamicColor = false) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.tertiaryContainer)) {
+            RoomOverlay(PreviewRoom.withImages, PreviewRoom.actions)
+        }
+    }
+}
+
+@Preview(name = "Room: an image open", widthDp = 844, heightDp = 390)
+@Composable
+private fun RoomImageViewerPreview() {
+    CoroomTheme(darkTheme = true, dynamicColor = false) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.tertiaryContainer)) {
+            RoomOverlay(PreviewRoom.withImages.copy(viewing = "route"), PreviewRoom.actions)
+        }
+    }
+}
+
 internal object PreviewRoom {
     val state = RoomUiState(
         code = "K7Q2MZ",
@@ -100,5 +126,26 @@ internal object PreviewRoom {
         permissions = InputPermissions(keyboardMouse = false, gamepadSlot = 1),
         noticeSeq = 1,
     )
-    val actions = RoomActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+    private fun image(id: String, state: ImageState) = ChatImage(
+        id = id,
+        format = "png",
+        width = 1200,
+        height = 800,
+        preview = ImagePreview(2, 2, intArrayOf(0xFF7FB4B8.toInt(), 0xFF5D8F95.toInt(), 0xFFE8D5AA.toInt(), 0xFF6F8F4E.toInt())),
+        progress = ImageProgress(state, done = 64, total = 100),
+    )
+
+    val withImages = state.copy(
+        panel = Panel.Chat,
+        unreadChat = false,
+        chat = listOf(ChatMessage(guest = 0, name = "Bea", text = "Look at the route", image = image("route", ImageState.Ready))),
+        chatCount = 1,
+        outbox = listOf(
+            OutgoingImage(key = 1, image = image("sending", ImageState.Sending)),
+            OutgoingImage(key = 2, image = image("waiting", ImageState.Tray)),
+        ),
+        preparing = setOf(3),
+    )
+
+    val actions = RoomActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, ChatActions(mutableStateOf(""), {}, {}, {}, {}, {}, {}, {}))
 }

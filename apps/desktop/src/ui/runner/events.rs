@@ -2,6 +2,9 @@ use super::*;
 
 impl Ready {
     pub(crate) fn window_event(&mut self, event_loop: &ActiveEventLoop, event: WindowEvent) {
+        if let Some(event) = self.drops.window_event(&event) {
+            self.drag(event);
+        }
         let bar_was_visible = self.bar_visible();
         if self.window_state(event_loop, &event) || self.capture_key(&event) {
             return;
@@ -47,13 +50,7 @@ impl Ready {
                     } else {
                         capture_now = true;
                     }
-                } else if self.talks_with_video_off()
-                    && let Some(actions) = self.input.as_mut().and_then(|input| {
-                        input
-                            .capture
-                            .push_to_talk_key(key.physical_key, pressed, key.repeat)
-                    })
-                {
+                } else if let Some(actions) = self.talk_key(key) {
                     self.apply(actions);
                     return;
                 } else if pressed

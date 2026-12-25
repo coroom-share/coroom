@@ -807,37 +807,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "calloop"
-version = "0.14.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43b32313e937c8721c9d17ee9bf60699a6402b4b7c2cb6ac1bee0ffcaa4b4e5e"
-dependencies = [
- "bitflags 2.13.2",
- "polling",
- "rustix 1.1.6",
- "tracing",
-]
-
-[[package]]
 name = "calloop-wayland-source"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "95a66a987056935f7efce4ab5668920b5d0dac4a7c99991a67395f13702ddd20"
 dependencies = [
- "calloop 0.13.0",
+ "calloop",
  "rustix 0.38.44",
- "wayland-backend",
- "wayland-client",
-]
-
-[[package]]
-name = "calloop-wayland-source"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "138efcf0940a02ebf0cc8d1eff41a1682a46b431630f4c52450d6265876021fa"
-dependencies = [
- "calloop 0.14.5",
- "rustix 1.1.6",
  "wayland-backend",
  "wayland-client",
 ]
@@ -1061,15 +1037,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "clipboard_wayland"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "003f886bc4e2987729d10c1db3424e7f80809f3fc22dbc16c685738887cb37b8"
-dependencies = [
- "smithay-clipboard",
-]
-
-[[package]]
 name = "clipboard_x11"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1233,10 +1200,11 @@ dependencies = [
 
 [[package]]
 name = "coroom"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "ashpd",
  "clap",
+ "clipboard-win",
  "coroom-render",
  "coroom-server",
  "coroom-session",
@@ -1255,6 +1223,7 @@ dependencies = [
  "image",
  "png 0.18.1",
  "rpassword",
+ "rustix 1.1.6",
  "serde",
  "serde_json",
  "tempfile",
@@ -1263,6 +1232,8 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "unic-langid",
+ "wayland-client",
+ "wayland-server",
  "windows",
  "winit",
  "winreg",
@@ -1272,7 +1243,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-android"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "coroom-session",
  "coroom-transport",
@@ -1290,7 +1261,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-audio"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "bytemuck",
  "coroom-denoise",
@@ -1313,7 +1284,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-capture"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "ashpd",
  "coroom-proto",
@@ -1327,14 +1298,18 @@ dependencies = [
 
 [[package]]
 name = "coroom-codec"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "ash",
  "coroom-proto",
  "coroom-testkit",
+ "gif 0.14.2",
+ "image",
  "libc",
+ "moxcms",
  "ndk",
  "openh264",
+ "png 0.18.1",
  "rsmpeg",
  "serde",
  "serde_json",
@@ -1345,7 +1320,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-crypto"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -1373,7 +1348,7 @@ source = "git+https://github.com/coroom-share/coroom-denoise?rev=e5a0eb4eb4db63c
 
 [[package]]
 name = "coroom-input"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "ashpd",
  "coroom-crypto",
@@ -1396,7 +1371,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-proto"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "postcard",
  "proptest",
@@ -1406,7 +1381,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-render"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "ash",
  "bytemuck",
@@ -1416,7 +1391,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-server"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "argon2",
  "bytes",
@@ -1449,7 +1424,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-session"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "bytes",
  "coroom-audio",
@@ -1470,11 +1445,11 @@ dependencies = [
 
 [[package]]
 name = "coroom-testkit"
-version = "1.4.1"
+version = "1.5.0"
 
 [[package]]
 name = "coroom-transport"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "aws-lc-rs",
  "bytes",
@@ -1509,7 +1484,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-ui"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "iced_core",
  "iced_widget",
@@ -1517,7 +1492,7 @@ dependencies = [
 
 [[package]]
 name = "coroom-vhci-attach"
-version = "1.4.1"
+version = "1.5.0"
 dependencies = [
  "rustix 1.1.6",
 ]
@@ -2664,6 +2639,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "gif"
+version = "0.14.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee8cfcc411d9adbbaba82fb72661cc1bcca13e8bba98b364e62b2dba8f960159"
+dependencies = [
+ "weezl",
+]
+
+[[package]]
 name = "gilrs"
 version = "0.11.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3471,15 +3455,15 @@ dependencies = [
  "moxcms",
  "num-traits",
  "png 0.18.1",
- "zune-core 0.5.3",
- "zune-jpeg 0.5.15",
+ "zune-core 0.5.6",
+ "zune-jpeg 0.5.19",
 ]
 
 [[package]]
 name = "image-webp"
-version = "0.2.4"
+version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "525e9ff3e1a4be2fbea1fdf0e98686a6d98b4d8f937e1bf7402245af1909e8c3"
+checksum = "7c8d2831f3eb9706eeac62164959a288f12c047a3c53b353c6c00d5d60eb5c7f"
 dependencies = [
  "byteorder-lite",
  "quick-error",
@@ -5932,7 +5916,7 @@ version = "0.45.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a8928798c0a55e03c9ca6c4c6846f76377427d2c1e1f7e6de3c06ae57942df43"
 dependencies = [
- "gif",
+ "gif 0.13.3",
  "image-webp",
  "log",
  "pico-args",
@@ -6241,7 +6225,7 @@ dependencies = [
  "ab_glyph",
  "log",
  "memmap2",
- "smithay-client-toolkit 0.19.2",
+ "smithay-client-toolkit",
  "tiny-skia 0.11.4",
 ]
 
@@ -6601,8 +6585,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3457dea1f0eb631b4034d61d4d8c32074caa6cd1ab2d59f2327bd8461e2c0016"
 dependencies = [
  "bitflags 2.13.2",
- "calloop 0.13.0",
- "calloop-wayland-source 0.3.0",
+ "calloop",
+ "calloop-wayland-source",
  "cursor-icon",
  "libc",
  "log",
@@ -6617,44 +6601,6 @@ dependencies = [
  "wayland-protocols-wlr",
  "wayland-scanner",
  "xkeysym",
-]
-
-[[package]]
-name = "smithay-client-toolkit"
-version = "0.20.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0512da38f5e2b31201a93524adb8d3136276fa4fe4aafab4e1f727a82b534cc0"
-dependencies = [
- "bitflags 2.13.2",
- "calloop 0.14.5",
- "calloop-wayland-source 0.4.1",
- "cursor-icon",
- "libc",
- "log",
- "memmap2",
- "rustix 1.1.6",
- "thiserror 2.0.21",
- "wayland-backend",
- "wayland-client",
- "wayland-csd-frame",
- "wayland-cursor",
- "wayland-protocols",
- "wayland-protocols-experimental",
- "wayland-protocols-misc",
- "wayland-protocols-wlr",
- "wayland-scanner",
- "xkeysym",
-]
-
-[[package]]
-name = "smithay-clipboard"
-version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71704c03f739f7745053bde45fa203a46c58d25bc5c4efba1d9a60e9dba81226"
-dependencies = [
- "libc",
- "smithay-client-toolkit 0.20.0",
- "wayland-backend",
 ]
 
 [[package]]
@@ -8109,32 +8055,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "wayland-protocols-experimental"
-version = "20250721.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40a1f863128dcaaec790d7b4b396cc9b9a7a079e878e18c47e6c2d2c5a8dcbb1"
-dependencies = [
- "bitflags 2.13.2",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wayland-scanner",
-]
-
-[[package]]
-name = "wayland-protocols-misc"
-version = "0.3.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e9567599ef23e09b8dad6e429e5738d4509dfc46b3b21f32841a304d16b29c8"
-dependencies = [
- "bitflags 2.13.2",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
- "wayland-scanner",
-]
-
-[[package]]
 name = "wayland-protocols-plasma"
 version = "0.3.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8169,6 +8089,19 @@ dependencies = [
  "proc-macro2",
  "quick-xml",
  "quote",
+]
+
+[[package]]
+name = "wayland-server"
+version = "0.31.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0dde9c29be0f723a573977de51ee455bf3dfa03652730a74f9dd3b337e374d75"
+dependencies = [
+ "bitflags 2.13.2",
+ "downcast-rs 1.2.1",
+ "rustix 1.1.6",
+ "wayland-backend",
+ "wayland-scanner",
 ]
 
 [[package]]
@@ -8446,7 +8379,6 @@ checksum = "d5654226305eaf2dde8853fb482861d28e5dcecbbd40cb88e8393d94bb80d733"
 dependencies = [
  "clipboard-win",
  "clipboard_macos",
- "clipboard_wayland",
  "clipboard_x11",
  "raw-window-handle",
  "thiserror 2.0.21",
@@ -8669,7 +8601,7 @@ dependencies = [
  "bitflags 2.13.2",
  "block2 0.5.1",
  "bytemuck",
- "calloop 0.13.0",
+ "calloop",
  "cfg_aliases",
  "concurrent-queue",
  "core-foundation 0.9.4",
@@ -8691,7 +8623,7 @@ dependencies = [
  "redox_syscall 0.4.1",
  "rustix 0.38.44",
  "sctk-adwaita",
- "smithay-client-toolkit 0.19.2",
+ "smithay-client-toolkit",
  "smol_str",
  "tracing",
  "unicode-segmentation",
@@ -9172,9 +9104,9 @@ checksum = "3f423a2c17029964870cfaabb1f13dfab7d092a62a29a89264f4d36990ca414a"
 
 [[package]]
 name = "zune-core"
-version = "0.5.3"
+version = "0.5.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d56377fd46368984a170bc5aac5567e52ca5da874caa60bea39fcbca78fb658b"
+checksum = "7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a"
 
 [[package]]
 name = "zune-jpeg"
@@ -9187,11 +9119,11 @@ dependencies = [
 
 [[package]]
 name = "zune-jpeg"
-version = "0.5.15"
+version = "0.5.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296"
+checksum = "e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15"
 dependencies = [
- "zune-core 0.5.3",
+ "zune-core 0.5.6",
 ]
 
 [[package]]

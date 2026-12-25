@@ -55,6 +55,7 @@ internal fun sendChar(unicodeChar: Int): Boolean {
 internal fun RoomContent(room: RoomViewModel, video: VideoView) {
     CoroomTheme(darkTheme = true) {
         val state by room.state.collectAsStateWithLifecycle()
+        val chat = rememberChatActions(room)
         SideEffect {
             video.inputEnabled = state.phase == RoomPhase.InRoom
             video.mouseAllowed = state.phase == RoomPhase.InRoom && state.panel == Panel.None &&
@@ -71,10 +72,10 @@ internal fun RoomContent(room: RoomViewModel, video: VideoView) {
                 onClosePanel = room::closePanel,
                 onAskLeave = room::askLeave,
                 onLeave = room::leave,
-                onSendChat = room::sendChat,
                 onClearNotice = room::clearNotice,
                 onRevealOverlay = room::revealOverlay,
                 onShareLog = room::shareLog,
+                chat = chat,
                 onToggleVideo = room::toggleVideo,
             ),
             onCancelJoin = room::leave,

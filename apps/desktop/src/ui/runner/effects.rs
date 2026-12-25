@@ -53,6 +53,8 @@ impl Ready {
         };
         let typing = chat::active(&self.app) && chat_focused(&mut interface, &self.renderer);
         if draw {
+            let look = |sight: &mut chat::Sight| interface.operate(&self.renderer, sight);
+            messages.extend(chat::in_sight(&self.app, look));
             interface.draw(
                 &mut self.renderer,
                 &theme,
@@ -85,7 +87,7 @@ impl Ready {
     }
 
     pub(crate) fn set_composing(&mut self, typing: bool) {
-        if typing == self.app.chat.composing {
+        if !typing_settles(self.app.chat.composing, typing, self.pressing) {
             return;
         }
         if typing {
@@ -100,30 +102,6 @@ impl Ready {
         };
         let actions = input.capture.release_held();
         self.apply(actions);
-    }
-
-    pub(crate) fn focus_chat(&mut self, on: bool) {
-        use iced_core::widget::operation::focusable;
-        self.operate(if on {
-            Box::new(focusable::focus(iced_core::widget::Id::new(chat::INPUT_ID)))
-        } else {
-            Box::new(focusable::unfocus())
-        });
-        if on {
-            self.release_game_keys();
-        }
-    }
-
-    fn operate(&mut self, mut op: Box<dyn iced_core::widget::Operation>) {
-        let mut interface = UserInterface::build(
-            self.app.view(),
-            self.viewport.logical_size(),
-            std::mem::take(&mut self.cache),
-            &mut self.renderer,
-        );
-        interface.operate(&self.renderer, op.as_mut());
-        self.cache = interface.into_cache();
-        self.window.request_redraw();
     }
 
     pub(crate) fn dispatch(&mut self, message: Message) {
@@ -157,17 +135,17 @@ impl Ready {
                     let more = self.app.update(Message::FullscreenChanged(on));
                     self.run_effects(more);
                 }
+                Effect::PasteText { late } => self.paste_text(late),
+                Effect::Picture(chat::PictureJob::Upload(large)) => self.upload(large),
                 Effect::Quit => self.quit = true,
                 Effect::UpdateCommand(crate::update::Command::Restart) => {
                     crate::update::request_restart();
                     self.quit = true;
                 }
                 Effect::FocusChat(on) => self.focus_chat(on),
-                Effect::CursorToEnd(id) => self.operate(Box::new(
-                    iced_core::widget::operation::text_input::move_cursor_to_end(
-                        iced_core::widget::Id::new(id),
-                    ),
-                )),
+                Effect::CursorToEnd(id) => self.cursor_to_end(id),
+                Effect::ChatToEnd => self.operate(Box::new(chat::to_the_end())),
+                Effect::FocusWindow => self.window.focus_window(),
                 Effect::SetImmersive(on) => {
                     if let Some(input) = self.input.as_mut() {
                         let actions = input.capture.set_immersive(on);

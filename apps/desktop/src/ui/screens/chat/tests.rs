@@ -1,6 +1,11 @@
 use coroom_session::remote::{ChatAuthor, ChatError, RoomMember};
 use coroom_session::{GuestId, SessionError};
 
+use std::sync::Arc;
+
+use crossbeam_channel::bounded;
+use iced_core::Size;
+
 use super::*;
 use crate::ui::app::tests::app;
 use crate::ui::screens::guest;
@@ -17,6 +22,7 @@ fn line(guest: u32, name: &str, text: &str, own: bool) -> ChatLine {
         text: text.into(),
         at_unix_ms: 1_792_098_120_000,
         own,
+        image: None,
     }
 }
 
@@ -51,3 +57,4 @@ fn type_text(app: &mut App, text: &str) {
 
 mod focus;
 mod messages;
+mod pictures;

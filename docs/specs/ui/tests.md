@@ -40,6 +40,8 @@ are checked too.
   item is an accent fill, not grey; card is the lightest plane, dialog not below it; card fillet low contrast but
   visible (1.15–1.6); what floats over video is the room's dark in both modes. Default-blue palette values are the
   palette contract (`#3584e4` accent, etc.).
+- Over a white or black image: the cross and the progress of a round button (3:1); on the drop target, its text (AA)
+  and icon (3:1).
 - Status lamps are told apart (live is not the error red; green, amber distinct; error is crimson).
 - Controls that draw without explanatory text are visible on their own (3:1, WCAG 1.4.11) in both modes with any
   accent: slider handle and empty rail, chosen segment, off or disabled switch, ticket dashes; placeholders read

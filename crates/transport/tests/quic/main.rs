@@ -1,3 +1,5 @@
+mod blob;
+mod blob_limits;
 #[path = "../common/mod.rs"]
 mod common;
 mod datagrams;

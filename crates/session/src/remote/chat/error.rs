@@ -3,6 +3,7 @@ use std::time::Duration;
 
 use coroom_transport::proto::control::CHAT_TEXT_MAX_CHARS;
 
+use super::image::{CHAT_IMAGE_RATE, CHAT_IMAGE_RATE_BYTES, CHAT_IMAGE_RATE_WINDOW};
 use super::{CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,15 +16,28 @@ pub enum ChatError {
     NoHost,
     NoKeys,
     Ended,
+    ImageTooLarge { bytes: usize },
+    ImageInvalid,
+    TooManyImages { wait_secs: u64 },
     Failed(String),
 }
 
 impl ChatError {
     pub fn too_fast(wait: Duration) -> ChatError {
         ChatError::TooFast {
-            wait_secs: wait.as_secs_f64().ceil().max(1.0) as u64,
+            wait_secs: wait_secs(wait),
         }
     }
+
+    pub fn too_many_images(wait: Duration) -> ChatError {
+        ChatError::TooManyImages {
+            wait_secs: wait_secs(wait),
+        }
+    }
+}
+
+fn wait_secs(wait: Duration) -> u64 {
+    wait.as_secs_f64().ceil().max(1.0) as u64
 }
 
 impl fmt::Display for ChatError {
@@ -53,6 +67,19 @@ impl fmt::Display for ChatError {
                 f.write_str("The chat is not available yet: the room keys are missing.")
             }
             ChatError::Ended => f.write_str("The session has ended."),
+            ChatError::ImageTooLarge { bytes } => write!(
+                f,
+                "The image is too large to send ({} KB).",
+                bytes.div_ceil(1024)
+            ),
+            ChatError::ImageInvalid => f.write_str("That is not an image that can be sent."),
+            ChatError::TooManyImages { wait_secs } => write!(
+                f,
+                "Too many images: wait {wait_secs} s before sending another (at most \
+                 {CHAT_IMAGE_RATE} and {} MiB every {} s).",
+                CHAT_IMAGE_RATE_BYTES >> 20,
+                CHAT_IMAGE_RATE_WINDOW.as_secs()
+            ),
             ChatError::Failed(why) => write!(f, "Could not send the message: {why}."),
         }
     }

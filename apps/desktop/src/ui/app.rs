@@ -70,6 +70,7 @@ mod state;
 pub use state::*;
 
 mod night;
+pub(crate) use night::Night;
 use night::*;
 
 #[derive(Debug)]
@@ -84,6 +85,7 @@ pub struct App {
     pub page_change: Option<PageChange>,
     pub history: Vec<Page>,
     pub window: iced_core::Size,
+    pub scale: f32,
     pub live_since: Option<Instant>,
     pub account: Option<AccountInfo>,
     pub friends: Load<Friends>,

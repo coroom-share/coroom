@@ -35,6 +35,7 @@ impl App {
         let handing_to = self.host.handoff.as_ref().map(|(_, name)| name.clone());
         let back = matches!(message, Message::Shortcut(Shortcut::Back));
         let mut effects = self.reduce(message);
+        effects.extend(chat::due(self));
         let room = self.room_open();
         if room != self.update.updater.room_open() {
             let commands = self.update.updater.set_room_open(room);
@@ -136,7 +137,7 @@ impl App {
     }
 
     pub(crate) fn overlay_open(&self) -> bool {
-        self.dialog.is_some() || self.diagnostics.open
+        self.dialog.is_some() || self.diagnostics.open || self.chat.pictures.viewer.is_some()
     }
 
     pub(crate) fn overlay_shown(&self) -> f32 {

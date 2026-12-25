@@ -17,10 +17,6 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
         json!({ "ok": null })
     );
     assert_eq!(
-        call(&app, "set_join_muted", r#"{"muted": true}"#),
-        json!({ "ok": null })
-    );
-    assert_eq!(
         call(&app, "set_mic_muted", r#"{"muted": true}"#),
         json!({ "error": crate::sentence::Sentence::new("error_unknown") })
     );
@@ -30,7 +26,7 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
     );
     assert_eq!(call(&app, "stats", ""), json!({ "ok": null }));
     assert!(
-        call(&app, "join", r#"{"code": "  "}"#)
+        call(&app, "join", r#"{"code": "  ", "muted": false}"#)
             .get("error")
             .is_some()
     );
@@ -46,10 +42,63 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
 }
 
 #[test]
+fn an_earlier_room_only_stops_its_motors() {
+    let (_dir, app) = app();
+    *lock(&app.room) = 2;
+    app.emit_from(1, UiEvent::Ended { error: None });
+    app.emit_from(
+        1,
+        UiEvent::Rumble {
+            device_id: 7,
+            slot: 2,
+            strong: 0,
+            weak: 0,
+        },
+    );
+    let event = app.next_event(Duration::ZERO).expect("the motors stop");
+    assert!(event.contains("rumble"), "{event}");
+    assert_eq!(app.next_event(Duration::ZERO), None);
+    assert_eq!(*lock(&app.room), 2, "the room of now stays open");
+
+    app.emit_from(
+        2,
+        UiEvent::MoveToRoom {
+            code: "M4P9XB".to_owned(),
+            host_name: "Bea".to_owned(),
+        },
+    );
+    app.emit_from(2, UiEvent::ChatCleared);
+    let event = app.next_event(Duration::ZERO).expect("the room moves");
+    assert!(event.contains("move_to_room"), "{event}");
+    assert_eq!(app.next_event(Duration::ZERO), None, "and says no more");
+}
+
+#[test]
+fn images_need_a_room() {
+    let (_dir, app) = app();
+    for (method, args) in [
+        ("retry_image", r#"{"key": 1}"#),
+        ("remove_image", r#"{"key": 1}"#),
+        ("fetch_image", r#"{"id": "1"}"#),
+    ] {
+        assert!(call(&app, method, args).get("error").is_some(), "{method}");
+    }
+    assert!(app.add_image(1, b"GIF89a").contains("error_unknown"));
+    assert!(
+        app.add_pixels(1, 1, 1, &mut [0; 4])
+            .contains("error_unknown")
+    );
+    assert_eq!(app.open_image("1", 64, false), None);
+    assert_eq!(app.next_frame(1, &mut [0; 4]), None);
+    app.close_image(1);
+    assert_eq!(app.image_bytes("1"), None);
+}
+
+#[test]
 fn joining_without_an_account_ends_with_the_reason() {
     let (_dir, app) = app();
     assert_eq!(
-        call(&app, "join", r#"{"code": "K7Q2MZ"}"#),
+        call(&app, "join", r#"{"code": "K7Q2MZ", "muted": false}"#),
         json!({ "ok": null })
     );
     let event = std::iter::from_fn(|| app.next_event(Duration::from_secs(10)))

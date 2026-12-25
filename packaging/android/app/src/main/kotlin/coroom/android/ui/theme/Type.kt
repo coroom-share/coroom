@@ -48,6 +48,8 @@ object CoroomText {
 
     val label = scale.bodySmall
 
+    val author = scale.labelMedium
+
     val body = scale.bodyLarge
 
     val button = scale.labelLarge

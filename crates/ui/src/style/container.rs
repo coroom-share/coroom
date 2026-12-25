@@ -33,6 +33,7 @@ pub enum ContainerClass {
     VideoFocus,
     Code,
     Skeleton,
+    DropTarget,
     Seat {
         background: Rgb,
         text: Rgb,

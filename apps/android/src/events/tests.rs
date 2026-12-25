@@ -91,6 +91,7 @@ fn session_events_become_interface_events_and_host_ones_stay_out() {
         text: "hello".to_owned(),
         at_unix_ms: 1_700_000_000_000,
         own: false,
+        image: None,
     };
     let chat = Chat {
         guest: 0,
@@ -98,6 +99,7 @@ fn session_events_become_interface_events_and_host_ones_stay_out() {
         text: "hello".to_owned(),
         at_unix_ms: 1_700_000_000_000,
         own: false,
+        image: None,
     };
     assert_eq!(
         from_session(&SessionEvent::ChatMessage(line.clone())),

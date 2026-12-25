@@ -2,6 +2,7 @@ pub mod app;
 pub mod avatars;
 pub mod events;
 pub mod guest;
+pub mod images;
 pub mod jni;
 mod log;
 pub mod mouse;

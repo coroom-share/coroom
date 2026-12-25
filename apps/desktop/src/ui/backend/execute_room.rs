@@ -37,6 +37,7 @@ impl Backend {
             }),
             Effect::SendChat(text) => self.send_chat(text),
             Effect::ClearChat => self.clear_chat(),
+            Effect::Picture(job) => self.picture(job),
             Effect::ChatNotify { title, body } => self.spawn("notice", move |_| {
                 desktop_notification("chat", &title, &body);
             }),
@@ -54,7 +55,11 @@ impl Backend {
                     crate::ui::screens::settings::Msg::SoundPicked(event, picked),
                 ));
             }),
-            Effect::FocusChat(_) | Effect::CursorToEnd(_) => {}
+            Effect::FocusChat(_)
+            | Effect::CursorToEnd(_)
+            | Effect::ChatToEnd
+            | Effect::FocusWindow
+            | Effect::PasteText { .. } => {}
             Effect::SetVoiceMuted {
                 host,
                 source,

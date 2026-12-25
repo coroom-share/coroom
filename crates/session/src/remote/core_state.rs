@@ -10,6 +10,7 @@ use coroom_capture::{CaptureOptions, GpuFrames};
 use coroom_codec::{Codec, VideoFormat};
 use coroom_transport::Path;
 use coroom_transport::PeerConnection;
+use coroom_transport::bulk::BulkPacer;
 use coroom_transport::crypto::hpke::PairwiseSecret;
 use coroom_transport::crypto::{Identity, MediaKeyRing, SafetyNumber};
 use coroom_transport::media::MediaReceiver;
@@ -29,6 +30,8 @@ pub(crate) struct GuestLink {
     pub(crate) connection: Option<PeerConnection>,
     pub(crate) receiver: Option<Arc<MediaReceiver>>,
     pub(crate) control: Option<ControlSender>,
+    pub(crate) bulk: Option<Arc<Mutex<BulkPacer>>>,
+    pub(crate) relay_max_kbps: u32,
     pub(crate) target_kbps: u32,
     pub(crate) safety_number: Option<SafetyNumber>,
     pub(crate) host_fingerprint: String,
@@ -79,6 +82,7 @@ pub(crate) struct Core {
     pub(crate) game_filter: Mutex<Option<AppFilter>>,
     pub(crate) game_audio: AtomicBool,
     pub(crate) chat: Mutex<chat::ChatState>,
+    pub(crate) images: chat::image::Images,
     pub(crate) video_paused: AtomicBool,
     pub(crate) video_resumed: Mutex<Option<Instant>>,
     pub(crate) host_sharing: AtomicBool,
@@ -133,6 +137,7 @@ impl Core {
             game_filter: Mutex::new(None),
             game_audio: AtomicBool::new(false),
             chat: Mutex::new(chat::ChatState::default()),
+            images: chat::image::Images::default(),
             joined_once: AtomicBool::new(false),
             reconnect_attempts: AtomicU32::new(0),
             own_peer_id: AtomicU32::new(0),

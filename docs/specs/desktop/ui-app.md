@@ -11,7 +11,7 @@ comments: documentation lives in this spec.
 
 | File | Holds |
 |---|---|
-| `app.rs` | `App` (settings, system appearance, fonts, theme and the dark palette for what floats over video, page and its history, window size, screens' states, chat, notifications, avatars, server status, pending settings save, dialog, full screen, occlusion, the clock, draw times, version notice, video support), ids and constants, `quality_tone`, `quality_label` and `quality_description` (a `QualityLevel` said from the catalogs: `host-quality-*`, `quality-description-*`; the session's English `label` and `description` stay for logs) |
+| `app.rs` | `App` (settings, system appearance, fonts, theme and the dark palette for what floats over video, page and its history, window size and `scale` (physical pixels per logical one), screens' states, chat, notifications, avatars, server status, pending settings save, dialog, full screen, occlusion, the clock, draw times, version notice, video support), ids and constants, `quality_tone`, `quality_label` and `quality_description` (a `QualityLevel` said from the catalogs: `host-quality-*`, `quality-description-*`; the session's English `label` and `description` stay for logs) |
 | `state.rs` | `VideoSupport` (4:4:4 and HDR codecs this computer encodes and decodes, whether the window presents HDR), `UpdateState`, `AccountInfo`, `host_of`, `Invitation`, `Load<T>` (idle, loading, loaded, failed with the cause), `Page`, `PageChange`, `ServerStatus`, `Screen`, `Shortcut` |
 | `event.rs` | `Event` (everything from the network or a session, sent by the backend), `AudioDevice`, `MicTest`, `MicTestError`, `HostVoice` |
 | `message.rs` | `Message`, `HostRequest`, `Toast`, `Dialog`, `GuestEnd` / `EndKind` (taken from the session error kind, never its text: kicked, closed by the host, network, other) |
@@ -33,15 +33,16 @@ comments: documentation lives in this spec.
   above otherwise: 36 px to its place, drawn offset only (clicks go to what is seen).
 - `Alt+←` or the mouse back button goes one level back: on the sign-in steps, the previous step
   (from sign-in to the server list and, after "Switch server", to the open account); on pages, the
-  previous one without repeating destinations (up to `HISTORY`, 16), ending on Home. With a dialog
-  on top nothing happens: it closes first.
+  previous one without repeating destinations (up to `HISTORY`, 16), ending on Home. With a dialog,
+  diagnostics or the chat image viewer on top nothing happens: `Esc` closes it first.
 - `Ctrl+1/2/3` go to Home, Friends and Room; `Ctrl+,` to Settings (only with the rail); `F11` full
-  screen; `Ctrl+Q` quit; `Esc` closes the top layer, one at a time: the dialog, diagnostics, "Add
-  friend". With a dialog on top nothing moves underneath; without a session neither.
+  screen; `Ctrl+Q` quit; `Esc` closes the top layer, one at a time: the dialog, diagnostics, the chat
+  image viewer, "Add friend". With a dialog on top nothing moves underneath; without a session neither.
 - Navigating never closes the room: it stays open on every destination and "Room" returns to it.
   In someone else's room, "Room" is their video; leaving it for another page keeps voice, sound and
   video but stops sending keyboard, mouse and gamepads (`video_in_front` is false); the pointer
-  returns if it was immersive, the chat field releases focus and the sound menu closes. Returning
+  returns if it was immersive, the chat field releases focus and the sound menu and the image viewer
+  close. Returning
   shows the bar and, with the panel on the chat, marks what arrived as read.
 - Switching server goes back to the server list (closing the room, after asking); the account
   stays open, so "Back" returns to it and choosing a server with a saved session signs in without
@@ -75,7 +76,7 @@ comments: documentation lives in this spec.
   open or as a guest, switch server with a room open, remove a server, unlink a device, the guest
   session ended (title and reason), hand the room over (host) or receive it (guest), and a peer's
   safety number. Closing the hand-over offer (Esc, click outside) declines it, so the host does not
-  wait. A dialog or diagnostics on top enters with its own curve.
+  wait. A dialog, diagnostics or the chat image viewer on top enters with its own curve.
 - `JOIN_REQUEST_TTL` (60 s): how long a join request without an answer lasts ("Asked…" on Home, the
   requester's card on Share).
 
@@ -118,7 +119,8 @@ request joins at once; with the server back, the protocol notice goes away.
   content's tree, so adding or removing it loses no state) and sits on the same pixel, so nothing
   moves between the video and Home.
 - With the video in front the root is transparent: the compositor puts the video under the UI.
-  Diagnostics draw above any screen; a dialog above everything.
+  The chat image viewer draws above any screen, always with the dark palette; then the toasts,
+  diagnostics and, above everything, a dialog.
 - `PAGE_ID`, `RAIL_ID`, `RAIL_MIC_ID`, `RAIL_ACCOUNT_ID`: ids the tests measure to prove nothing
   moves.
 

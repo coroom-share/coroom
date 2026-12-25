@@ -9,15 +9,18 @@ use coroom_session::input::keymap::keycode_from_name;
 use coroom_transport::crypto::Identity;
 use coroom_ui::font::Fonts;
 use iced_core::clipboard::Kind;
+use iced_core::widget::{Id, operation};
 
 use iced_core::event::Status;
 use iced_core::{
-    Color, Event as UiEvent, Font, InputMethod, Pixels, Size, mouse, renderer, window,
+    Clipboard as _, Color, Event as UiEvent, Font, InputMethod, Pixels, Size, mouse, renderer,
+    window,
 };
 use iced_runtime::user_interface::{self, UserInterface};
+use iced_wgpu::graphics::shell::Notifier;
 use iced_wgpu::graphics::{Shell, Viewport};
 use iced_wgpu::{Engine, Renderer, wgpu};
-use iced_winit::{Clipboard, conversion};
+use iced_winit::conversion;
 use winit::application::ApplicationHandler;
 use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
 use winit::event::{DeviceEvent, DeviceId, ElementState, StartCause, WindowEvent};
@@ -35,6 +38,8 @@ use super::screens::guest::{self, Phase};
 use super::screens::settings as settings_screen;
 use super::settings::{self, Settings, Shortcuts};
 use super::system;
+use crate::clip::drops::Drops;
+use crate::clip::window::Clipboard;
 use crate::probe::{ProbeOptions, decode_output_for};
 use crate::remote::{Ended, JoinOptions};
 
@@ -58,6 +63,10 @@ mod open;
 
 mod handler;
 pub use handler::*;
+
+mod operate;
+
+mod pictures;
 
 mod keys;
 pub use keys::*;
@@ -100,6 +109,7 @@ struct Ready {
     hdr_requested: bool,
     vsync_applied: bool,
     renderer: Renderer,
+    shell: Shell,
     viewport: Viewport,
     cache: user_interface::Cache,
     clipboard: Clipboard,
@@ -115,8 +125,10 @@ struct Ready {
     ime: Option<(iced_core::Rectangle, iced_core::input_method::Purpose)>,
     interaction: mouse::Interaction,
     pointer_hidden: bool,
+    pressing: bool,
     quit: bool,
     pending: Vec<UiEvent>,
+    drops: Drops,
     idle_inhibit: Option<crate::inhibit::IdleInhibitor>,
     clock: FrameClock,
     last_frame: Instant,

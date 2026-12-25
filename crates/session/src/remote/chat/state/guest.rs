@@ -2,8 +2,9 @@ use std::time::Instant;
 
 use coroom_transport::crypto::chat::{ChatCryptoError, ChatKind};
 use coroom_transport::proto::codec;
-use coroom_transport::proto::control::{ChatEntry, ControlMessage, SealedChat};
+use coroom_transport::proto::control::{ChatEntry, ChatImage, ControlMessage, SealedChat};
 
+use super::super::image::picture_of;
 use super::super::wire::{Opened, from_wire, sealed_max};
 use super::super::{CHAT_PENDING_MAX, ChatAuthor, ChatError, ChatLine};
 use super::ChatState;
@@ -13,22 +14,34 @@ impl ChatState {
         self.own_guests.insert(guest);
     }
 
+    #[cfg(test)]
     pub(crate) fn seal_own(
         &mut self,
         own_leaf: u32,
         text: &str,
         now: Instant,
     ) -> Result<ControlMessage, ChatError> {
-        if self.ring.epoch().is_none() {
-            return Err(ChatError::NoKeys);
+        self.seal_own_with(own_leaf, text, None, now)
+    }
+
+    pub(crate) fn seal_own_with(
+        &mut self,
+        own_leaf: u32,
+        text: &str,
+        image: Option<ChatImage>,
+        now: Instant,
+    ) -> Result<ControlMessage, ChatError> {
+        if text.is_empty() && image.is_none() {
+            return Err(ChatError::Empty);
         }
-        self.own_rate.check(now).map_err(ChatError::too_fast)?;
+        self.can_send(now)?;
         let entry = ChatEntry {
             guest: 0,
             leaf: own_leaf,
             name: String::new(),
             text: text.to_owned(),
             at_unix_ms: 0,
+            image,
         };
         let plaintext =
             codec::encode_body(&entry).map_err(|err| ChatError::Failed(err.to_string()))?;
@@ -55,6 +68,7 @@ impl ChatState {
             text: entry.text,
             at_unix_ms: entry.at_unix_ms,
             own,
+            image: entry.image.as_ref().map(picture_of),
         }
     }
 
@@ -94,26 +108,48 @@ impl ChatState {
                 if !entry.within_limits() {
                     return Err("out of limits".to_owned());
                 }
+                if let Some(image) = &entry.image
+                    && !self.remember(image)
+                {
+                    return Err("its image has the identifier of another one".to_owned());
+                }
                 let line = self.line(entry, host_name);
                 if line.own {
                     self.own_rate.confirm(now);
+                    if let Some(image) = &line.image {
+                        self.own_images.settle(now, &image.id.0);
+                    }
                 }
                 Opened::Message(line)
             }
             ChatKind::History => {
-                let entries: Vec<ChatEntry> =
+                let mut entries: Vec<ChatEntry> =
                     codec::decode(&plaintext).map_err(|err| err.to_string())?;
                 if !ChatEntry::history_within_limits(&entries) {
                     return Err("history out of limits".to_owned());
                 }
-                Opened::History(
-                    entries
-                        .into_iter()
-                        .map(|entry| self.line(entry, host_name))
-                        .collect(),
-                )
+                self.forget_images();
+                entries.retain(|entry| {
+                    entry
+                        .image
+                        .as_ref()
+                        .is_none_or(|image| self.remember(image))
+                });
+                let lines: Vec<ChatLine> = entries
+                    .into_iter()
+                    .map(|entry| self.line(entry, host_name))
+                    .collect();
+                for line in lines.iter().filter(|line| line.own) {
+                    if let Some(image) = &line.image {
+                        self.own_images.settle(now, &image.id.0);
+                    }
+                }
+                Opened::History(lines)
             }
-            ChatKind::Clear => Opened::Clear,
+            ChatKind::Clear => {
+                self.forget_images();
+                Opened::Clear
+            }
         };
         Ok(Some(opened))
     }

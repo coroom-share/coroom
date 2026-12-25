@@ -1,10 +1,14 @@
 mod error;
+mod image;
 mod key;
 mod ring;
 
 use aws_lc_rs::aead::NONCE_LEN;
 
 pub use error::ChatCryptoError;
+pub use image::{
+    IMAGE_ID_LENGTH, IMAGE_KEY_LENGTH, IMAGE_LABEL, SealedImage, image_aad, open_image, seal_image,
+};
 pub use key::ChatKey;
 pub use ring::{ChatRing, Sealed};
 

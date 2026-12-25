@@ -55,21 +55,16 @@ impl App {
             "set_game_volume" => {
                 let volume: Volume = args(text)?;
                 let percent = volume.percent.min(200);
-                lock(&self.settings).game_volume = percent;
+                self.game_volume.store(percent, Ordering::Relaxed);
                 if let Some(guest) = self.guest() {
                     guest.audio().set_game_gain(percent as f32 / 100.0);
                 }
                 Ok(Value::Null)
             }
-            "set_join_muted" => {
-                let muted: Muted = args(text)?;
-                lock(&self.settings).join_muted = muted.muted;
-                Ok(Value::Null)
-            }
             "set_mic_muted" => {
                 let muted: Muted = args(text)?;
                 let guest = self.guest().ok_or_else(|| Failure::unknown(NOT_IN_ROOM))?;
-                guest.audio().set_mic_muted(muted.muted);
+                guest.set_mic_muted(muted.muted)?;
                 Ok(Value::Null)
             }
             "set_video_paused" => {

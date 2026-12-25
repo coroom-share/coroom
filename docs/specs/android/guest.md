@@ -20,7 +20,9 @@ for touch. Everything else arrives over JNI on the interface thread and returns 
   components per codec, preferred first (`AV1: c2.example.av1.decoder · H.264: …`).
 - Session configuration uses the saved account. The phone only joins: when a host offers to hand
   the room over, it answers "no" instead of leaving the host waiting.
-- Room audio: the game through AAudio and, when asked, the microphone with the voice preset.
+- Room audio: the game through AAudio and the microphone with the voice preset. In a room entered
+  without the permission the microphone stays closed, silent for the session, and opens the first
+  time it is unmuted: a permission given inside the room works at once.
 - `Devices` lasts longer than a session: attached gamepads (`InputDevice` id and key), the gesture
   thresholds of `ViewConfiguration` (AOSP values until the app gives the device's), the touch mode,
   the video view size and surface, and the `MediaCodecList` decoders.
@@ -39,6 +41,14 @@ for touch. Everything else arrives over JNI on the interface thread and returns 
   whether its gamepad reaches the game and why not.
 - Link figures for the connection pill use the latest values (`*_recent`), as on the desktop: the
   long window of the latency book takes tens of seconds to reflect a change.
+- Chat images: `send_chat` sends what waits in the tray, each image as its own message and the text
+  with the first; with an empty tray it is a plain message, and nothing at all without text. A text
+  the session would refuse is an error before anything is sent, so the images stay in the tray. The
+  queue is announced while it is still locked, so its events arrive in order; each room starts by
+  announcing an empty one, and a guest that left announces nothing and takes no more images (one
+  can still be being prepared when the room changes). A line that arrives brings the state its
+  image has in the session; the echo of an own image takes its place in the queue only after the
+  message was announced, so the interface never misses it.
 - `leave` leaves the room and waits until everything is released.
 
 | Item | What it does | Test |
@@ -48,6 +58,12 @@ for touch. Everything else arrives over JNI on the interface thread and returns 
 | `Guest::join(store, devices, request, emit)` | Starts the session (network in the background) with the saved account and `Devices`; errors: no account, no identity, no MediaCodec decoder, session start | same test; `app::tests::more::joining_without_an_account_ends_with_the_reason` |
 | `Guest::video_paused()` | Whether video is off for this guest (`false` on joining) | same test |
 | `Guest::audio()` | The session's `AudioControl` (microphone mute, game gain), already set from `JoinRequest` | same test |
+| `Guest::set_mic_muted(muted)` | Mutes or unmutes; the first unmute in a room entered without the microphone opens it, with an error when it does not open | `guest::tests::a_closed_microphone_is_silent_and_leaves_the_device_alone` |
+| `Guest::add_image(key, picture)` | Leaves a prepared picture in the tray; error when it is full or the guest left | `images::tests::outbox::the_tray_holds_four_and_each_goes_as_its_own_message_with_the_text_first` |
+| `Guest::send_chat(text)` | The tray with the text, or a plain message; error for a text the chat does not take and, for a plain message, without a session | `tests/guest.rs::a_joined_guest_takes_mouse_gamepad_and_audio_settings_until_it_leaves` |
+| `Guest::retry_image(key)` / `Guest::remove_image(key)` | Sends a failed image again, with its text; takes an image out of the queue, cancelling its upload | `tests/guest.rs::images_wait_in_the_tray_and_a_refused_one_keeps_its_text` |
+| `Guest::fetch_image(id)` | Asks the host for an image that was not downloaded by itself | same test |
+| `Guest::image_bytes(id)` | The encoded bytes of an image of the queue or of the session | same test |
 | `Guest::set_view(width, height)` | The video view size in pixels, for touch and the cursor | same test |
 | `Guest::mouse_move(dx, dy)` / `Guest::mouse_wheel(h, v)` | Captured-mouse motion and wheel through `Mouse`; dropped with video off | same test |
 | `Guest::mouse_button(button, down)` | A `MotionEvent.BUTTON_*`; `false` for no mouse button or video off | same test |

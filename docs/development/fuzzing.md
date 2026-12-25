@@ -62,6 +62,11 @@ Every target must never panic on any input; the properties below are asserted on
 - `proto_control`: control messages (`proto::control`) framed by length (`proto::codec::FrameBuffer`).
   Arbitrary stream chunks use no more memory than one message bound, and every accepted message
   encodes and decodes back to itself.
+- `proto_chat`: what a room member can make another one decode besides control messages: the
+  frames that open an image transfer (`proto::blob`) and the chat entries and history that travel
+  sealed inside `Chat` and `ChatHistory`. Every accepted frame fits in `BLOB_FRAME_MAX` and
+  round-trips; every entry within its limits fits in `CHAT_ENTRY_MAX_BYTES`, with or without an
+  image, and a history within its limits fits in `CHAT_HISTORY_SEALED_MAX`.
 - `proto_signal`: signaling messages (`proto::signal`) with the server maximum
   (`coroom_server::signal::MAX_SIGNAL_MESSAGE`); exact round trip.
 - `proto_relay`: relay frames (`proto::relay`). Nothing that is not a relay frame is ever taken for
@@ -127,6 +132,12 @@ Every target must never panic on any input; the properties below are asserted on
 - `codec_slices`: slice splitting of an encoder packet (`codec::slices::split_slices`) with
   arbitrary bytes: H.264 and HEVC (Annex B) and AV1 (OBU). The ranges cover the packet in order
   and without gaps.
+- `codec_picture`: chat pictures (`codec::picture`) with arbitrary files. What `decode` or `Player`
+  opens is a file `probe` accepts and never has more pixels than it says (up to 8 frames per run).
+  What `prepare` accepts is a file that `probe`, `decode` and, for an animation, `Player` open with the
+  size it reports, with a preview of at most 16 pixels a side. `prepare` runs only on files of up to
+  16 KiB that claim at most 256 pixels a side: it trusts the user's own files with much more. The same
+  bytes also make a `Preview` for `preview_rgba`. Input: the whole file.
 - `audio_jitter`: audio jitter buffer (`audio::jitter::JitterBuffer`) with arbitrary packet
   sequences (reordering, duplicates, gaps and wraparound of the 32-bit sequence) and an advancing
   clock. Input: commands. Byte `op`: if `op % 3 == 0`, `pop` after advancing `u8` ms (an even `op`
@@ -137,7 +148,11 @@ Every target must never panic on any input; the properties below are asserted on
 
 The ignored test `fuzz_seeds` rewrites `fuzz/seeds/` from the real types: authentic SFrame
 packets, MLS commit/Welcome/KeyPackage, sealed input, FEC datagrams, signaling and relay sessions,
-API requests and PNG avatars (`png.rs` builds uncompressed grayscale PNGs, including one whose
-header claims 60 000 × 60 000). The seed file names are part of the committed data: rename a seed
-in the generator and in `fuzz/seeds/` together, so a regeneration replaces the committed files
-instead of adding new ones.
+API requests, PNG avatars (`png.rs` builds uncompressed PNGs, including one whose header claims
+60 000 × 60 000) and chat pictures (`picture.rs`: PNG, JPEG as `prepare` writes it, JPEG in several
+scans, progressive JPEG and one with a frame hidden behind another, WebP, and GIFs with literal LZW
+codes, every disposal, interlacing and a cut end; none carries metadata, which `metadata` and
+`orientation` in the tests of `coroom-codec` cover). None of them depends on a deflate compressor,
+whose output changes with the features of a build. The seed file names are part of the committed
+data: rename a seed in the generator and in `fuzz/seeds/` together, so a regeneration replaces the
+committed files instead of adding new ones.

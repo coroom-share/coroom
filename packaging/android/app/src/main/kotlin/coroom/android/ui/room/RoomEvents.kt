@@ -4,6 +4,7 @@ import coroom.android.R
 import coroom.android.bridge.CoroomEvent
 import coroom.android.bridge.join
 import coroom.android.ui.UiText
+import coroom.android.ui.components.forgetPictures
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 
@@ -45,33 +46,27 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
             val host = event.members.firstOrNull { it.guest == 0 }?.name
             state.copy(members = event.members, hostName = state.hostName ?: host)
         }
-        is CoroomEvent.Chat -> _state.update { state ->
-            val message = event.message
-            state.copy(
-                chat = (state.chat + message).takeLast(MAX_CHAT),
-                unreadChat = state.unreadChat || (state.panel != Panel.Chat && !message.own),
-                chatError = if (message.own) null else state.chatError,
-            )
+        is CoroomEvent.Chat -> _state.update { it.withMessage(event.message) }
+        is CoroomEvent.ChatHistory -> _state.update { it.withHistory(event.messages) }
+        CoroomEvent.ChatCleared -> {
+            forgetPictures()
+            _state.update { it.copy(chat = emptyList(), unreadChat = false, imageProgress = emptyMap(), viewing = null) }
         }
-        is CoroomEvent.ChatHistory -> _state.update { it.copy(chat = event.messages.takeLast(MAX_CHAT)) }
-        CoroomEvent.ChatCleared -> _state.update { it.copy(chat = emptyList(), unreadChat = false) }
+        is CoroomEvent.ImageChanged -> _state.update { it.copy(imageProgress = it.imageProgress + (event.id to event.progress)) }
+        is CoroomEvent.Outbox -> onOutbox(event.images)
         is CoroomEvent.ChatRejected -> _state.update { it.copy(chatError = event.reason) }
         is CoroomEvent.Permissions -> onPermissions(event)
         is CoroomEvent.PadState -> onPadState(event)
         is CoroomEvent.Warning -> showNotice(UiText.Raw(event.sentence))
         is CoroomEvent.MoveToRoom -> {
             _state.update {
-                it.copy(
+                it.joining().copy(
                     code = event.code,
                     hostName = event.hostName.ifBlank { it.hostName },
                     hostUser = null,
                     hostAvatar = null,
-                    phase = RoomPhase.Joining,
-                    steps = JoinStep.entries.associateWith { StepState.Pending },
-                    reconnecting = null,
                     chat = emptyList(),
                     members = emptyList(),
-                    permissions = null,
                 )
             }
             join()
@@ -81,10 +76,10 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
             val error = event.error
             if (error == null) {
                 left = true
-                _commands.send(RoomCommand.Finish)
+                finish(RoomCommand.Finish)
             } else if (_state.value.phase == RoomPhase.Joining) {
                 left = true
-                _commands.send(RoomCommand.JoinFailed(_state.value.code, error))
+                finish(RoomCommand.JoinFailed(_state.value.code, error))
             } else {
                 _state.update {
                     it.copy(
@@ -96,7 +91,7 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
                         panel = Panel.None,
                         reconnecting = null,
                         keyboardVisible = false,
-                    )
+                    ).withoutImages()
                 }
             }
         }

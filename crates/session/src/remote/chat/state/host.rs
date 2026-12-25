@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::time::Instant;
 
 use coroom_transport::crypto::chat::{ChatCryptoError, ChatKind};
@@ -6,8 +7,11 @@ use coroom_transport::proto::control::{
     CHAT_HISTORY_MAX, CHAT_MESSAGE_SEALED_MAX, ChatEntry, ControlMessage, SealedChat,
 };
 
+use super::super::image::ImageId;
 use super::super::wire::from_wire;
-use super::super::{CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW, ChatError, unix_ms_now, validate_text};
+use super::super::{
+    CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW, ChatError, unix_ms_now, validate_caption, validate_text,
+};
 use super::ChatState;
 use crate::remote::host::truncate_name;
 
@@ -18,6 +22,7 @@ impl ChatState {
             .map_err(ChatError::too_fast)
     }
 
+    #[cfg(test)]
     pub(crate) fn accept_from_guest(
         &mut self,
         guest: u32,
@@ -25,6 +30,18 @@ impl ChatState {
         name: &str,
         sealed: &SealedChat,
         now: Instant,
+    ) -> Result<ChatEntry, String> {
+        let entry = self.open_from_guest(guest, leaf, name, sealed)?;
+        self.count_from_guest(guest, [guest as u8; 32], &entry, now)?;
+        Ok(entry)
+    }
+
+    pub(crate) fn open_from_guest(
+        &mut self,
+        guest: u32,
+        leaf: u32,
+        name: &str,
+        sealed: &SealedChat,
     ) -> Result<ChatEntry, String> {
         if sealed.sender_leaf != leaf {
             return Err(format!(
@@ -47,7 +64,35 @@ impl ChatState {
         };
         let entry: ChatEntry =
             codec::decode(&plaintext).map_err(|err| format!("it is not a chat message ({err})"))?;
-        let text = validate_text(&entry.text).map_err(|err| format!("it is not valid: {err}"))?;
+        let text = match &entry.image {
+            None => validate_text(&entry.text),
+            Some(_) => validate_caption(&entry.text),
+        }
+        .map_err(|err| format!("it is not valid: {err}"))?;
+        if entry
+            .image
+            .as_ref()
+            .is_some_and(|image| !image.within_limits())
+        {
+            return Err("its image is out of limits".to_owned());
+        }
+        Ok(ChatEntry {
+            guest,
+            leaf,
+            name: truncate_name(name),
+            text,
+            at_unix_ms: 0,
+            image: entry.image,
+        })
+    }
+
+    pub(crate) fn count_from_guest(
+        &mut self,
+        guest: u32,
+        member: [u8; 32],
+        entry: &ChatEntry,
+        now: Instant,
+    ) -> Result<(), String> {
         self.guest_rates
             .entry(guest)
             .or_default()
@@ -58,13 +103,15 @@ impl ChatState {
                     CHAT_RATE_WINDOW.as_secs()
                 )
             })?;
-        Ok(ChatEntry {
-            guest,
-            leaf,
-            name: truncate_name(name),
-            text,
-            at_unix_ms: 0,
-        })
+        let Some(image) = &entry.image else {
+            return Ok(());
+        };
+        self.member_images.retain(|_, rate| !rate.is_idle(now));
+        self.member_images
+            .entry(member)
+            .or_default()
+            .try_record(now, image.sealed_len as usize)
+            .map_err(|_| "the sender is sending too many images".to_owned())
     }
 
     pub(crate) fn post(
@@ -97,6 +144,13 @@ impl ChatState {
 
     pub(crate) fn forget_guest(&mut self, guest: u32) {
         self.guest_rates.remove(&guest);
+    }
+
+    pub(crate) fn image_ids(&self) -> BTreeSet<ImageId> {
+        self.history
+            .iter()
+            .filter_map(|entry| entry.image.as_ref().map(|image| image.id))
+            .collect()
     }
 
     #[cfg(test)]

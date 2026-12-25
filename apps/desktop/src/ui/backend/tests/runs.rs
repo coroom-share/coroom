@@ -10,7 +10,7 @@ fn server() -> ServerEntry {
     }
 }
 
-fn backend(notify: Notify) -> Backend {
+pub(super) fn backend(notify: Notify) -> Backend {
     Backend::new(
         notify,
         Arc::new(|| {}),

@@ -13,34 +13,31 @@ impl App {
         if join.code.trim().is_empty() {
             return Err(Failure::unknown("the room code is missing"));
         }
-        self.drop_guest();
         let session = {
             let mut room = lock(&self.room);
             *room += 1;
             self.updates.set_room_open(true, &self.emitter());
             *room
         };
-        let settings = *lock(&self.settings);
         let request = JoinRequest {
             code: join.code,
             server: join.server,
             mic: join.mic,
-            mic_muted: settings.join_muted,
-            game_volume: settings.game_volume,
+            mic_muted: join.muted,
+            game_volume: self.game_volume.load(Ordering::Relaxed),
         };
         let app = Arc::clone(self);
         thread::Builder::new()
             .name("coroom-join".to_owned())
             .spawn(move || {
+                app.drop_guest();
+                if *lock(&app.room) != session {
+                    return;
+                }
                 let emit_app = Arc::clone(&app);
-                let emit: guest::Emit = Arc::new(move |event| {
-                    if matches!(event, UiEvent::Ended { .. }) {
-                        emit_app.room_closed(Some(session));
-                    }
-                    emit_app.emit(event);
-                });
+                let emit: guest::Emit = Arc::new(move |event| emit_app.emit_from(session, event));
                 match Guest::join(&app.store, &app.devices, &request, Arc::clone(&emit)) {
-                    Ok(guest) => *lock(&app.guest) = Some(guest),
+                    Ok(guest) => app.enter(session, guest),
                     Err(failure) => {
                         tracing::warn!(error = %failure, "could not join the room");
                         emit(UiEvent::Ended {
@@ -53,8 +50,34 @@ impl App {
         Ok(())
     }
 
+    fn enter(&self, session: u64, guest: Arc<Guest>) {
+        let room = lock(&self.room);
+        if *room == session {
+            *lock(&self.guest) = Some(guest);
+        } else {
+            drop(room);
+            guest.leave();
+        }
+    }
+
+    pub(super) fn emit_from(&self, session: u64, event: UiEvent) {
+        if matches!(event, UiEvent::Rumble { .. }) {
+            return self.emit(event);
+        }
+        let mut room = lock(&self.room);
+        if *room != session {
+            return;
+        }
+        match event {
+            UiEvent::Ended { .. } => self.close_room(&mut room),
+            UiEvent::MoveToRoom { .. } => *room += 1,
+            _ => {}
+        }
+        self.emit(event);
+    }
+
     pub fn leave(&self) {
-        self.room_closed(None);
+        self.close_room(&mut lock(&self.room));
         self.drop_guest();
     }
 

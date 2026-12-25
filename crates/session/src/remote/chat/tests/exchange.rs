@@ -45,6 +45,7 @@ fn the_host_stamps_author_and_time_and_echoes_to_the_author() {
         name: String::new(),
         text: "bienvenidos".into(),
         at_unix_ms: 1,
+        image: None,
     };
     let (sealed, mine) = host.post(mine, 0).expect("send");
     assert!(mine.at_unix_ms >= entry.at_unix_ms);

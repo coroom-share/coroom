@@ -59,8 +59,23 @@ impl Ready {
         true
     }
 
+    fn viewer_takes(&mut self, code: KeyCode) -> bool {
+        if self.app.chat.pictures.viewer.is_none() || self.app.dialog.is_some() {
+            return false;
+        }
+        match viewer_key(code, !self.modifiers.is_empty()) {
+            ViewerKey::Step { forward } => {
+                let step = chat::PictureMsg::Step { forward };
+                self.dispatch(Message::Chat(chat::Msg::Picture(step)));
+                true
+            }
+            ViewerKey::Nothing => true,
+            ViewerKey::Other => false,
+        }
+    }
+
     pub(crate) fn shortcut(&mut self, code: KeyCode) -> bool {
-        if self.room_shortcut(code) {
+        if self.room_shortcut(code) || self.viewer_takes(code) {
             return true;
         }
         let ctrl = self.modifiers.control_key();

@@ -17,7 +17,6 @@ import coroom.android.bridge.CoroomRepository
 import coroom.android.bridge.LOG_TAG
 import coroom.android.bridge.setDecoders
 import coroom.android.bridge.setGameVolume
-import coroom.android.bridge.setJoinMuted
 import coroom.android.bridge.setRoots
 import coroom.android.bridge.setRoute
 import coroom.android.bridge.setTouchConfig
@@ -145,11 +144,6 @@ class AppContainer(internal val app: Application) {
         scope.launch {
             settings.settings.map { it.gameVolume }.distinctUntilChanged().collect {
                 runCatching { repository.setGameVolume(it) }
-            }
-        }
-        scope.launch {
-            settings.settings.map { it.joinMuted }.distinctUntilChanged().collect {
-                runCatching { repository.setJoinMuted(it) }
             }
         }
     }

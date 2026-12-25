@@ -1,6 +1,7 @@
 use coroom_session::SessionError;
 use coroom_session::account::{AccountError, FriendChange, FriendError};
 use coroom_session::audio::AudioError;
+use coroom_session::codec::picture::PictureError;
 use coroom_session::input::gamepad::PadNote;
 use coroom_session::remote::audio::AudioIssue;
 use coroom_session::remote::{ChatError, JoinFailure, RelayProblem, SessionWarning};
@@ -110,6 +111,19 @@ fn unnamed_guests_are_a_guest_and_unknown_pad_notes_say_nothing() {
         pad_note(PadNote::HeldElsewhere).map(|note| note.id),
         Some("pad_note_held_elsewhere")
     );
+}
+
+#[test]
+fn an_animation_that_is_too_large_says_so() {
+    assert_eq!(
+        picture(&PictureError::TooLarge, true).id,
+        "image_animation_too_large"
+    );
+    assert_eq!(
+        picture(&PictureError::TooLarge, false).id,
+        "chat_error_image_too_large"
+    );
+    assert_eq!(picture(&PictureError::Corrupt, true).id, "image_unreadable");
 }
 
 #[test]

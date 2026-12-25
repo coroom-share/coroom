@@ -1,10 +1,14 @@
 mod epochs;
 mod exchange;
+mod image_rules;
+mod images;
 mod rate;
 mod text;
 
 use coroom_transport::crypto::chat::ChatKey;
-use coroom_transport::proto::control::{ControlMessage, SealedChat};
+use coroom_transport::proto::control::{
+    CHAT_TAG_LEN, ChatImage, ChatImageFormat, ControlMessage, SealedChat,
+};
 
 use super::ChatState;
 
@@ -28,4 +32,18 @@ fn pair() -> (ChatState, ChatState) {
     guest.install(key(3), true).expect("key");
     guest.add_own_guest(7);
     (host, guest)
+}
+
+fn image(n: u8, bytes: u32) -> ChatImage {
+    ChatImage {
+        id: [n; 16],
+        key: [n ^ 0x55; 32],
+        format: ChatImageFormat::Png,
+        width: 1280,
+        height: 720,
+        sealed_len: bytes + CHAT_TAG_LEN as u32,
+        preview_width: 16,
+        preview_height: 9,
+        preview: vec![n; 16 * 9 * 3],
+    }
 }

@@ -1,6 +1,7 @@
 mod audio;
 mod control;
 mod cursor;
+mod images;
 mod join;
 mod join_failure;
 mod lifecycle;
@@ -9,6 +10,7 @@ mod receive;
 mod room;
 mod run;
 mod silent_video;
+mod upload;
 mod watch;
 
 use std::sync::Arc;
@@ -22,6 +24,7 @@ use tokio::sync::mpsc;
 
 pub(crate) use control::select_codec;
 pub use join_failure::JoinFailure;
+pub(crate) use upload::{Upload, upload_image};
 
 use super::audio::GuestAudio;
 use super::{Command, Core, RemoteConfig, Started, lock};

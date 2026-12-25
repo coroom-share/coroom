@@ -7,7 +7,7 @@ use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 
 use super::datagrams::{TrackQueues, route_datagrams};
-use super::streams::route_streams;
+use super::streams::{StreamRoutes, route_streams};
 use super::{BiStream, Path, canonical};
 use crate::TransportError;
 use crate::rate::CongestionShared;
@@ -21,6 +21,7 @@ pub(super) struct PeerInner {
     congestion: Arc<CongestionShared>,
     pub(super) control: tokio::sync::Mutex<mpsc::Receiver<BiStream>>,
     pub(super) input: tokio::sync::Mutex<mpsc::Receiver<BiStream>>,
+    pub(super) blob: tokio::sync::Mutex<mpsc::Receiver<BiStream>>,
     pub(super) queues: Arc<TrackQueues>,
     pub(super) send_queue_capacity: usize,
     streams_task: JoinHandle<()>,
@@ -57,7 +58,13 @@ impl PeerConnection {
     ) -> Self {
         let (control_tx, control_rx) = mpsc::channel(8);
         let (input_tx, input_rx) = mpsc::channel(8);
-        let streams_task = tokio::spawn(route_streams(conn.clone(), control_tx, input_tx));
+        let (blob_tx, blob_rx) = mpsc::channel(8);
+        let routes = StreamRoutes {
+            control: control_tx,
+            input: input_tx,
+            blob: blob_tx,
+        };
+        let streams_task = tokio::spawn(route_streams(conn.clone(), routes));
         let queues = Arc::new(TrackQueues::default());
         let datagrams_task = tokio::spawn(route_datagrams(conn.clone(), Arc::clone(&queues)));
         Self {
@@ -69,6 +76,7 @@ impl PeerConnection {
                 congestion,
                 control: tokio::sync::Mutex::new(control_rx),
                 input: tokio::sync::Mutex::new(input_rx),
+                blob: tokio::sync::Mutex::new(blob_rx),
                 queues,
                 streams_task,
                 datagrams_task,

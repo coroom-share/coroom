@@ -19,7 +19,10 @@ mod status;
 mod video;
 
 pub use audio::{AudioControl, GuestAudio, HostAudio, TalkMode, VoiceInput, talker_label};
-pub use chat::{CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW, ChatAuthor, ChatError, ChatLine};
+pub use chat::{
+    CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW, ChatAuthor, ChatError, ChatImageFailure, ChatImageFormat,
+    ChatImageId, ChatImageState, ChatLine, ChatPicture, ChatPreview,
+};
 pub use config::RemoteConfig;
 pub use coroom_transport::proto::control::PadState as HostPadState;
 pub use coroom_transport::{CandidateClass, CandidateOutcome, CandidateReport};

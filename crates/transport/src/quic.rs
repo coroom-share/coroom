@@ -5,6 +5,7 @@ use std::time::Duration;
 use crate::rate::Congestion;
 
 mod accept;
+mod blob;
 mod config;
 mod control;
 mod datagrams;
@@ -16,6 +17,9 @@ mod streams;
 mod timers;
 mod udp;
 
+pub use blob::{
+    BLOB_PRIORITY, BLOB_READ_CHUNK, read_blob, read_blob_frame, write_blob_frame, write_paced,
+};
 pub use config::{datagram_send_buffer, endpoint_config, mtu_upper_bound, transport_config};
 pub(crate) use control::spawn_writer;
 pub use control::{ControlReceiver, ControlSender, ControlStream};
@@ -40,6 +44,7 @@ const MAX_UNCLAIMED: usize = 16;
 const CONTROL_QUEUE: usize = 1024;
 pub(crate) const STREAM_CONTROL: u8 = 0x01;
 pub(crate) const STREAM_INPUT: u8 = 0x02;
+pub(crate) const STREAM_BLOB: u8 = 0x03;
 
 pub type BiStream = (quinn::SendStream, quinn::RecvStream);
 

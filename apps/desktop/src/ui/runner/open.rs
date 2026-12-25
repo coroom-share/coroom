@@ -36,7 +36,6 @@ impl Runner {
 
         let appearance = system::read();
         let fonts = Fonts::detect(appearance.font.as_deref());
-        let renderer = make_renderer(&gpu, setup.render_format);
         let viewport = Viewport::with_physical_size(
             Size::new(size.width, size.height),
             window.scale_factor() as f32,
@@ -51,6 +50,9 @@ impl Runner {
         let wake: crate::ui::video::Wake = Arc::new(move || {
             let _ = lock(&wake_proxy).send_event(UserEvent::Redraw);
         });
+        let shell = redraw_shell(&wake);
+        let renderer = make_renderer(&gpu, setup.render_format, &shell);
+        let drag_notify = Arc::clone(&notify);
         let watch_notify = Arc::clone(&notify);
         system::watch(Box::new(move |appearance| {
             watch_notify(Message::System(appearance));
@@ -58,6 +60,7 @@ impl Runner {
 
         let mut app = App::new(settings, appearance, fonts, Instant::now());
         app.window = viewport.logical_size();
+        app.scale = viewport.scale_factor();
         app.host.restore_tokens = crate::portal::load_restore_tokens();
         if let Some(warning) = warning {
             app.toast(coroom_ui::theme::Tone::Warning, warning);
@@ -116,7 +119,14 @@ impl Runner {
                 backend.start_join(Some(*identity), *options);
             }
         }
-        let clipboard = Clipboard::connect(Arc::clone(&window));
+        let clipboard = Clipboard::connect(
+            Arc::clone(&window),
+            event_loop.owned_display_handle(),
+            Arc::new(move |event| {
+                let drag = chat::PictureMsg::Drag(event);
+                drag_notify(Message::Chat(chat::Msg::Picture(drag)));
+            }),
+        );
         let clock = frame_clock(&window);
         Ok(Ready {
             window,
@@ -126,6 +136,7 @@ impl Runner {
             vsync_applied: false,
             gpu,
             renderer,
+            shell,
             viewport,
             cache: user_interface::Cache::new(),
             clipboard,
@@ -141,8 +152,10 @@ impl Runner {
             ime: None,
             interaction: mouse::Interaction::None,
             pointer_hidden: false,
+            pressing: false,
             quit: false,
             pending: Vec::new(),
+            drops: Drops::of_window(),
             idle_inhibit: None,
             clock,
             last_frame: Instant::now(),

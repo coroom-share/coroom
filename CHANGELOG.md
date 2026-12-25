@@ -2,6 +2,31 @@
 
 Every version follows strict Semantic Versioning; the version lives in the workspace `Cargo.toml`.
 
+## 1.5.0
+
+Pictures in the room chat.
+
+- Send pictures in the chat of a room: attach them with the button, paste them or drop them on
+  the window, or pick them from the gallery on Android. JPEG, PNG and animated GIF, up to four at
+  a time, with or without text. Click one to see it large and to save it. On Linux under X11
+  pictures are attached with the button; pasting and dropping them need Wayland.
+- Pictures are end-to-end encrypted like the text: the server and the relay only carry sealed
+  bytes. Whatever you send is written again first, so its place, camera and any other metadata
+  never leave your device.
+- A picture never takes from the game: it travels at a quarter of what video uses and waits
+  whenever video needs the link.
+- Each person can send 8 pictures and 32 MiB a minute. A room keeps the pictures of its last 50
+  messages while it is open, and nothing is written to disk unless you save it.
+- From the command line, in a room: `image PATH [TEXT]`, `save-image ID PATH` and
+  `cancel-image ID`.
+- Android: the room screen stays open with the same mute when the host hands the room over,
+  cancelling while joining really leaves, and the microphone opens at once when its permission
+  is given inside the room.
+- Desktop: Send works with a click while the chat field has the focus, a chat message sounds
+  while the host is on another page, and letting go of the push-to-talk key behind a dialog
+  stops talking.
+- This version changes the room protocol: the server and everyone in the room need 1.5.0.
+
 ## 1.4.1
 
 The server's relay keeps its full UDP buffers on any Linux host.

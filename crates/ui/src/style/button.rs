@@ -30,6 +30,7 @@ pub enum ButtonClass {
         selected: bool,
         rule: f32,
     },
+    OverlayDisc,
     Swatch {
         color: Rgb,
         selected: bool,

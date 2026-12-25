@@ -30,6 +30,8 @@ impl App {
             .width(Length::Fill)
             .height(Length::Fill)
             .class(root_class);
+        let viewer = chat::viewer(self).map(|viewer| Night::over(viewer, Some(self.dark)));
+        let content = iced_widget::stack![content, ui::slot(viewer)];
         let toasts = self
             .toasts
             .iter()

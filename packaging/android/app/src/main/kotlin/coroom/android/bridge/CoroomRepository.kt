@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
@@ -85,6 +86,10 @@ class CoroomRepository(
 
     val pendingInstall: StateFlow<String?> = _pendingInstall.asStateFlow()
 
+    internal val roomMutex = Mutex()
+
+    internal val imagePermits = Semaphore(2)
+
     internal val lobbyMutex = Mutex()
     internal var lobbyServer: String? = null
 
@@ -109,11 +114,15 @@ class CoroomRepository(
     val installErrors: SharedFlow<String?> = _installErrors.asSharedFlow()
 
     internal suspend fun call(method: String, args: JsonObjectBuilder.() -> Unit = {}): JsonElement {
-        if (!ready) throw BridgeException(context.getString(R.string.error_bridge_not_ready))
         val request = buildJsonObject(args).toString()
+        return answered(method) { Native.call(method, request) }
+    }
+
+    internal suspend fun answered(method: String, native: () -> String): JsonElement {
+        if (!ready) throw BridgeException(context.getString(R.string.error_bridge_not_ready))
         return withContext(Dispatchers.IO) {
             val answer = try {
-                Native.call(method, request)
+                native()
             } catch (error: Throwable) {
                 Log.w(LOG_TAG, "native call $method failed", error)
                 throw BridgeException(context.getString(R.string.error_bridge_call))

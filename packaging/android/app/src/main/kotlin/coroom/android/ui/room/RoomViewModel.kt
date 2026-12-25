@@ -1,5 +1,6 @@
 package coroom.android.ui.room
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coroom.android.AppContainer
@@ -10,6 +11,7 @@ import coroom.android.bridge.join
 import coroom.android.bridge.leave
 import coroom.android.bridge.lobbyStop
 import coroom.android.bridge.stats
+import coroom.android.ui.components.forgetPictures
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -42,6 +44,8 @@ class RoomViewModel(
         ),
     )
     val state: StateFlow<RoomUiState> = _state.asStateFlow()
+
+    internal val draft = mutableStateOf("")
 
     internal val _commands = Channel<RoomCommand>(Channel.BUFFERED)
     val commands: Flow<RoomCommand> = _commands.receiveAsFlow()
@@ -89,8 +93,9 @@ class RoomViewModel(
         val code = _state.value.code
         viewModelScope.launch {
             repository.lobbyStop()
+            if (left) return@launch
             try {
-                repository.join(code, micAllowed)
+                repository.join(code, micAllowed, _state.value.micMuted)
             } catch (error: BridgeException) {
                 _commands.send(RoomCommand.JoinFailed(code, error.message.orEmpty()))
             }
@@ -98,15 +103,7 @@ class RoomViewModel(
     }
 
     fun retry() {
-        _state.update {
-            it.copy(
-                phase = RoomPhase.Joining,
-                steps = JoinStep.entries.associateWith { StepState.Pending },
-                reconnecting = null,
-                stats = null,
-                videoOff = false,
-            )
-        }
+        _state.update { it.joining() }
         join()
     }
 
@@ -125,18 +122,21 @@ class RoomViewModel(
         left = true
         _state.update { it.copy(confirmLeave = false) }
         statsJob?.cancel()
-        viewModelScope.launch {
-            repository.leave()
-            _commands.send(RoomCommand.Finish)
-        }
+        viewModelScope.launch { finish(RoomCommand.Finish) }
     }
 
     fun close() {
         left = true
-        viewModelScope.launch { _commands.send(RoomCommand.Finish) }
+        viewModelScope.launch { finish(RoomCommand.Finish) }
+    }
+
+    internal suspend fun finish(command: RoomCommand) {
+        repository.leave()
+        _commands.send(command)
     }
 
     override fun onCleared() {
+        forgetPictures()
         if (!left) {
             container.scope.launch { repository.leave() }
         }

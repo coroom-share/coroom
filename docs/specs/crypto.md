@@ -13,7 +13,7 @@ network IO and depends on no other workspace crate (`docs/development/architectu
 | `mls` | the room MLS group (RFC 9420), `RoomGroup` |
 | `sframe` | per-frame or per-packet media encryption (RFC 9605), `MediaKeyRing` |
 | `hpke` | pairwise sealing and secrets (RFC 9180), X-Wing behind feature `pq` |
-| `chat` | room chat encryption with the MLS epoch chat key (`ChatRing`) |
+| `chat` | room chat encryption with the MLS epoch chat key (`ChatRing`), and the sealing of each chat picture with a key of its own |
 | `input` | guest input encryption with the pairwise secret (`InputCipher`) |
 | `domains` | registry of every domain label and signature domain, with the uniqueness tests of the security review |
 | `hybrid` (feature `pq-sign`) | hybrid Ed25519 + ML-DSA-65 identity signature |
@@ -46,7 +46,7 @@ FrameInfo, MediaError, MediaKey, MediaKeyRing`.
 - [credentials](crypto/credentials.md): `credentials`
 - [sealed](crypto/sealed.md): `sealed`
 - [safety](crypto/safety.md): `safety`
-- [chat](crypto/chat.md): `chat`, `chat::error`, `chat::key`, `chat::ring`
+- [chat](crypto/chat.md): `chat`, `chat::error`, `chat::key`, `chat::ring`, `chat::image`
 - [input](crypto/input.md): `input`, `input::error`, `input::cipher`, `input::window`
 - [domains](crypto/domains.md): `domains`, `domains::signature`
 - [hybrid](crypto/hybrid.md): `hybrid`, `hybrid::keys`, `hybrid::sign`

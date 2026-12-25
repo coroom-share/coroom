@@ -38,8 +38,14 @@ pub enum Effect {
     SetEncoding,
     SendChat(String),
     ClearChat,
+    Picture(chat::PictureJob),
+    PasteText {
+        late: bool,
+    },
     FocusChat(bool),
     CursorToEnd(&'static str),
+    ChatToEnd,
+    FocusWindow,
     ChatNotify {
         title: String,
         body: String,

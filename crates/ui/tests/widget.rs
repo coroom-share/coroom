@@ -1,5 +1,8 @@
 use coroom_ui::tokens::{sign, ticket as perforation};
-use coroom_ui::widget::{CodeSize, code_groups, code_width, ellipsize, initials, perforation_dots};
+use coroom_ui::widget::{
+    CodeSize, RING, code_groups, code_width, dashed_outline, ellipsize, initials, perforation_dots,
+    ring_arc, ring_step,
+};
 
 #[test]
 fn initials_take_two_words() {
@@ -61,6 +64,30 @@ fn the_perforation_is_whole_dots_evenly_spaced_and_centred() {
         assert!((first - (height - last)).abs() <= 1.0, "{height}: {dots:?}");
         assert!(last + perforation::PITCH > height, "{height}");
     }
+}
+
+#[test]
+fn the_ring_goes_clockwise_from_the_top_and_closes_at_the_end() {
+    assert_eq!(
+        [-1.0, 0.0, 0.504, 1.0, 7.0].map(ring_step),
+        [0, 0, 50, 100, 100]
+    );
+    let end = |step: usize| ring_arc(step);
+    assert!(end(25).contains("0 0 1 38.000 20.000"), "{}", end(25));
+    assert!(end(50).contains("0 0 1 20.000 38.000"), "{}", end(50));
+    assert!(end(75).contains("0 1 1 2.000 20.000"), "{}", end(75));
+    assert!(end(100).contains("<circle"), "{}", end(100));
+    assert!(end(25).contains(&format!("0 0 {RING} {RING}")));
+}
+
+#[test]
+fn the_dashed_outline_stays_inside_its_box() {
+    let outline = dashed_outline(300.0, 200.0);
+    assert!(
+        outline.contains("width=\"300\" height=\"200\""),
+        "{outline}"
+    );
+    assert!(outline.contains("x=\"1\" y=\"1\" width=\"298\" height=\"198\" rx=\"11\""));
 }
 
 #[test]

@@ -30,6 +30,7 @@ jobs:
           - proto_input
           - proto_hid
           - proto_control
+          - proto_chat
           - proto_signal
           - proto_relay
           - proto_api
@@ -44,6 +45,7 @@ jobs:
           - server_relay
           - server_avatar
           - codec_slices
+          - codec_picture
           - audio_jitter
     steps:
       - uses: actions/checkout@v7

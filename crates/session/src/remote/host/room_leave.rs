@@ -54,6 +54,7 @@ impl Room {
         lock(&self.ctx.core.guests).remove(&guest);
         lock(&self.ctx.core.input_keys).remove(&guest.0);
         lock(&self.ctx.core.chat).forget_guest(guest.0);
+        lock(&self.ctx.core.images.vault).forget_guest(guest.0);
         self.ctx.update_active();
         self.ctx.broadcast_members();
         self.ctx
