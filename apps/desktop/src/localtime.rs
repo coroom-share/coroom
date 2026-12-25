@@ -18,6 +18,23 @@ pub fn hhmm(unix_s: i64, offset: i64) -> String {
     format!("{:02}:{:02}", seconds / 3600, seconds % 3600 / 60)
 }
 
+pub fn stamp(unix_s: i64, offset: i64) -> String {
+    let local = unix_s + offset;
+    let (days, seconds) = (local.div_euclid(86_400), local.rem_euclid(86_400));
+    let year = year_of(days);
+    let month = (1..=12)
+        .rev()
+        .find(|month| days_from_civil(year, *month, 1) <= days)
+        .unwrap_or(1);
+    let day = days - days_from_civil(year, month, 1) + 1;
+    format!(
+        "{year:04}{month:02}{day:02}-{:02}{:02}{:02}",
+        seconds / 3600,
+        seconds % 3600 / 60,
+        seconds % 60
+    )
+}
+
 #[cfg(unix)]
 mod system {
     use std::path::{Path, PathBuf};

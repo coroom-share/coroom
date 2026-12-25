@@ -16,7 +16,7 @@ use iced_wgpu::{Engine, Renderer, wgpu};
 
 use super::app::{AccountInfo, App, Event, Message, Page, Screen};
 use super::screens::login::{self, Probe, Step};
-use super::screens::{account, diagnostics, friends, guest, home, host, settings};
+use super::screens::{account, chat, diagnostics, friends, guest, home, host, settings};
 use super::settings::{KnownPeer, ServerEntry, Settings, ThemeChoice};
 use super::system::SystemAppearance;
 
@@ -132,7 +132,7 @@ const RAIL_BUILDERS: &[(&str, Builder)] = &[
 
 pub(crate) type Unit = (&'static str, &'static [(&'static str, Builder)]);
 
-pub const UNITS: [&str; 11] = [
+pub const UNITS: [&str; 12] = [
     "login",
     "home",
     "friends",
@@ -144,9 +144,10 @@ pub const UNITS: [&str; 11] = [
     "rail",
     "controllers",
     "readiness",
+    "chat",
 ];
 
-fn units() -> [Unit; 11] {
+fn units() -> [Unit; 12] {
     [
         (UNITS[0], LOGIN_BUILDERS),
         (UNITS[1], home::shots::BUILDERS),
@@ -159,6 +160,7 @@ fn units() -> [Unit; 11] {
         (UNITS[8], RAIL_BUILDERS),
         (UNITS[9], super::controllers::shots::BUILDERS),
         (UNITS[10], super::readiness::shots::BUILDERS),
+        (UNITS[11], chat::shots::BUILDERS),
     ]
 }
 

@@ -115,6 +115,26 @@ code: 40 × 52 px, 30 px text, 4 px between cells and 16 px between groups. Smal
 invitation: half of everything (20 × 26 px, 15 px text, 2 and 8 px). On Android the code has no cell
 background: each character in a slot 0.9 times the text size, half a slot between groups.
 
+## Images in the chat
+
+- **In a bubble**: under the text, 8 px corners, in its own proportions: 232 px wide, or 150 px when
+  it is taller than wide, up to 300 px tall. Never enlarged: one thinner than 64 px is whole in the
+  middle of a 64 px tile. Mid grey behind what is transparent, so dark and light drawings read in
+  any theme. While it comes, a blurred preview of the same size, so the list does not jump.
+- **On its way or lost**: the picture at 45 %. In the middle, a 48 px dark disc with the progress
+  ring in accent: with a cross on one's own, to cancel it, and with an arrow instead of the ring
+  when it waits for a click. A failure is said under the picture, with its actions as links,
+  together on the next line when they do not fit.
+- **In the tray**: 64 px tiles 8 px apart above the field, each with a 22 px dark cross in its
+  corner; "GIF" in a small pill on animations.
+- **Dropping a file**: the whole chat is the target: accent fill and a 2 px dashed accent outline,
+  the icon and one sentence.
+- **Viewer**: over the whole window, black at 94 % in any theme. A 64 px bar with who and when on
+  the left, Save and close on the right; previous and next at the sides. At most twice the picture's
+  size.
+- **In a notice** of the closed chat: a 44 px thumbnail at the end.
+- What floats over a picture (disc, crosses, tag) is dark with light content in any theme.
+
 ## Motion
 
 | Token | Duration | Curve | For |

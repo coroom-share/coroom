@@ -15,6 +15,7 @@ impl App {
             page_change: None,
             history: Vec::new(),
             window: iced_core::Size::new(1180.0, 780.0),
+            scale: 1.0,
             live_since: None,
             account: None,
             friends: Load::Idle,
@@ -89,6 +90,7 @@ impl App {
                     effects.push(Effect::SaveSettings);
                 }
                 self.chat.tick(now);
+                effects.extend(chat::advance(self));
                 home::tick(self);
                 host::tick(self);
                 effects.extend(host::alert_tick(self));

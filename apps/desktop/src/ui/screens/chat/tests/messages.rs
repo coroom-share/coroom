@@ -109,7 +109,7 @@ fn sending_waits_for_the_echo_and_shows_errors() {
     type_text(&mut app, "  hello\n");
     assert_eq!(
         app.update(Message::Chat(Msg::Send)),
-        [Effect::SendChat("hello".into())]
+        [Effect::SendChat("hello".into()), Effect::ChatToEnd]
     );
     assert!(app.chat.draft.text().trim().is_empty(), "the field empties");
     assert!(

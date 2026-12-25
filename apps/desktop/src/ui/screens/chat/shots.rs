@@ -5,6 +5,15 @@ use coroom_session::remote::{ChatAuthor, ChatLine, SessionEvent};
 use super::Entry;
 use crate::ui::app::{App, Event, Message};
 
+mod builders;
+pub(crate) use builders::BUILDERS;
+
+mod sending;
+mod steps;
+
+mod pictures;
+use pictures::Sample;
+
 pub(crate) const BASE_MS: u64 = 1_792_098_120_000;
 
 pub(crate) fn line(guest: u32, name: &str, text: &str, minutes: u64, own: bool) -> ChatLine {

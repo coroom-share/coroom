@@ -1,6 +1,6 @@
 use super::*;
 
-pub(super) fn chat_members(app: &mut App) {
+pub(crate) fn chat_members(app: &mut App) {
     if let Some(state) = app.guest.as_mut() {
         state.members = vec![
             member(0, 0, "Bea", false),

@@ -108,6 +108,7 @@ impl Ready {
         self.input.is_some()
             && self.app.screen == Screen::Guest
             && self.app.dialog.is_none()
+            && self.app.chat.pictures.viewer.is_none()
             && self
                 .app
                 .guest
@@ -117,7 +118,7 @@ impl Ready {
 
     pub(crate) fn talk_key(&mut self, key: &winit::event::KeyEvent) -> Option<Vec<Action>> {
         let pressed = key.state == ElementState::Pressed;
-        let talks = self.talks_with_video_off();
+        let talks = self.talks_with_video_covered();
         if pressed && !talks {
             return None;
         }
@@ -127,7 +128,8 @@ impl Ready {
             .filter(|actions| talks || !actions.is_empty())
     }
 
-    fn talks_with_video_off(&self) -> bool {
+    fn talks_with_video_covered(&self) -> bool {
+        let viewing = self.app.chat.pictures.viewer.is_some();
         self.input.is_some()
             && self.app.screen == Screen::Guest
             && self.app.dialog.is_none()
@@ -136,6 +138,6 @@ impl Ready {
                 .app
                 .guest
                 .as_ref()
-                .is_some_and(|guest| guest.phase == Phase::Video && guest.video_off)
+                .is_some_and(|guest| guest.phase == Phase::Video && (guest.video_off || viewing))
     }
 }

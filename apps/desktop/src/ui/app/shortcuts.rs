@@ -45,6 +45,9 @@ impl App {
                     self.account_menu = false;
                     return Vec::new();
                 }
+                if self.chat.pictures.viewer.is_some() {
+                    return chat::update(self, chat::Msg::Picture(chat::PictureMsg::Close));
+                }
                 if self.chat.takes_escape() {
                     return chat::update(self, chat::Msg::Escape);
                 }

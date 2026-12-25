@@ -18,6 +18,7 @@ no doc comments: documentation lives in this spec.
 | `execute*.rs` | `execute` split by effect family: account, friends, devices, avatars and lobby; the open room (host, voice, hand-over, devices); the guest; system (settings, diagnostics, mic test, versions, links, share options, video support) |
 | `host.rs`, `join.rs` | starting the host room; joining, the local probe, finishing it |
 | `session.rs` | the running session: lobby start and stop, source switch, preview visibility, video changes, chat |
+| `pictures.rs` | `picture(job)`: the `PictureJob`s of the chat images: the clipboard, the file chooser and the save dialog (`crate::clip`, each on a thread with its own runtime; a paste waits at most `PASTE_WAIT`, 2 s), preparing, sending, decoding and playing; `notify()`: the way back, for the window's own jobs |
 | `jobs.rs` | event forwarding, stats, jobs on their own threads, desktop notifications |
 | `live.rs` | `Live`, detached closes and the exit wait |
 | `mic.rs` | the microphone test and its level meter |

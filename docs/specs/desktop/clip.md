@@ -17,8 +17,9 @@ link: a dropped or pasted address is not a picture.
 | `Offered` | One thing the system offered: `File(path)` (a file to read), `Encoded(bytes)` (an encoded picture as it was on the clipboard, for `prepare`), `Rgba { width, height, data }` (raw pixels, straight alpha, no padding, for `prepare_rgba`). |
 | `DropEvent` | What happens with something dragged over the window: `Entered` (it carries something the chat could take), `Left`, `Dropped(Vec<Offered>)`. |
 | `LoadError` | Why something offered is not a picture to send: `Unreadable(reason)` (the file cannot be read), `Picture(PictureError)` (not a picture Coroom takes, too large or damaged). `Display` is the text for the log and the command line. |
-| `load(offered)` | Turns one offered thing into the prepared `Picture`. Only a regular file is read (a folder, a device or a pipe is `Unreadable` without being opened), and at most one byte past `SOURCE_MAX_BYTES`, so a huge file is refused without loading the rest. CPU heavy: off the UI thread. |
-| `paste()` | What the clipboard holds that could be a picture, best form first; empty when there is none. |
+| `read(offered)` | A file becomes the `Encoded` bytes it holds; anything else stays as it is. Only a regular file is read (a folder, a device or a pipe is `Unreadable` without being opened), and at most one byte past `SOURCE_MAX_BYTES`, so a huge file is refused without loading the rest. It may take as long as the disk or the network does. |
+| `load(offered)` | Turns one offered thing into the prepared `Picture`, reading it first when it is still a file. CPU heavy: off the UI thread. |
+| `paste()` | What the clipboard holds that could be a picture, best form first; empty when there is none. The chat takes every file, or only the first form of anything else. |
 | `pick()` | Lets the user choose picture files with the system's dialog; empty when cancelled. |
 | `save(suggested_name, bytes)` | Asks where with the system's dialog and writes the file: `Ok(Some(path))` written, `Ok(None)` cancelled, `Err(reason)` could not be written. |
 

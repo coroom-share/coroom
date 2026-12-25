@@ -1,8 +1,21 @@
-use super::*;
+use iced_core::widget::Id;
+use iced_core::widget::operation::{Operation, scrollable as scrolling};
 use iced_widget::column;
 
+use super::*;
+
+const LIST_ID: &str = "chat-messages";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Key {
+    Older,
+    Entry(u64),
+    Outgoing(u64),
+}
+
 pub(super) fn messages<'a>(app: &'a App, look: Look) -> Element<'a, Message> {
-    if app.chat.entries.is_empty() {
+    let outgoing = &app.chat.pictures.outgoing;
+    if app.chat.entries.is_empty() && outgoing.is_empty() {
         let (glyph, detail) = if app.chat.ready {
             (Icon::Lock, t!("chat-still-without-messages-detail"))
         } else {
@@ -35,22 +48,19 @@ pub(super) fn messages<'a>(app: &'a App, look: Look) -> Element<'a, Message> {
         .padding(space::M)
         .into();
     }
-    let you = app
-        .account
-        .as_ref()
-        .map(|account| account.display_name.as_str());
     let entries = &app.chat.entries;
     let hidden = if app.chat.show_all {
         0
     } else {
         entries.len().saturating_sub(ENTRIES_SHOWN)
     };
-    let mut list = iced_widget::keyed::Column::with_capacity(entries.len() - hidden + 1)
-        .spacing(space::XS)
-        .padding(Padding::from([space::S, space::M]));
+    let mut list =
+        iced_widget::keyed::Column::with_capacity(entries.len() - hidden + outgoing.len() + 1)
+            .spacing(space::XS)
+            .padding(Padding::from([space::S, space::M]));
     if hidden > 0 {
         list = list.push(
-            u64::MAX,
+            Key::Older,
             keyed_item(
                 container(
                     ui::button_with(
@@ -65,25 +75,39 @@ pub(super) fn messages<'a>(app: &'a App, look: Look) -> Element<'a, Message> {
             ),
         );
     }
-    for entry in &entries[hidden..] {
-        list = list.push(
-            entry.seq(),
-            keyed_item(match entry {
-                Entry::Message {
-                    line,
-                    pieces,
-                    clock,
-                    ..
-                } => message_row(app, look, line, pieces, clock, you),
-                Entry::System { spans, clock, .. } => system_row(look, spans, clock),
-            }),
-        );
+    for listed in app.chat.listed(hidden) {
+        let (key, line) = match listed {
+            Listed::Outgoing(item) => (Key::Outgoing(item.ticket), outgoing_row(app, look, item)),
+            Listed::Entry(entry) => (Key::Entry(entry.seq()), entry_row(app, look, entry)),
+        };
+        list = list.push(key, keyed_item(line));
     }
     scrollable(list)
+        .id(LIST_ID)
         .anchor_bottom()
         .height(Length::Fill)
         .width(Length::Fill)
         .into()
+}
+
+fn entry_row<'a>(app: &'a App, look: Look, entry: &'a Entry) -> Element<'a, Message> {
+    match entry {
+        Entry::Message {
+            line,
+            pieces,
+            clock,
+            ..
+        } => message_row(app, look, line, pieces, clock),
+        Entry::System { spans, clock, .. } => system_row(look, spans, clock),
+    }
+}
+
+pub fn to_the_end() -> impl Operation {
+    let end = scrolling::RelativeOffset {
+        x: None,
+        y: Some(0.0),
+    };
+    scrolling::snap_to(Id::new(LIST_ID), end)
 }
 
 pub(super) fn keyed_item<'a>(row: impl Into<Element<'a, Message>>) -> Element<'a, Message> {

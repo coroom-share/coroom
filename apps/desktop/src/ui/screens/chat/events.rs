@@ -39,10 +39,8 @@ pub fn on_event(app: &mut App, event: &Event) -> Vec<Effect> {
         }
         Event::ChatFailed(reason) => {
             app.chat.error = Some(reason.clone());
-            if let Some(pending) = app.chat.pending.take()
-                && app.chat.draft.text().trim().is_empty()
-            {
-                app.chat.draft = text_editor::Content::with_text(pending.trim_end());
+            if let Some(pending) = app.chat.pending.take() {
+                app.chat.give_back(pending.trim_end());
             }
         }
         _ => {}

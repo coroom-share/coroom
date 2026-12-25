@@ -63,7 +63,8 @@ glance.
   scene is drawn several times keeping the cache between frames, resizing in between (start, small,
   narrow and 4K; the rail narrows or widens with the size), and the room chat is filled, emptied and
   written again. A tree that does not match its widget panics when measured ("Downcast on stateless
-  state"), as happened when the chat was emptied.
+  state"), as happened when the chat was emptied. The chat field also keeps the focus when the images
+  waiting above it leave.
 - `tests/one_primary.rs`: one primary button per view. Every scene of Home, Friends, Login and Share
   (host) is drawn and the regions filled with the primary accent (`accent_bg`) the height of a button are
   counted: there is at most one. Share is the primary of Home, "Send request" that of Friends with

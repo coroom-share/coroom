@@ -15,11 +15,12 @@ with the video in the same pass. Items carry no doc comments: documentation live
 | `runner.rs` | `TITLE`, `INPUT_SYNC`, `Launch` (the app, `coroom probe` or `coroom join` with a window), `UserEvent` (a UI message, a new frame), `WindowInput`, `Ready`, `Pass`, `Runner` |
 | `handler.rs` | `run`, the `ApplicationHandler`, frame clock and monitor period |
 | `open.rs` | opening the window, surface, GPU, compositor and the first state |
-| `effects.rs` | the event queue, UI passes, chat focus, dispatch and effects |
+| `effects.rs`, `operate.rs` | the event queue, UI passes, dispatch and effects; what is done to the widgets from outside (the chat field's focus, a cursor or the chat list to its end) |
 | `events.rs`, `window_state.rs` | window events: state changes, key capture for Settings, routing to the game or the UI |
 | `input.rs`, `video.rs`, `shortcuts.rs` | guest input capture, the video's place and size, shortcuts |
 | `frame.rs`, `state.rs` | surface reconfiguration, HDR, vsync, drawing and frame scheduling; appearance, monitor, exit, IME and wake-ups |
 | `keys.rs` | key names, shortcut keys, renderer and HDR output helpers |
+| `pictures.rs` | the chat image work only the window can do: `drag` (the files over it, from `clip::drops::Drops`: each event, and what was dropped once the loop is about to wait), `paste_text` (the clipboard's text goes to the editor as if typed) and `upload` (a big image goes to graphics memory on the renderer's thread) |
 
 `run` opens the window and runs it until it closes; with `Launch::Probe` and `Launch::Join` it
 returns how the session ended, with its latency summary. Its own reason comes before the loop's:
@@ -56,6 +57,16 @@ a code that does not explain it. A version that failed to install is reported on
 - **A click never moves what it presses**: a press outside the chat field takes its focus, and with
   it the hint line under it, so the buttons above would leave the pointer before the release and
   the click would be lost. The focus change waits for the release (`typing_settles`).
+- **Chat image viewer**: it covers the video, so the keyboard and mouse belong to the UI
+  (`video_in_front` is false): `←` and `→` go to the previous and next image (`viewer_key`), `Esc`
+  closes it, `Tab` does not reach the fields underneath, with or without modifiers, and the
+  `Ctrl+Alt` room shortcuts and the push-to-talk key keep working (`talks_with_video_covered`).
+- **Pictures on screen**: with images in the chat every draw also looks at the layout
+  (`chat::in_sight`), which tells the chat which ones the list shows
+  ([`chat-images.md`](chat-images.md)).
+- **Redraw on request of the renderer** (`redraw_shell`): `iced_wgpu` uploads images over 2 MiB on
+  its own thread and asks for a draw when they are ready; without it they would appear with the
+  next draw for another reason.
 - **Vsync** optional (guest Settings or the Connection panel): `Fifo`. Otherwise the surface uses
   the lowest-latency mode it offers (immediate, mailbox or FIFO, in that order), also at 120 fps.
 - **HDR**: with HDR in Settings and a surface that supports it (`GpuContext::hdr_available`), the

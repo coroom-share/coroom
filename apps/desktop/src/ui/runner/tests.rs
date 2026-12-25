@@ -90,3 +90,28 @@ fn keys_have_short_names() {
     assert_eq!(keys.chat, KeyCode::KeyC);
     assert_eq!(keys.release, KeyCode::KeyR);
 }
+
+#[test]
+fn the_arrows_turn_the_pictures_and_tab_never_leaves_the_viewer() {
+    let step = |forward| ViewerKey::Step { forward };
+    assert_eq!(viewer_key(KeyCode::ArrowLeft, false), step(false));
+    assert_eq!(viewer_key(KeyCode::ArrowRight, false), step(true));
+    assert_eq!(viewer_key(KeyCode::ArrowLeft, true), ViewerKey::Other);
+    for modified in [false, true] {
+        assert_eq!(viewer_key(KeyCode::Tab, modified), ViewerKey::Nothing);
+        assert_eq!(viewer_key(KeyCode::Escape, modified), ViewerKey::Other);
+    }
+}
+
+#[test]
+fn the_renderer_can_ask_for_a_draw() {
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = Arc::clone(&asked);
+    let wake: crate::ui::video::Wake = Arc::new(move || {
+        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    });
+    let shell = redraw_shell(&wake);
+    shell.request_redraw();
+    shell.invalidate_layout();
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 2);
+}

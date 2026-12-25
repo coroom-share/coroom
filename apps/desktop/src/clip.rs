@@ -95,6 +95,13 @@ fn read_file(path: &Path) -> Result<Vec<u8>, LoadError> {
     Ok(bytes)
 }
 
+pub fn read(offered: Offered) -> Result<Offered, LoadError> {
+    match offered {
+        Offered::File(path) => read_file(&path).map(Offered::Encoded),
+        read => Ok(read),
+    }
+}
+
 pub fn load(offered: Offered) -> Result<Picture, LoadError> {
     match offered {
         Offered::File(path) => prepare(&read_file(&path)?),

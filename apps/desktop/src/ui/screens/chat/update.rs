@@ -50,6 +50,7 @@ pub(super) fn open(app: &mut App) -> Vec<Effect> {
         effects.extend(app.update(Message::Navigate(Page::Host)));
     }
     app.chat.open = true;
+    app.chat.pictures.viewer = None;
     app.chat.unread = 0;
     app.chat.bubbles.clear();
     if app.chat.ready {
@@ -67,6 +68,7 @@ pub(super) fn close(app: &mut App) -> Vec<Effect> {
         guest::place_panel(guest, None, now, true);
     }
     app.chat.open = false;
+    app.chat.pictures.viewer = None;
     app.chat.confirm_clear = false;
     blur(app)
 }
@@ -84,6 +86,7 @@ pub fn tab_changed(app: &mut App, tab: Option<Tab>) -> Vec<Effect> {
         return open(app);
     }
     app.chat.open = false;
+    app.chat.pictures.viewer = None;
     blur(app)
 }
 
@@ -118,6 +121,7 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
             }
             if action.is_edit() {
                 app.chat.error = None;
+                app.chat.pictures.send_when_ready = false;
             }
             app.chat.draft.perform(action);
             Vec::new()
@@ -150,24 +154,34 @@ pub fn update(app: &mut App, msg: Msg) -> Vec<Effect> {
             app.chat.show_all = true;
             Vec::new()
         }
+        Msg::Picture(msg) => update_pictures(app, msg),
     }
 }
 
 pub(super) fn send(app: &mut App) -> Vec<Effect> {
-    let draft = app.chat.draft.text();
-    if draft.trim().is_empty() {
+    if app.chat.pictures.send_later() {
         return Vec::new();
     }
-    if !app.chat.ready || !active(app) {
+    let draft = app.chat.draft.text();
+    let blank = draft.trim().is_empty();
+    let with_pictures = !app.chat.pictures.tray.is_empty();
+    if blank && !with_pictures {
+        return Vec::new();
+    }
+    if !accepts(app) {
         app.chat.error = Some(t!("chat-still-not-available").to_owned());
         return Vec::new();
     }
+    if blank {
+        return send_pictures(app, String::new());
+    }
     match validate_text(&draft) {
+        Ok(text) if with_pictures => send_pictures(app, text),
         Ok(text) => {
             app.chat.draft = text_editor::Content::new();
             app.chat.error = None;
             app.chat.pending = Some(draft);
-            vec![Effect::SendChat(text)]
+            vec![Effect::SendChat(text), Effect::ChatToEnd]
         }
         Err(reason) => {
             app.chat.error = Some(crate::remote::chat_text(&reason));

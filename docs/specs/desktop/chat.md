@@ -7,14 +7,16 @@ counter, the desktop notification and the sound. Items carry no doc comments: do
 in this spec.
 
 - Messages come from the session (`SessionEvent::ChatMessage`, end-to-end encrypted with the MLS
-  epoch key) in the order the host sets; one's own is not drawn when sent, but when it comes back
-  with `own`. On entering, the history arrives (`SessionEvent::ChatHistory`, the last 50) and
-  replaces what was there.
+  epoch key) in the order the host sets; one's own text is not drawn when sent, but when it comes
+  back with `own` (an image is, at once: [`chat-images.md`](chat-images.md)). On entering, the
+  history arrives (`SessionEvent::ChatHistory`, the last 50) and replaces what was there.
 - System messages (joins, leaves, permissions, kicks, clearing) are **local**: this computer makes
   them from what it already knows; they do not travel and cannot be forged.
 - With the panel closed each new message raises the counter and shows in a **bubble** for 5 s (up to
   three stacked and "and N more"); with the window unfocused, also a desktop notification. The sound
   plays with the panel closed or the window unfocused, never for system messages.
+- A message may carry an image: the tray, the pictures, the viewer and animations are in
+  [`chat-images.md`](chat-images.md).
 - While the editor has focus (`State::composing`) keys go to the chat and not to the game (`runner.rs`
   diverts them); `Esc` gives the keyboard back to the game without closing the panel.
 
@@ -50,18 +52,21 @@ in this spec.
   own room's guests with name and permissions (host); the last sound; the UTC offset and when it
   was read.
 - `Msg::{Toggle, Open, Close, Escape, Edit, Send, Composing, WindowFocused, AskClear, ConfirmClear,
-  CancelClear, ShowOlder}`: `Ctrl+Alt+C` opens the panel on "Chat" with the cursor in the editor, or
+  CancelClear, ShowOlder, Picture}`: `Ctrl+Alt+C` opens the panel on "Chat" with the cursor in the editor, or
   closes it when already writing; open (bar button, bubble); close; `Esc` with the editor focused (the
   keyboard goes back to the game, the panel stays); an edit; send (`Enter`); the editor gained or lost
   focus (the window checks after each event); the window gained or lost desktop focus; host: "Clear
   the chat" (asks to confirm), confirm clearing for everyone, do not clear; draw also the messages
-  before the last `ENTRIES_SHOWN`.
+  before the last `ENTRIES_SHOWN`; something about an image (`PictureMsg`).
 - `takes_escape()`: whether `Esc` belongs to the chat (the editor has focus). `next_tick(now)`: when
-  the next `Tick` is needed (the oldest bubble expires). `tick(now)`: bubbles expire. `reset()`: a new
-  or closed room starts from zero (except window focus and time zone). `clock(now, at_unix_ms)`: the
-  local `HH:MM`, reading the zone at most once per hour. `set_utc_offset(offset, now)`: fixes the
-  offset (scenes and tests: a fixed time without asking the system). `system(now, spans)`: adds a
-  system notice at the current time. `message(now, line)`: adds a message.
+  the next `Tick` is needed (the oldest bubble expires). `tick(now)`: bubbles expire. `reset()`: a
+  new or closed room starts from zero (except window focus, time zone and the tickets of the
+  images). `clock(now, at_unix_ms)`: the local `HH:MM`, reading the zone at most once per hour.
+  `set_utc_offset(offset, now)`: fixes the offset (scenes and tests: a fixed time without asking the
+  system). `system(now, spans)`: adds a system notice at the current time. `message(now, line)`:
+  adds a message. `take_seq()`: a new entry key. `file_name(now, at_unix_ms, place, format)`: the
+  name to save an image under. `give_back(text)`: what did not go returns to an empty editor, with
+  the cursor after it.
 
 ## update
 
@@ -78,8 +83,10 @@ in this spec.
   game). `blur(app)`: the editor loses focus. `tab_changed(app, tab)`: the guest changed tab in the
   panel (or closed it): the chat shows only in its own.
 - `update(app, msg)`: a click or a key in the editor gives it focus (scrolling over it does not).
-- `send(app)`: sends the draft; the editor empties and the message is drawn when it comes back from
-  the host.
+- `send(app)`: sends the draft; the editor empties, the list goes to its end (`Effect::ChatToEnd`,
+  `to_the_end`) and the message is drawn there when it comes back from the host. With images in the
+  tray they leave with it (`send_pictures`), and it waits for an image or a paste that is still
+  coming.
 
 ## events
 
@@ -94,7 +101,7 @@ in this spec.
 - `arrived(app, line)`: a message from someone else: counter, bubble, notification and sound depending
   on what is in view. Tone, volume and whether it sounds are in "Notifications" (`ui::notify`).
 - `author_name(line, you)`: the author's display name: "You" for one's own (with `you`), their name,
-  or "Host".
+  or "Host". `summary(line, max)`: the text for a notice, or "Image" when it only has an image.
 
 ## links
 
@@ -113,9 +120,10 @@ in this spec.
   soft-cornered and without shadow: in the window one's own takes the soft accent fill and the others
   the background tone (sunk in the chat card); over the video both take the light veil of the bar
   groups and one's own is told apart by going on the right.
-- `key_binding(press)`: editor keys: `Enter` sends, `Shift+Enter` breaks the line; the rest as usual.
+- `key_binding(press)`: editor keys: `Enter` sends, `Shift+Enter` breaks the line, `Ctrl+V` looks for
+  an image before the text; the rest as usual.
 - `panel(app, surface)`: the chat panel (messages and editor) for `surface`. Over the video it is the
-  content of the room panel's "Chat" tab; in the window it carries its header ("Room chat" and, in the
+  content of the room panel's "Chat" tab, always with the dark palette (`Night`); in the window it carries its header ("Room chat" and, in the
   own room, "Clear the chat"). `view(app)`: the panel with the window theme. `header`.
 - `messages` (`view/messages.rs`): empty, what this chat is and who can read it (or why writing is not
   possible yet). Rows have stable keys so what `iced` measured of each survives the oldest leaving; at
@@ -125,7 +133,7 @@ in this spec.
   (`row`, stateless) for the "You cleared the chat" line (`rich_text`, which needs state) and
   panicked ("Downcast on stateless state"). The column compares its children with `Tree::diff` and
   rebuilds the tree when the type changes.
-- `message_row`, `message_text`, `system_row` (`view/message.rs`): a message is the writer's seat
+- `message_row`, `outgoing_row`, `message_text`, `system_row` (`view/message.rs`): a message is the writer's seat
   (`AUTHOR_SEAT`, 28) and beside it the bubble with the name, the role ("Host"), the time and the text.
   One's own goes on the right, without a seat (one knows who one is) and with "You" in the accent. The
   bubble measures its text, up to the list width. Copy with the button that appears on hover (on the
@@ -156,8 +164,9 @@ child modules use `super::*`.
 | `events.rs` | `on_event`, permission changes |
 | `session.rs` | `session_event`, `arrived`, `author_name` |
 | `links.rs` | `COMMON_TLDS`, `link_target`, `segments` |
+| `pictures.rs`, `pictures/*.rs` | Images: tray, sending, receiving, animations, viewer ([`chat-images.md`](chat-images.md)) |
 | `view.rs`, `view/*.rs` | `Surface`, `Look`, `panel`, `view`, header; messages, message rows, composer, counter and bubbles |
-| `shots.rs` | Screenshot scenes and sample lines |
+| `shots.rs`, `shots/*.rs` | Sample lines and pictures, and the scenes of the `chat` unit |
 | `tests.rs`, `tests/*.rs` | Unit tests of private items |
 
 ## tests

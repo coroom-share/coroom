@@ -19,6 +19,7 @@ UTC.
 | `utc_offset(unix_s)` | Offset from UTC in seconds at that instant (local = UTC + offset) |
 | `clock_hhmm(unix_ms)` | `HH:MM` in local time |
 | `hhmm(unix_s, offset)` | `HH:MM` with a given offset |
+| `stamp(unix_s, offset)` | `YYYYMMDD-HHMMSS` with a given offset, to name a saved file |
 | `tzif_offset(bytes, unix_s)` | The offset from a TZif file; the version 1 block (32-bit times) is skipped and the 64-bit one read. Without a footer, the last transition's offset |
 | `PosixTz::parse` | A POSIX rule (`std offset [dst [offset] [,start[/time],end[/time]]]`); `None` if it is not one. Without rules, the POSIX defaults (the US ones) |
 | `PosixTz::offset(unix_s)` | The offset at that instant; the start is in standard time and the end in daylight time |

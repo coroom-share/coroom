@@ -125,4 +125,5 @@ fn closing_on_exit_is_bounded() {
     assert_eq!(close_within(Duration::from_secs(5), || 7), Some(7));
 }
 
+mod pictures;
 mod runs;

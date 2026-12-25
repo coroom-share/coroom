@@ -2,6 +2,9 @@ use super::*;
 
 impl Ready {
     pub(crate) fn window_event(&mut self, event_loop: &ActiveEventLoop, event: WindowEvent) {
+        if let Some(event) = self.drops.window_event(&event) {
+            self.drag(event);
+        }
         let bar_was_visible = self.bar_visible();
         if self.window_state(event_loop, &event) || self.capture_key(&event) {
             return;

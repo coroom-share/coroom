@@ -13,16 +13,22 @@ pub(super) fn session_event(app: &mut App, event: &SessionEvent, host: bool) -> 
             chat.ready = true;
             chat.entries
                 .retain(|entry| matches!(entry, Entry::System { .. }));
+            chat.pictures.history(messages);
             for line in messages {
                 chat.message(now, line.clone());
             }
             chat.entries.sort_by_key(Entry::at_unix_ms);
+            chat.requeue_outgoing();
         }
         SessionEvent::ChatMessage(line) => {
             chat.ready = true;
+            chat.pictures.arrived(line, true);
             chat.message(now, line.clone());
+            chat.settle();
             if line.own {
-                chat.pending = None;
+                if line.image.is_none() {
+                    chat.pending = None;
+                }
                 return Vec::new();
             }
             return arrived(app, line);
@@ -30,6 +36,7 @@ pub(super) fn session_event(app: &mut App, event: &SessionEvent, host: bool) -> 
         SessionEvent::ChatCleared => {
             chat.entries.clear();
             chat.bubbles.clear();
+            chat.pictures.cleared();
             chat.unread = 0;
             let text = if host {
                 t!("chat-you-cleared-chat").to_owned()
@@ -37,6 +44,13 @@ pub(super) fn session_event(app: &mut App, event: &SessionEvent, host: bool) -> 
                 t!("chat-host-empty-chat").to_owned()
             };
             chat.system(now, vec![(text, false)]);
+        }
+        SessionEvent::ChatImage { id, state } => {
+            let failed = chat.pictures.state(*id, state);
+            chat.settle();
+            if failed {
+                tell_unsent(app);
+            }
         }
         SessionEvent::ChatRejected { reason } => {
             chat.system(now, vec![(reason.clone(), false)]);
@@ -109,7 +123,7 @@ pub(super) fn arrived(app: &mut App, line: &ChatLine) -> Vec<Effect> {
         };
         effects.push(Effect::ChatNotify {
             title,
-            body: ui::ellipsize(&line.text, 200).into_owned(),
+            body: summary(line, 200),
         });
     }
     if (!seen || !chat.window_focused)
@@ -121,6 +135,13 @@ pub(super) fn arrived(app: &mut App, line: &ChatLine) -> Vec<Effect> {
         effects.extend(notify::sound(app, SoundEvent::ChatMessage));
     }
     effects
+}
+
+pub(super) fn summary(line: &ChatLine, max: usize) -> String {
+    if line.text.is_empty() && line.image.is_some() {
+        return t!("chat-image-name").to_owned();
+    }
+    ui::ellipsize(&line.text, max).into_owned()
 }
 
 pub(super) fn author_name(line: &ChatLine, you: Option<&str>) -> String {

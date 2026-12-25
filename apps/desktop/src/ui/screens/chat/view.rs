@@ -3,13 +3,22 @@ use iced_widget::column;
 
 mod badges;
 mod composer;
+mod cover;
 mod message;
 mod messages;
+mod picture;
+mod tray;
+mod viewer;
 
 pub use badges::*;
 use composer::*;
+use cover::*;
 use message::*;
-use messages::*;
+use messages::messages;
+pub use messages::to_the_end;
+use picture::*;
+use tray::*;
+pub use viewer::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Surface {
@@ -21,6 +30,7 @@ pub enum Surface {
 pub(super) struct Look {
     pub(super) surface: Surface,
     pub(super) accent: Color,
+    pub(super) density: f32,
 }
 
 impl Look {
@@ -29,7 +39,11 @@ impl Look {
             Surface::Overlay => Palette::new(Mode::Dark, app.accent()).accent_text.color(),
             Surface::Window => app.theme.palette.accent_text.color(),
         };
-        Self { surface, accent }
+        Self {
+            surface,
+            accent,
+            density: app.scale,
+        }
     }
 
     pub(super) fn primary(self) -> TextClass {
@@ -68,19 +82,28 @@ pub(super) fn key_binding(press: KeyPress) -> Option<Binding<Message>> {
             Binding::Custom(Message::Chat(Msg::Send))
         });
     }
-    Binding::from_key_press(press)
+    match Binding::from_key_press(press) {
+        Some(Binding::Paste) => Some(Binding::Custom(Message::Chat(Msg::Picture(
+            PictureMsg::Paste,
+        )))),
+        binding => binding,
+    }
 }
 
 pub fn panel(app: &App, surface: Surface) -> Element<'_, Message> {
     let look = Look::new(app, surface);
     let body = column![messages(app, look), composer(app, look)].height(Length::Fill);
+    let drop = drop_layer(app);
     match surface {
-        Surface::Overlay => body.into(),
-        Surface::Window => container(column![header(app), body].height(Length::Fill))
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .class(ContainerClass::Card)
-            .into(),
+        Surface::Overlay => Night::over(stack![body, drop], Some(app.dark)),
+        Surface::Window => {
+            let body = column![header(app), body].height(Length::Fill);
+            container(stack![body, drop])
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .class(ContainerClass::Card)
+                .into()
+        }
     }
 }
 

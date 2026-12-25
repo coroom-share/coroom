@@ -14,8 +14,11 @@ fn what_is_offered_becomes_a_picture_or_says_why_not() {
     assert_eq!((again.width, again.height), (8, 6));
     let file = dir.path().join("a picture with no extension");
     std::fs::write(&file, &picture.bytes).expect("write");
-    let read = load(Offered::File(file)).expect("file");
-    assert_eq!((read.width, read.height), (8, 6));
+    let encoded = Offered::Encoded(picture.bytes.clone());
+    assert_eq!(read(Offered::File(file.clone())), Ok(encoded.clone()));
+    assert_eq!(read(encoded.clone()), Ok(encoded), "nothing to read");
+    let loaded = load(Offered::File(file)).expect("file");
+    assert_eq!((loaded.width, loaded.height), (8, 6));
 
     let nothing = dir.path().join("nothing here");
     let missing = load(Offered::File(nothing.clone())).expect_err("missing");

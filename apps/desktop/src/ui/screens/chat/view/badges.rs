@@ -1,6 +1,18 @@
 use super::*;
 use iced_widget::column;
 
+const NOTICE_WIDEST: f32 = 360.0;
+
+const NOTICE_PADDING: Padding = Padding {
+    top: 8.0,
+    right: 12.0,
+    bottom: 8.0,
+    left: 10.0,
+};
+
+const WORDS: f32 =
+    NOTICE_WIDEST - NOTICE_PADDING.left - NOTICE_PADDING.right - AUTHOR_SEAT - space::XS;
+
 pub fn with_unread<'a>(
     control: impl Into<Element<'a, Message>>,
     unread: usize,
@@ -66,6 +78,8 @@ pub fn bubbles(app: &App) -> Option<Element<'_, Message>> {
         );
     }
     for bubble in &chat.bubbles[skip..] {
+        let picture = bubble.line.image.as_ref();
+        let beside = picture.map_or(0.0, |_| NOTICE + space::XS);
         let name = author_name(&bubble.line, None);
         let mut who = row![
             text(name.clone())
@@ -82,7 +96,8 @@ pub fn bubbles(app: &App) -> Option<Element<'_, Message>> {
                     .class(TextClass::OverlaySecondary),
             );
         }
-        let first_line = bubble.line.text.lines().next().unwrap_or_default();
+        let summary = summary(&bubble.line, usize::MAX);
+        let first_line = summary.lines().next().unwrap_or_default();
         let body = text(ui::ellipsize(first_line, 44).into_owned())
             .size(type_size::SECONDARY)
             .class(TextClass::OverlaySecondary)
@@ -97,18 +112,14 @@ pub fn bubbles(app: &App) -> Option<Element<'_, Message>> {
                             avatars::of_member(app, bubble.line.author.guest, bubble.line.own),
                             AUTHOR_SEAT,
                         ),
-                        column![who, body].spacing(2)
+                        column![who, body].spacing(2).max_width(WORDS - beside)
                     ]
+                    .push(picture.map(|picture| notice_thumb(app, picture)))
                     .spacing(space::XS)
                     .align_y(Alignment::Center),
                 )
-                .padding(Padding {
-                    top: 8.0,
-                    right: 12.0,
-                    bottom: 8.0,
-                    left: 10.0,
-                })
-                .max_width(360)
+                .padding(NOTICE_PADDING)
+                .max_width(NOTICE_WIDEST)
                 .class(ContainerClass::Overlay),
             )
             .interaction(mouse::Interaction::Pointer)

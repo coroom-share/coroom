@@ -53,6 +53,13 @@ impl Entry {
         }
     }
 
+    pub(super) fn picture(&self) -> Option<ChatImageId> {
+        match self {
+            Entry::Message { line, .. } => Some(line.image.as_ref()?.id),
+            Entry::System { .. } => None,
+        }
+    }
+
     pub(super) fn seq(&self) -> u64 {
         match self {
             Entry::Message { seq, .. } | Entry::System { seq, .. } => *seq,

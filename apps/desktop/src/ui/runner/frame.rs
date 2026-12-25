@@ -10,6 +10,7 @@ impl Ready {
         self.compositor.resize(size.width, size.height);
         self.resized = false;
         self.app.window = self.viewport.logical_size();
+        self.app.scale = self.viewport.scale_factor();
     }
 
     pub(crate) fn apply_hdr(&mut self) {
@@ -34,7 +35,7 @@ impl Ready {
         }
         if setup.render_format != self.render_format {
             self.render_format = setup.render_format;
-            self.renderer = make_renderer(&self.gpu, self.render_format);
+            self.renderer = make_renderer(&self.gpu, self.render_format, &self.shell);
             self.cache = user_interface::Cache::new();
         }
         self.window.request_redraw();
