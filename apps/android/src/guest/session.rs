@@ -66,6 +66,7 @@ impl Guest {
             outbox: Mutex::default(),
             input,
             audio,
+            mic_open: Mutex::new(request.mic),
             touch: Mutex::new(touch),
             mouse: Mutex::new(Mouse::default()),
             pads: Arc::new(Mutex::new(pads)),

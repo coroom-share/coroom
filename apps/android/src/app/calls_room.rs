@@ -64,7 +64,7 @@ impl App {
             "set_mic_muted" => {
                 let muted: Muted = args(text)?;
                 let guest = self.guest().ok_or_else(|| Failure::unknown(NOT_IN_ROOM))?;
-                guest.audio().set_mic_muted(muted.muted);
+                guest.set_mic_muted(muted.muted)?;
                 Ok(Value::Null)
             }
             "set_video_paused" => {

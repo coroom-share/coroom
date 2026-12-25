@@ -76,6 +76,7 @@ pub struct Guest {
     outbox: Mutex<Outbox>,
     input: GuestInput,
     audio: AudioControl,
+    mic_open: Mutex<bool>,
     touch: Mutex<TouchMapper>,
     mouse: Mutex<Mouse>,
     pads: Arc<Mutex<AndroidPads>>,
@@ -116,6 +117,7 @@ pub fn pad_list(devices: &Devices) -> serde_json::Value {
 mod forward;
 mod images;
 mod input;
+mod mic;
 mod session;
 mod setup;
 mod sinks;

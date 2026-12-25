@@ -1,3 +1,6 @@
+use coroom_session::audio::{AudioConfig, AudioError, AudioSource, Captured};
+
+use super::mic::ClosedMic;
 use super::*;
 
 fn state(x: i32, shape_id: u64) -> CursorState {
@@ -102,4 +105,32 @@ fn pads_are_listed_once_per_key() {
     let list = pad_list(&devices);
     assert_eq!(list.as_array().map(Vec::len), Some(1));
     assert_eq!(list[0]["name"], "Example gamepad");
+}
+
+struct Device;
+
+impl AudioSource for Device {
+    fn format(&self) -> AudioFormat {
+        AudioFormat::VOICE
+    }
+
+    fn start(&mut self, _config: &AudioConfig) -> Result<(), AudioError> {
+        unreachable!("opened without permission")
+    }
+
+    fn read(&mut self, _out: &mut Vec<i16>) -> Result<Captured, AudioError> {
+        unreachable!("read without permission")
+    }
+
+    fn stop(&mut self) {}
+}
+
+#[test]
+fn a_closed_microphone_is_silent_and_leaves_the_device_alone() {
+    let mut mic = ClosedMic(Box::new(Device));
+    mic.start(&AudioConfig::voice()).expect("nothing to open");
+    let mut frame = vec![7; 3];
+    let captured = mic.read(&mut frame).expect("silence");
+    assert_eq!(captured.samples, AudioFormat::VOICE.samples_per_frame());
+    assert_eq!(frame, vec![0; captured.samples]);
 }
