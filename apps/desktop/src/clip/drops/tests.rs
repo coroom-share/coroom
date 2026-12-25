@@ -64,3 +64,12 @@ fn a_moving_pointer_ends_a_drag_that_never_said_so() {
     assert_eq!(drops.window_event(&moved), None);
     assert!(drops.flush().is_some(), "a drop counts after the exit too");
 }
+
+#[test]
+fn the_window_takes_no_file_events_from_winit_on_linux() {
+    let mut drops = Drops::of_window();
+    let entered = drops.window_event(&hovered("a.png"));
+    assert_eq!(entered.is_none(), cfg!(target_os = "linux"));
+    assert_eq!(drops.window_event(&dropped("a.png")), None);
+    assert_eq!(drops.flush().is_none(), cfg!(target_os = "linux"));
+}

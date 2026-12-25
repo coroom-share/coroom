@@ -155,7 +155,7 @@ impl Runner {
             pressing: false,
             quit: false,
             pending: Vec::new(),
-            drops: Drops::default(),
+            drops: Drops::of_window(),
             idle_inhibit: None,
             clock,
             last_frame: Instant::now(),

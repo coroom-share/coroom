@@ -9,12 +9,23 @@ mod tests;
 
 #[derive(Debug, Default)]
 pub struct Drops {
+    deaf: bool,
     hovering: bool,
     files: Vec<PathBuf>,
 }
 
 impl Drops {
+    pub fn of_window() -> Self {
+        Self {
+            deaf: cfg!(target_os = "linux"),
+            ..Self::default()
+        }
+    }
+
     pub fn window_event(&mut self, event: &WindowEvent) -> Option<DropEvent> {
+        if self.deaf {
+            return None;
+        }
         match event {
             WindowEvent::HoveredFile(_) => {
                 (!std::mem::replace(&mut self.hovering, true)).then_some(DropEvent::Entered)

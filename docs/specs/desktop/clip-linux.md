@@ -9,9 +9,9 @@ Items carry no doc comments: documentation lives in this spec. What the app sees
   a second is asked for and Hyprland only ever answers the first. `winit` 0.30 has none and `iced`'s
   clipboard brings its own, for text only. So `Device` serves text, images and drops, and
   `iced_winit` is built without its `wayland` feature.
-- X11 keeps `iced`'s text clipboard, takes its drops from `winit` ([`clip-drops.md`](clip-drops.md))
-  and pastes no images. `winit` 0.30 keeps the answer of a drag that only crossed the window and can
-  hand that file over at the next drop.
+- X11 keeps `iced`'s text clipboard, pastes no images and takes no drops: `winit` 0.30 keeps the
+  answer of a drag that only crossed the window and can hand that file over at the next drop, so
+  its file events are not used on Linux ([`clip-drops.md`](clip-drops.md)).
 - `connect` opens the device on `winit`'s own connection (`foreign`, see
   [unsafe-desktop.md](../../development/unsafe-desktop.md)), before the window shows its first
   frame: Mutter and Weston tell a later one nothing until the focus changes. `None` on X11, and on a

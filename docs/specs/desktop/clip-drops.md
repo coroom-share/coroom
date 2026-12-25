@@ -2,8 +2,14 @@
 
 ## overview
 
-Files dragged over the window and dropped on it, from the events winit sends (Windows and X11).
+Files dragged over the window and dropped on it, from the events winit sends (Windows).
 Items carry no doc comments: documentation lives in this spec.
+
+`Drops::of_window()` is the collector of the application's window. On Linux it takes nothing from
+winit: winit 0.30 keeps the answer of a drag that only crossed the window and can hand that
+earlier file over at the next drop, which would put a file the person never dropped in the tray.
+Wayland has its own data device ([`clip-linux.md`](clip-linux.md)); under X11 nothing can be
+dropped on the window, and a picture is attached with the button.
 
 `Drops` turns the file events of the window into `DropEvent`: `window_event` gives `Entered` with
 the first file over the window and `Left` when they leave, and collects the dropped ones; `flush`,
