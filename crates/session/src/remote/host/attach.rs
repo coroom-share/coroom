@@ -9,6 +9,7 @@ use coroom_transport::quic::{ControlSender, ControlStream};
 use coroom_transport::{Path, PeerConnection};
 use tracing::debug;
 
+use super::blob::blob_reader;
 use super::codec::renegotiate;
 use super::control::{control_datagrams, control_reader};
 use super::ctx::HostCtx;
@@ -151,6 +152,7 @@ pub(super) fn attach(
     ctx.input
         .spawn_readers(&ctx.core, &connection, Some(guest), &sender);
     voice_reader(ctx, connection.clone(), guest);
+    blob_reader(ctx, guest, connection.clone());
     tokio::spawn(control_datagrams(
         Arc::clone(ctx),
         guest,

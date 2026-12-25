@@ -90,6 +90,11 @@ pub fn chat_text(err: &ChatError) -> String {
         ChatError::NoKeys => t!("chat-still-not-available").to_owned(),
         ChatError::Ended => t!("chat-error-ended").to_owned(),
         ChatError::Failed(_) => t!("chat-error-failed").to_owned(),
+        ChatError::ImageTooLarge { .. } => t!("chat-error-image-too-large").to_owned(),
+        ChatError::ImageInvalid => t!("chat-error-image-invalid").to_owned(),
+        ChatError::TooManyImages { wait_secs } => {
+            t!("chat-error-too-many-images", wait = wait_secs)
+        }
     }
 }
 

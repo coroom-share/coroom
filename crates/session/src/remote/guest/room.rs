@@ -63,6 +63,7 @@ impl Room {
                 return Ok(());
             }
             SignalMessage::RelayToken { token, max_kbps } => {
+                lock(&self.core.link).relay_max_kbps = max_kbps;
                 let info = RelayInfo {
                     addr: self.server,
                     token,

@@ -116,6 +116,11 @@ fn each_chat_error_has_its_own_sentence() {
         (ChatError::NoHost, "chat-error-no-host"),
         (ChatError::NoKeys, "chat-still-not-available"),
         (ChatError::Ended, "chat-error-ended"),
+        (
+            ChatError::ImageTooLarge { bytes: 3 << 20 },
+            "chat-error-image-too-large",
+        ),
+        (ChatError::ImageInvalid, "chat-error-image-invalid"),
     ];
     for (error, id) in cases {
         let shown = chat_text(&error);
@@ -129,6 +134,11 @@ fn each_chat_error_has_its_own_sentence() {
     assert!(
         fast.contains('7') && fast != "chat-error-too-fast",
         "{fast}"
+    );
+    let many = chat_text(&ChatError::TooManyImages { wait_secs: 41 });
+    assert!(
+        many.contains("41") && many != "chat-error-too-many-images",
+        "{many}"
     );
     let long = chat_text(&ChatError::TooLong { chars: 2345 });
     assert!(long.contains("2000"), "{long}");

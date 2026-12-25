@@ -2,6 +2,7 @@ pub use coroom_crypto as crypto;
 pub use coroom_proto as proto;
 
 pub mod api;
+pub mod bulk;
 pub mod connect;
 pub mod download;
 mod error;

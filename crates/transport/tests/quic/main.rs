@@ -1,3 +1,4 @@
+mod blob;
 #[path = "../common/mod.rs"]
 mod common;
 mod datagrams;

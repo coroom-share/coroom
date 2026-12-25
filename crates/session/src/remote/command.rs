@@ -1,6 +1,8 @@
 use crossbeam_channel as channel;
 
-use coroom_transport::proto::control::PadState;
+use std::sync::Arc;
+
+use coroom_transport::proto::control::{ChatImage, PadState};
 
 use super::VideoChange;
 use crate::GuestId;
@@ -35,6 +37,11 @@ pub(crate) enum Command {
     Video(VideoChange),
     Reconnect,
     Chat(String),
+    ChatImage {
+        text: String,
+        image: ChatImage,
+        sealed: Arc<Vec<u8>>,
+    },
     ChatClear,
     OfferHandoff(GuestId),
     CancelHandoff(GuestId),

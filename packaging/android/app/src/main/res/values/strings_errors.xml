@@ -30,6 +30,9 @@
     <string name="chat_still_not_available">Chat isn’t ready yet.</string>
     <string name="chat_error_ended">The session has ended.</string>
     <string name="chat_error_failed">The message couldn’t be sent.</string>
+    <string name="chat_error_image_too_large">The image is too large to send.</string>
+    <string name="chat_error_image_invalid">That image can’t be sent.</string>
+    <string name="chat_error_too_many_images">Too many images. Wait %1$d s.</string>
     <string name="audio_microphone_not_opened">Couldn’t open the microphone.</string>
     <string name="audio_microphone_stopped">Microphone lost.</string>
     <string name="audio_output_not_opened">Couldn’t open the audio output.</string>

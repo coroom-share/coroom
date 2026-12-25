@@ -5,8 +5,8 @@ use coroom_proto::codec;
 use coroom_proto::control::{ControlMessage, Hello};
 
 use super::{
-    BiStream, ControlReceiver, ControlStream, HELLO_TIMEOUT, PeerConnection, STREAM_CONTROL,
-    STREAM_INPUT,
+    BiStream, ControlReceiver, ControlStream, HELLO_TIMEOUT, PeerConnection, STREAM_BLOB,
+    STREAM_CONTROL, STREAM_INPUT,
 };
 use crate::TransportError;
 
@@ -54,30 +54,42 @@ impl PeerConnection {
     }
 }
 
-pub(super) async fn route_streams(
-    conn: quinn::Connection,
-    control: mpsc::Sender<BiStream>,
-    input: mpsc::Sender<BiStream>,
-) {
+#[derive(Clone)]
+pub(super) struct StreamRoutes {
+    pub(super) control: mpsc::Sender<BiStream>,
+    pub(super) input: mpsc::Sender<BiStream>,
+    pub(super) blob: mpsc::Sender<BiStream>,
+}
+
+pub(super) async fn route_streams(conn: quinn::Connection, routes: StreamRoutes) {
     while let Ok((send, mut recv)) = conn.accept_bi().await {
-        let control = control.clone();
-        let input = input.clone();
+        let routes = routes.clone();
         tokio::spawn(async move {
             let mut kind = [0u8; 1];
             let read = tokio::time::timeout(HELLO_TIMEOUT, recv.read_exact(&mut kind)).await;
             if !matches!(read, Ok(Ok(()))) {
                 return;
             }
-            let target = match kind[0] {
-                STREAM_CONTROL => control,
-                STREAM_INPUT => input,
+            match kind[0] {
+                STREAM_CONTROL => {
+                    let _ = routes.control.send((send, recv)).await;
+                }
+                STREAM_INPUT => {
+                    let _ = routes.input.send((send, recv)).await;
+                }
+                STREAM_BLOB => {
+                    if let Err(refused) = routes.blob.try_send((send, recv)) {
+                        debug!("blob stream refused: nobody is taking them");
+                        let (mut send, mut recv) = refused.into_inner();
+                        let _ = recv.stop(quinn::VarInt::from_u32(2));
+                        let _ = send.reset(quinn::VarInt::from_u32(2));
+                    }
+                }
                 other => {
                     debug!(kind = other, "stream of unknown type");
                     let _ = recv.stop(quinn::VarInt::from_u32(1));
-                    return;
                 }
-            };
-            let _ = target.send((send, recv)).await;
+            }
         });
     }
 }

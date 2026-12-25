@@ -15,6 +15,7 @@ pub enum Use {
     Signature,
     MlDsaContext,
     Magic,
+    AeadAad,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -44,6 +45,7 @@ const HPKE_SEAL: Option<&str> = Some("HPKE seal");
 const HPKE_PAIRWISE: Option<&str> = Some("HPKE pairwise");
 const MLS_EXPORTER: Option<&str> = Some("MLS exporter");
 const PORTAL: Option<&str> = Some("portal secret");
+const CHAT_IMAGE: Option<&str> = Some("chat image key");
 #[cfg(any(feature = "pq", feature = "pq-sign"))]
 const ED25519_SEED: Option<&str> = Some("Ed25519 seed");
 
@@ -92,6 +94,12 @@ pub fn labels() -> Vec<Label> {
             Use::MlsExporter,
             MLS_EXPORTER,
             chat::CHAT_EXPORTER_LABEL.as_bytes(),
+        ),
+        label(
+            "chat::IMAGE_LABEL",
+            Use::AeadAad,
+            CHAT_IMAGE,
+            chat::IMAGE_LABEL,
         ),
         label("safety::LABEL", Use::Hash, None, safety::LABEL),
         label("sealed::SALT", Use::HkdfSalt, PORTAL, sealed::SALT),

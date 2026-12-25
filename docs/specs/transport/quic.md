@@ -17,7 +17,7 @@ Peer-to-peer QUIC: one `Endpoint` per process, one `PeerConnection` per peer.
   whole). Each connection's outgoing datagram queue holds about 250 ms at max bitrate
   (`datagram_send_buffer`): more would be stale video.
 - Streams: the first byte of every bidirectional stream gives its type (`STREAM_CONTROL = 0x01`,
-  `STREAM_INPUT = 0x02`). The guest always opens control (`open_control`), the host accepts it
+  `STREAM_INPUT = 0x02`, `STREAM_BLOB = 0x03`, see `docs/specs/transport/bulk.md`). The guest always opens control (`open_control`), the host accepts it
   (`accept_control`); both exchange `Hello` and then length-framed `ControlMessage`s. Through the
   relay it works the same: the relay opens one control stream per guest on the host connection.
 - Per-track datagrams: one task per connection reads every datagram and splits by header track:

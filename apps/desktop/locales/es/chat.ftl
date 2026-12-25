@@ -47,3 +47,6 @@ chat-error-opening = Chat aún no disponible: la sala se abre.
 chat-error-no-host = Chat aún no disponible: conectando con el anfitrión.
 chat-error-ended = La sesión ha terminado.
 chat-error-failed = No se pudo enviar el mensaje.
+chat-error-image-too-large = La imagen es demasiado grande para enviarla.
+chat-error-image-invalid = Esa imagen no se puede enviar.
+chat-error-too-many-images = Demasiadas imágenes. Espera { $wait } s.

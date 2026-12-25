@@ -1,5 +1,6 @@
 pub mod api;
 pub mod audio;
+pub mod blob;
 pub mod codec;
 pub mod control;
 pub mod hex;
@@ -11,7 +12,7 @@ pub mod signal;
 pub mod update;
 pub mod video;
 
-pub const PROTOCOL_VERSION: u16 = 24;
+pub const PROTOCOL_VERSION: u16 = 25;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Alpn {

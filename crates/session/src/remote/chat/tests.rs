@@ -1,5 +1,6 @@
 mod epochs;
 mod exchange;
+mod images;
 mod rate;
 mod text;
 

@@ -156,6 +156,7 @@ fn chat_lines_carry_the_local_time() {
         text: "text".to_owned(),
         at_unix_ms: 1_782_907_200_000,
         own: false,
+        image: None,
     };
     let offset = crate::localtime::utc_offset(1_782_907_200);
     let expected = format!(

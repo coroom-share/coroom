@@ -1,4 +1,6 @@
-use coroom_proto::control::{ChatEntry, ControlMessage, Feedback, Hello, Role};
+use coroom_proto::control::{
+    ChatEntry, ChatImage, ChatImageFormat, ControlMessage, Feedback, Hello, Role,
+};
 use coroom_proto::media::Track;
 use proptest::prelude::*;
 
@@ -15,13 +17,40 @@ pub fn chat_entry() -> impl Strategy<Value = ChatEntry> {
         "[a-zA-Zñ ]{0,24}",
         "\\PC{0,64}",
         any::<u64>(),
+        prop::option::of(chat_image()),
     )
-        .prop_map(|([guest, leaf], name, text, at_unix_ms)| ChatEntry {
+        .prop_map(|([guest, leaf], name, text, at_unix_ms, image)| ChatEntry {
             guest,
             leaf,
             name,
             text,
             at_unix_ms,
+            image,
+        })
+}
+
+pub fn chat_image() -> impl Strategy<Value = ChatImage> {
+    (
+        any::<[u8; 16]>(),
+        any::<[u8; 32]>(),
+        prop::sample::select(ChatImageFormat::ALL.to_vec()),
+        any::<[u16; 2]>(),
+        any::<u32>(),
+        (1u8..=16, 1u8..=16),
+    )
+        .prop_map(|(id, key, format, [width, height], sealed_len, preview)| {
+            let (preview_width, preview_height) = preview;
+            ChatImage {
+                id,
+                key,
+                format,
+                width,
+                height,
+                sealed_len,
+                preview_width,
+                preview_height,
+                preview: vec![0x5a; usize::from(preview_width) * usize::from(preview_height) * 3],
+            }
         })
 }
 

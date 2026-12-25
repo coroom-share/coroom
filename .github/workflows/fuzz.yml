@@ -30,6 +30,7 @@ jobs:
           - proto_input
           - proto_hid
           - proto_control
+          - proto_chat
           - proto_signal
           - proto_relay
           - proto_api

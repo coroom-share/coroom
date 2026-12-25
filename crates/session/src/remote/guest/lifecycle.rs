@@ -97,4 +97,5 @@ fn clear_link(core: &Core) {
     link.connection = None;
     link.receiver = None;
     link.control = None;
+    link.bulk = None;
 }

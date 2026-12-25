@@ -122,11 +122,14 @@ impl HostCtx {
         }
     }
 
-    pub(super) fn relay_max_kbps(&self, max: u32) -> u32 {
-        let cap = lock(&self.relay_info)
+    pub(super) fn relay_cap_kbps(&self) -> u32 {
+        lock(&self.relay_info)
             .as_ref()
-            .map_or(0, |relay| relay.max_kbps);
-        relay_video_max_kbps(max, cap)
+            .map_or(0, |relay| relay.max_kbps)
+    }
+
+    pub(super) fn relay_max_kbps(&self, max: u32) -> u32 {
+        relay_video_max_kbps(max, self.relay_cap_kbps())
     }
 
     pub(super) fn link_max_kbps(&self, sender: &MediaSender, max: u32) -> u32 {

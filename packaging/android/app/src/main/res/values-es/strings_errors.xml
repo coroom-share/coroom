@@ -30,6 +30,9 @@
     <string name="chat_still_not_available">El chat aún no está listo.</string>
     <string name="chat_error_ended">La sesión ha terminado.</string>
     <string name="chat_error_failed">No se pudo enviar el mensaje.</string>
+    <string name="chat_error_image_too_large">La imagen es demasiado grande para enviarla.</string>
+    <string name="chat_error_image_invalid">Esa imagen no se puede enviar.</string>
+    <string name="chat_error_too_many_images">Demasiadas imágenes. Espera %1$d s.</string>
     <string name="audio_microphone_not_opened">No se pudo abrir el micrófono.</string>
     <string name="audio_microphone_stopped">Se perdió el micrófono.</string>
     <string name="audio_output_not_opened">No se pudo abrir la salida de audio.</string>

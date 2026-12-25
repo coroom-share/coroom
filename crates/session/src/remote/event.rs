@@ -16,7 +16,7 @@ use coroom_transport::nat::MappingReport;
 use coroom_transport::proto::signal::{Activity, OwnRoom};
 use coroom_transport::{CandidateReport, Path};
 
-use super::{ChatLine, QualityLevel, RoomMember, audio};
+use super::{ChatImageId, ChatImageState, ChatLine, QualityLevel, RoomMember, audio};
 use crate::{GuestId, Permissions, SessionError};
 
 #[derive(Debug, Clone)]
@@ -144,6 +144,10 @@ pub enum SessionEvent {
         messages: Vec<ChatLine>,
     },
     ChatCleared,
+    ChatImage {
+        id: ChatImageId,
+        state: ChatImageState,
+    },
     ChatRejected {
         reason: String,
     },

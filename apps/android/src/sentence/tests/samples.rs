@@ -44,6 +44,9 @@ fn chats() -> Vec<ChatError> {
         ChatError::NoKeys,
         ChatError::Ended,
         ChatError::Failed(text()),
+        ChatError::ImageTooLarge { bytes: 3 << 20 },
+        ChatError::ImageInvalid,
+        ChatError::TooManyImages { wait_secs: 41 },
     ]
 }
 

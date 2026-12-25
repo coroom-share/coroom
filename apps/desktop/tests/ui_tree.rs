@@ -79,6 +79,7 @@ fn say(app: &mut App, seq: u64, text: &str) {
             text: text.to_owned(),
             at_unix_ms: 1_000 + seq,
             own: true,
+            image: None,
         },
     ))));
 }

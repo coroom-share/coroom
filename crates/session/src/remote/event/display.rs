@@ -114,6 +114,7 @@ impl fmt::Display for SessionEvent {
                 Ok(())
             }
             SessionEvent::ChatCleared => f.write_str("The host cleared the chat."),
+            SessionEvent::ChatImage { id, state } => write!(f, "Chat image {id}: {state}."),
             SessionEvent::ChatRejected { reason } => {
                 write!(f, "Chat message discarded: {reason}.")
             }

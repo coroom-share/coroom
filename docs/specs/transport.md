@@ -6,7 +6,8 @@ Transport of coroom over QUIC. Depends only on `coroom_proto` and `coroom_crypto
 
 | Module | Contents |
 |---|---|
-| `quic` | `Endpoint` (one UDP socket per process, client and server at once, TLS 1.3 with raw public keys and X25519MLKEM768 key exchange) and `PeerConnection` with its datagrams, control stream and input stream |
+| `quic` | `Endpoint` (one UDP socket per process, client and server at once, TLS 1.3 with raw public keys and X25519MLKEM768 key exchange) and `PeerConnection` with its datagrams, control stream, input stream and blob streams |
+| `bulk` | `BulkPacer`: the rate of a bulk transfer (a chat picture) that yields to live media on the same path |
 | `media` | `MediaSender` and `MediaReceiver` (objects with RaptorQ FEC, pacing, NACK, deadlines and a clock from `Ping`/`Pong`) |
 | `rate` | SCReAM-like `RateController` and the `quinn` congestion controller for media |
 | `connect` | `Connector` (simultaneous NAT opening with candidates and a fallback relay) |
@@ -60,6 +61,7 @@ Root re-exports: `RecvStream` and `SendStream` from `quinn` are the halves of a 
 - [api](transport/api.md): `api`, `api::http3`, `download`, `download::target`, `socket`, `signal`, `signal::url`, `relay`, `relay::hook`
 - [quic](transport/quic.md): `quic`, `quic::config`, `quic::udp`, `quic::timers`, `quic::endpoint`, `quic::dial`, `quic::accept`, `quic::datagrams`, `quic::peer`, `quic::reads`, `quic::streams`
 - [quic-2](transport/quic-2.md): `quic::control`
+- [bulk](transport/bulk.md): `bulk`, `quic::blob`
 - [tls](transport/tls.md): `tls`, `tls::provider`, `tls::identity`, `tls::verify`, `tls::admitted`, `tls::trust`, `tls::inspect`, `tls::configs`, `eyeballs`, `webtransport`, `webtransport::wire`
 - [connect](transport/connect.md): `connect`, `connect::report`, `connect::candidates`, `connect::connector`, `connect::punch`, `connect::settle`
 - [media](transport/media.md): `media`, `media::frame`, `media::limits`, `media::repair`, `media::probe`, `media::pacing`

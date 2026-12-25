@@ -1,4 +1,4 @@
-# coroom-crypto: chat, chat::error, chat::key, chat::ring
+# coroom-crypto: chat, chat::error, chat::key, chat::ring, chat::image
 
 ## chat
 
@@ -58,3 +58,27 @@ failed: other key, kind, epoch or modified bytes).
   - `seal(kind, own_leaf, plaintext)`: newest key, next counter; the counter only advances if sealing succeeded and
     never repeats (`NoKey`, `Exhausted`).
   - `open(kind, sealed)`: installed epoch only; counter must be new for that leaf; recorded only after success.
+
+## chat::image
+
+Sealing of a chat picture. A picture is too large for the control stream, so it travels apart, on
+a blob stream the host stores and serves (`coroom_proto::blob`); the host of a star room and the
+relay in the middle only ever hold it sealed with a key of its own, which travels inside the sealed
+chat message (`coroom_proto::control::ChatImage`), so exactly the members who can read the message
+can open the picture, and for as long as they keep the message.
+
+- **Key and identifier**: 32 and 16 fresh random bytes per picture (`getrandom`). A key seals one
+  picture and nothing else, so the nonce is fixed (96 zero bits): no (key, nonce) pair ever repeats.
+- **Associated data** = `IMAGE_LABEL ‖ id`: a sealed picture cannot be served under another
+  identifier, nor taken for anything else sealed with AES-256-GCM in coroom.
+- The epoch chat key is not involved: a member that joins later opens the pictures of the history
+  the host re-seals for it, and a member that leaves keeps only the keys of messages it already had.
+
+| Item | Description |
+|---|---|
+| `IMAGE_LABEL` | `"coroom chat image v1"`, start of the associated data. |
+| `IMAGE_ID_LENGTH` (16), `IMAGE_KEY_LENGTH` (32) | Identifier and key bytes. |
+| `SealedImage { id, key, sealed }` | What sealing returns: `key` is zeroized on drop; `sealed` is the ciphertext with its tag (`TAG_LEN` more than the picture). `Debug` shows the identifier and the size only. |
+| `image_aad(id)` | `IMAGE_LABEL ‖ id`. |
+| `seal_image(plaintext)` | Draws identifier and key, seals. `ChatCryptoError::Seal` if the system has no randomness or `aws-lc-rs` cannot seal. |
+| `open_image(key, id, sealed)` | The picture, or `ChatCryptoError::Corrupt`: shorter than the tag, another key or identifier, or modified bytes. |

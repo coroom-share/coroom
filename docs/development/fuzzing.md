@@ -62,6 +62,11 @@ Every target must never panic on any input; the properties below are asserted on
 - `proto_control`: control messages (`proto::control`) framed by length (`proto::codec::FrameBuffer`).
   Arbitrary stream chunks use no more memory than one message bound, and every accepted message
   encodes and decodes back to itself.
+- `proto_chat`: what a room member can make another one decode besides control messages: the
+  frames that open an image transfer (`proto::blob`) and the chat entries and history that travel
+  sealed inside `Chat` and `ChatHistory`. Every accepted frame fits in `BLOB_FRAME_MAX` and
+  round-trips; every entry within its limits fits in `CHAT_ENTRY_MAX_BYTES`, with or without an
+  image, and a history within its limits fits in `CHAT_HISTORY_SEALED_MAX`.
 - `proto_signal`: signaling messages (`proto::signal`) with the server maximum
   (`coroom_server::signal::MAX_SIGNAL_MESSAGE`); exact round trip.
 - `proto_relay`: relay frames (`proto::relay`). Nothing that is not a relay frame is ever taken for

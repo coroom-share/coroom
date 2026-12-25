@@ -2,8 +2,9 @@ use std::time::Instant;
 
 use coroom_transport::crypto::chat::{ChatCryptoError, ChatKind};
 use coroom_transport::proto::codec;
-use coroom_transport::proto::control::{ChatEntry, ControlMessage, SealedChat};
+use coroom_transport::proto::control::{ChatEntry, ChatImage, ControlMessage, SealedChat};
 
+use super::super::image::picture_of;
 use super::super::wire::{Opened, from_wire, sealed_max};
 use super::super::{CHAT_PENDING_MAX, ChatAuthor, ChatError, ChatLine};
 use super::ChatState;
@@ -13,22 +14,47 @@ impl ChatState {
         self.own_guests.insert(guest);
     }
 
+    #[cfg(test)]
     pub(crate) fn seal_own(
         &mut self,
         own_leaf: u32,
         text: &str,
         now: Instant,
     ) -> Result<ControlMessage, ChatError> {
+        self.seal_own_with(own_leaf, text, None, now)
+    }
+
+    pub(crate) fn can_send(&mut self, now: Instant) -> Result<(), ChatError> {
         if self.ring.epoch().is_none() {
             return Err(ChatError::NoKeys);
         }
-        self.own_rate.check(now).map_err(ChatError::too_fast)?;
+        self.own_rate.check(now).map_err(ChatError::too_fast)
+    }
+
+    pub(crate) fn own_image_rate(&mut self, now: Instant, bytes: usize) -> Result<(), ChatError> {
+        self.own_images
+            .try_record(now, bytes)
+            .map_err(ChatError::too_many_images)
+    }
+
+    pub(crate) fn seal_own_with(
+        &mut self,
+        own_leaf: u32,
+        text: &str,
+        image: Option<ChatImage>,
+        now: Instant,
+    ) -> Result<ControlMessage, ChatError> {
+        if text.is_empty() && image.is_none() {
+            return Err(ChatError::Empty);
+        }
+        self.can_send(now)?;
         let entry = ChatEntry {
             guest: 0,
             leaf: own_leaf,
             name: String::new(),
             text: text.to_owned(),
             at_unix_ms: 0,
+            image,
         };
         let plaintext =
             codec::encode_body(&entry).map_err(|err| ChatError::Failed(err.to_string()))?;
@@ -55,6 +81,7 @@ impl ChatState {
             text: entry.text,
             at_unix_ms: entry.at_unix_ms,
             own,
+            image: entry.image.as_ref().map(picture_of),
         }
     }
 
@@ -94,6 +121,9 @@ impl ChatState {
                 if !entry.within_limits() {
                     return Err("out of limits".to_owned());
                 }
+                if let Some(image) = &entry.image {
+                    self.remember(image);
+                }
                 let line = self.line(entry, host_name);
                 if line.own {
                     self.own_rate.confirm(now);
@@ -106,6 +136,10 @@ impl ChatState {
                 if !ChatEntry::history_within_limits(&entries) {
                     return Err("history out of limits".to_owned());
                 }
+                self.forget_images();
+                for image in entries.iter().filter_map(|entry| entry.image.as_ref()) {
+                    self.remember(image);
+                }
                 Opened::History(
                     entries
                         .into_iter()
@@ -113,7 +147,10 @@ impl ChatState {
                         .collect(),
                 )
             }
-            ChatKind::Clear => Opened::Clear,
+            ChatKind::Clear => {
+                self.forget_images();
+                Opened::Clear
+            }
         };
         Ok(Some(opened))
     }

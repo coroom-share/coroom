@@ -39,6 +39,7 @@ each target for 120 s with AddressSanitizer every week and on demand.
 | `proto_input` | `InputPacket`, `InputMessage`, datagrams, preamble and `StreamFrames` | Mode byte (`% 4`) and the rest (chunks in mode 3) |
 | `proto_hid` | HID report descriptors (`hid::parse`): report size limits | The whole descriptor |
 | `proto_control` | `FrameBuffer` + `ControlMessage`; round trip | Stream chunks |
+| `proto_chat` | What travels sealed or outside the control stream: `BlobRequest` and `BlobReply` frames, a `ChatEntry` and a chat history; round trip and size bounds | Mode byte (`% 4`) and the frame or the body |
 | `proto_signal` | `FrameBuffer::with_max(MAX_SIGNAL_MESSAGE)` + `SignalMessage` | Stream chunks |
 | `proto_relay` | `relay::Frame::parse`, `data_peer` and `set_data_peer`; round trip; nothing with the QUIC fixed bit belongs to the relay | The frame |
 | `proto_update` | `update::newer_than` on `latest.json` and `Version` round trip; only newer versions and links from the project's releases | Own version (`Bytes::chunk`), then the body |

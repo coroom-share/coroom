@@ -17,6 +17,7 @@ pub(crate) fn line(guest: u32, name: &str, text: &str, minutes: u64, own: bool) 
         text: text.to_owned(),
         at_unix_ms: BASE_MS + minutes * 60_000,
         own,
+        image: None,
     }
 }
 

@@ -99,6 +99,7 @@ fn the_waiting_room_keeps_its_scroll_when_bubbles_arrive() {
             text: "¿me oís?".to_owned(),
             at_unix_ms: 1_000,
             own: false,
+            image: None,
         },
     ))));
     assert!(!app.chat.bubbles.is_empty(), "llega una burbuja");

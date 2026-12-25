@@ -1,5 +1,6 @@
 mod error;
 mod events;
+pub mod image;
 mod rate;
 mod state;
 mod text;
@@ -8,9 +9,12 @@ mod wire;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub use error::ChatError;
-pub(crate) use events::{install_guest_key, on_host_message};
+pub(crate) use events::{install_guest_key, on_host_message, send_own};
+pub use image::{
+    ChatImageFailure, ChatImageFormat, ChatImageId, ChatImageState, ChatPicture, ChatPreview,
+};
 pub(crate) use state::ChatState;
-pub use text::validate_text;
+pub use text::{validate_caption, validate_text};
 pub(crate) use wire::kind_of;
 
 pub const CHAT_RATE_MESSAGES: usize = 10;
@@ -34,6 +38,7 @@ pub struct ChatLine {
     pub text: String,
     pub at_unix_ms: u64,
     pub own: bool,
+    pub image: Option<ChatPicture>,
 }
 
 impl std::fmt::Display for ChatLine {
@@ -43,7 +48,11 @@ impl std::fmt::Display for ChatLine {
             ("", false) => "Host",
             (name, _) => name,
         };
-        write!(f, "{who}: {}", self.text)
+        match (&self.image, self.text.as_str()) {
+            (None, text) => write!(f, "{who}: {text}"),
+            (Some(image), "") => write!(f, "{who}: {}", image.label()),
+            (Some(image), text) => write!(f, "{who}: {} {text}", image.label()),
+        }
     }
 }
 

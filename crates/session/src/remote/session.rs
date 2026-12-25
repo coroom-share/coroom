@@ -1,5 +1,6 @@
 mod access;
 mod host_ops;
+mod images;
 mod lifecycle;
 mod messaging;
 
