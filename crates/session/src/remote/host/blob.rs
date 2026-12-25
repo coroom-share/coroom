@@ -12,7 +12,7 @@ use super::ctx::HostCtx;
 use super::links::VideoState;
 use crate::GuestId;
 use crate::remote::chat::image::{
-    CHAT_IMAGE_PACE_PERIOD, CHAT_IMAGE_STALL, CHAT_IMAGE_STREAMS, CHAT_IMAGE_UPLOAD_DEADLINE,
+    CHAT_IMAGE_PACE_PERIOD, CHAT_IMAGE_STALL, CHAT_IMAGE_STREAMS, CHAT_IMAGE_TRANSFER_DEADLINE,
     CHAT_IMAGE_YIELD_QUEUE, image_ceiling_kbps, room_video,
 };
 use crate::remote::lock;
@@ -91,7 +91,7 @@ impl Peer {
             return refuse(send, refusal).await;
         }
         let body = tokio::time::timeout(
-            CHAT_IMAGE_UPLOAD_DEADLINE,
+            CHAT_IMAGE_TRANSFER_DEADLINE,
             read_blob(recv, len as usize, CHAT_IMAGE_STALL, |_| {}),
         )
         .await
@@ -129,7 +129,10 @@ impl Peer {
             }
         };
         let (to, pacer) = (&self.connection, &self.pacer);
-        write_paced(to, send, &sealed, pacer, CHAT_IMAGE_STALL, pace).await?;
+        let sent = write_paced(to, send, &sealed, pacer, CHAT_IMAGE_STALL, pace);
+        tokio::time::timeout(CHAT_IMAGE_TRANSFER_DEADLINE, sent)
+            .await
+            .map_err(|_| TransportError::Timeout("blob download"))??;
         let _ = send.finish();
         Ok(())
     }

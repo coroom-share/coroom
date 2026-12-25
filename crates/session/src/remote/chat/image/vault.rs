@@ -83,7 +83,9 @@ impl Vault {
 
     pub(crate) fn claim(&mut self, guest: u32, id: ImageId, now: Instant) -> Option<Arc<Vec<u8>>> {
         self.expire(now);
-        self.waiting.remove(&(guest, id)).map(|held| held.sealed)
+        let held = self.waiting.remove(&(guest, id))?;
+        self.used.insert(id);
+        Some(held.sealed)
     }
 
     pub(crate) fn keep(
@@ -93,9 +95,10 @@ impl Vault {
         sealed: Arc<Vec<u8>>,
     ) -> Vec<ImageId> {
         let mut dropped = Vec::new();
-        if !self.used.insert(id) {
+        if self.stored.contains_key(&id) {
             return dropped;
         }
+        self.used.insert(id);
         self.bytes += sealed.len();
         self.order.push_back(id);
         self.stored.insert(

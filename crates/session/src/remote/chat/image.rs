@@ -52,7 +52,7 @@ pub const CHAT_IMAGE_STALL: Duration = Duration::from_secs(20);
 
 pub const CHAT_IMAGE_PROGRESS_PERIOD: Duration = Duration::from_millis(100);
 
-pub const CHAT_IMAGE_UPLOAD_DEADLINE: Duration = Duration::from_secs(900);
+pub const CHAT_IMAGE_TRANSFER_DEADLINE: Duration = Duration::from_secs(900);
 
 pub const CHAT_IMAGE_PACE_PERIOD: Duration = Duration::from_millis(100);
 

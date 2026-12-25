@@ -49,7 +49,7 @@ room members can open, exactly as with the text.
 | `CHAT_IMAGE_AUTO_HISTORY` | 8 | pictures of a history fetched without asking, newest first |
 | `CHAT_IMAGE_STREAMS` | 3 | blob streams the host serves at once per guest; more are refused (`Busy`) |
 | `CHAT_IMAGE_STALL` | 20 s | a transfer with no data, a request with no answer or an answer nobody reads, for this long, fails |
-| `CHAT_IMAGE_UPLOAD_DEADLINE` | 900 s | the host gives one upload this long in total: more than the largest picture takes at `BULK_FLOOR_KBPS` |
+| `CHAT_IMAGE_TRANSFER_DEADLINE` | 900 s | the host gives one transfer, up or down, this long in total: more than the largest picture takes at `BULK_FLOOR_KBPS`, so a peer that takes one piece now and then cannot hold a picture for hours |
 | `CHAT_IMAGE_PROGRESS_PERIOD` | 100 ms | least time between two progress events of one transfer (the one that says it is whole always goes) |
 | `CHAT_IMAGE_PACE_PERIOD` | 100 ms | how often a transfer refreshes its ceiling (and the host, whether it yields): one step of the pacer |
 
@@ -94,10 +94,11 @@ Crate-internal pieces, each with unit tests under `remote::chat::image::tests`:
 - `vault::Vault` (host): uploads arriving (tied to their stream), uploads waiting for their message
   (`CHAT_IMAGE_UPLOAD_EXPIRY`: `expire`, which `admit`, `hold`, `claim` and the host's tick call,
   so a message that comes later finds none), the stored pictures, sealed, each with its key
-  (zeroized; `locked` hands both out to be opened outside the lock), and every identifier ever
-  posted. `admit` refuses a size of zero or above `BLOB_MAX_LEN` (`TooLarge`), an identifier in
-  use or ever posted (`Duplicate`) and a third upload while two are arriving (`Full`); `keep` and `keep_only` say which pictures they let go of, and
-  the host reports each as `Gone`.
+  (zeroized; `locked` hands both out to be opened outside the lock), and every identifier a
+  message ever claimed or posted. `admit` refuses a size of zero or above `BLOB_MAX_LEN`
+  (`TooLarge`), an identifier in use, claimed or posted (`Duplicate`) and a third upload while
+  two are arriving (`Full`); `keep` and `keep_only` say which pictures they let go of, and the
+  host reports each as `Gone`.
 - `shelf::Shelf` (guest): what is wanted, the download queue (one active), the opened pictures
   and the own pictures going out, which become `Ready` from memory when their message comes back.
   `interrupted(id)` puts the picture being fetched back at the front if it is still wanted.
@@ -134,11 +135,11 @@ Crate-internal pieces, each with unit tests under `remote::chat::image::tests`:
 - `blob_reader(ctx, guest, connection)` (spawned when a guest's connection is attached): takes the
   guest's blob streams, `CHAT_IMAGE_STREAMS` at a time. A request must arrive within
   `CHAT_IMAGE_STALL`; who is not a room member gets `NotAllowed`. `Put`: the vault's refusal, else
-  reads the bytes (`CHAT_IMAGE_STALL` per piece, `CHAT_IMAGE_UPLOAD_DEADLINE` in
+  reads the bytes (`CHAT_IMAGE_STALL` per piece, `CHAT_IMAGE_TRANSFER_DEADLINE` in
   all), holds them and answers `Stored`; an upload that ends early is forgotten. `Get`:
   `Found { len }` and the sealed bytes at the guest's pace, or `Unknown`. Every answer is written
-  within `CHAT_IMAGE_STALL` or the stream is given up. Downloads are not counted: their pace is
-  the limit.
+  within `CHAT_IMAGE_STALL`, and a download within `CHAT_IMAGE_TRANSFER_DEADLINE` in all, or the
+  stream is given up. Downloads are not counted: their pace is the limit.
 - `take_upload`, `keep_image`, `image_posted` (on `HostCtx`): the checks and the store updates
   around posting a message. `take_upload` takes the upload the message names out of the waiting
   ones first, so a message that is then discarded (for its rate, or because its picture never
