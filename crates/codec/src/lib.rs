@@ -12,6 +12,7 @@ pub mod gpu;
 #[cfg(feature = "mediacodec")]
 pub mod mediacodec;
 pub mod openh264;
+pub mod picture;
 pub mod pool;
 pub mod select;
 pub mod slices;

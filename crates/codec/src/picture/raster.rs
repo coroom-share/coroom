@@ -1,0 +1,117 @@
+use std::borrow::Cow;
+
+use image::metadata::Orientation;
+use image::{DynamicImage, ImageBuffer};
+
+use super::scale::{Kernel, resize};
+use super::{PictureError, Pixels};
+
+#[derive(Debug, Clone)]
+pub(super) struct Raster<'a> {
+    pub(super) width: u32,
+    pub(super) height: u32,
+    pub(super) alpha: bool,
+    pub(super) data: Cow<'a, [u8]>,
+}
+
+pub(super) fn fit(width: u32, height: u32, pixels: u32, side: u32) -> (u32, u32) {
+    let (w, h) = (f64::from(width), f64::from(height));
+    let scale = (f64::from(pixels) / (w * h))
+        .sqrt()
+        .min(f64::from(side) / w.max(h))
+        .min(1.0);
+    let scaled = |length: f64| ((length * scale + 1e-6) as u32).max(1);
+    (scaled(w), scaled(h))
+}
+
+impl Raster<'_> {
+    pub(super) fn is_whole(&self) -> bool {
+        let bytes = u64::from(self.width) * u64::from(self.height) * self.channels() as u64;
+        bytes > 0 && bytes == self.data.len() as u64
+    }
+
+    pub(super) fn channels(&self) -> usize {
+        if self.alpha { 4 } else { 3 }
+    }
+
+    pub(super) fn within(self, pixels: u32, side: u32, kernel: Kernel) -> Self {
+        let (width, height) = fit(self.width, self.height, pixels, side);
+        if (width, height) == (self.width, self.height) {
+            self
+        } else {
+            resize(&self, width, height, kernel)
+        }
+    }
+
+    pub(super) fn tidy(self) -> Raster<'static> {
+        let mut data = self.data.into_owned();
+        let mut alpha = self.alpha;
+        if alpha {
+            let (pixels, _) = data.as_chunks_mut::<4>();
+            alpha = pixels.iter().any(|pixel| pixel[3] != u8::MAX);
+            if alpha {
+                for pixel in pixels.iter_mut().filter(|pixel| pixel[3] == 0) {
+                    *pixel = [0; 4];
+                }
+            } else {
+                let count = pixels.len();
+                for index in 0..count {
+                    data.copy_within(index * 4..index * 4 + 3, index * 3);
+                }
+                data.truncate(count * 3);
+            }
+        }
+        Raster {
+            width: self.width,
+            height: self.height,
+            alpha,
+            data: Cow::Owned(data),
+        }
+    }
+
+    pub(super) fn turned(self, turn: Orientation) -> Result<Raster<'static>, PictureError> {
+        let (width, height, data) = (self.width, self.height, self.data.into_owned());
+        let image = if self.alpha {
+            ImageBuffer::from_raw(width, height, data).map(DynamicImage::ImageRgba8)
+        } else {
+            ImageBuffer::from_raw(width, height, data).map(DynamicImage::ImageRgb8)
+        };
+        let mut image = image.ok_or(PictureError::Corrupt)?;
+        image.apply_orientation(turn);
+        Ok(image.into())
+    }
+
+    pub(super) fn into_pixels(self) -> Pixels {
+        Pixels {
+            width: self.width,
+            height: self.height,
+            rgba: if self.alpha {
+                self.data.into_owned()
+            } else {
+                let (pixels, _) = self.data.as_chunks::<3>();
+                pixels
+                    .iter()
+                    .flat_map(|&[r, g, b]| [r, g, b, u8::MAX])
+                    .collect()
+            },
+        }
+    }
+}
+
+impl From<DynamicImage> for Raster<'static> {
+    fn from(image: DynamicImage) -> Self {
+        let (width, height) = (image.width(), image.height());
+        let alpha = image.color().has_alpha();
+        let data = if alpha {
+            image.into_rgba8().into_raw()
+        } else {
+            image.into_rgb8().into_raw()
+        };
+        Raster {
+            width,
+            height,
+            alpha,
+            data: Cow::Owned(data),
+        }
+    }
+}

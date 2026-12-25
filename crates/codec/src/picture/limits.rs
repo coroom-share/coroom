@@ -1,0 +1,13 @@
+pub(super) const SOURCE_MAX_BYTES: usize = 40 * 1024 * 1024;
+
+pub(super) const SOURCE_MAX_SIDE: u32 = 12_000;
+
+pub(super) const SOURCE_MAX_ALLOC: u64 = 768 * 1024 * 1024;
+
+pub(super) const STILL_MAX_BYTES: usize = 2 * 1024 * 1024;
+
+pub(super) const STILL_MAX_PIXELS: u32 = 4 * 1024 * 1024;
+
+pub(super) const MAX_SIDE: u32 = 8192;
+
+pub(super) const PREVIEW_MAX_SIDE: u32 = 16;
