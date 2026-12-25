@@ -31,6 +31,8 @@ fun parseEvent(text: String, sentences: Sentences): CoroomEvent? = try {
         "chat_history" -> json.decode(CoroomEvent.ChatHistory.serializer())
         "chat_cleared" -> CoroomEvent.ChatCleared
         "chat_rejected" -> json.decode(CoroomEvent.ChatRejected.serializer())
+        "chat_image" -> json.decode(CoroomEvent.ImageChanged.serializer())
+        "chat_outbox" -> json.decode(CoroomEvent.Outbox.serializer())
         "move_to_room" -> json.decode(CoroomEvent.MoveToRoom.serializer())
         "warning" -> json.decode(CoroomEvent.Warning.serializer())
         "ended" -> json.decode(CoroomEvent.Ended.serializer())

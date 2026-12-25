@@ -1,11 +1,13 @@
 use serde::Serialize;
 
 mod account;
+mod image;
 mod room;
 mod update;
 mod warning;
 
 pub use account::{account, friend, friend_change};
+pub use image::picture;
 pub use room::{audio, chat, pad_note, relay, session};
 pub use update::update_text;
 pub use warning::warning;

@@ -167,6 +167,9 @@ Versions up to 1.3.0 still ask the GitHub API, so the releases keep their assets
 | `VIBRATE` | Gamepad rumble sent by the game |
 | `REQUEST_INSTALL_PACKAGES` | Hand a verified release APK to the system installer for updates (Android asks first; the app explains why before) |
 
+Chat images need no storage or media permission: the system's photo picker hands over only the
+images the user picks, and its "create document" dialog the file where one is saved.
+
 Touchscreen, microphone, gamepad and Wi-Fi are declared as optional features, so TVs, tablets
 without a microphone and phones without a gamepad can install it. The version is read from the
 workspace `Cargo.toml`; the signing secrets are the ones above.

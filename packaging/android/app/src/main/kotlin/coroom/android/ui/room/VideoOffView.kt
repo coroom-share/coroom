@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -146,6 +148,7 @@ fun SidePanel(
     width: Dp,
     closeDescription: String,
     onClose: () -> Unit,
+    headed: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -156,19 +159,21 @@ fun SidePanel(
             .clip(RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp))
             .background(colors.surfaceContainer)
             .pointerInput(Unit) { detectTapGestures { } }
-            .windowInsetsPadding(WindowInsets.displayCutout)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))
             .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = title,
-                style = CoroomText.cardTitle,
-                color = colors.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onClose) {
-                CoroomIcon(R.drawable.ic_x, contentDescription = closeDescription)
+        if (headed) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    style = CoroomText.cardTitle,
+                    color = colors.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onClose) {
+                    CoroomIcon(R.drawable.ic_x, contentDescription = closeDescription)
+                }
             }
         }
         Box(modifier = Modifier.weight(1f).padding(end = 8.dp), content = content)

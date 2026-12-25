@@ -134,5 +134,6 @@ fn zeroize_bytes(bytes: Vec<u8>) -> coroom_session::account::Zeroizing<Vec<u8>> 
     coroom_session::account::Zeroizing::new(bytes)
 }
 
+mod images;
 mod input;
 mod pads;

@@ -46,6 +46,27 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
 }
 
 #[test]
+fn images_need_a_room() {
+    let (_dir, app) = app();
+    for (method, args) in [
+        ("retry_image", r#"{"key": 1}"#),
+        ("remove_image", r#"{"key": 1}"#),
+        ("fetch_image", r#"{"id": "1"}"#),
+    ] {
+        assert!(call(&app, method, args).get("error").is_some(), "{method}");
+    }
+    assert!(app.add_image(1, b"GIF89a").contains("error_unknown"));
+    assert!(
+        app.add_pixels(1, 1, 1, &mut [0; 4])
+            .contains("error_unknown")
+    );
+    assert_eq!(app.open_image("1", 64, false), None);
+    assert_eq!(app.next_frame(1, &mut [0; 4]), None);
+    app.close_image(1);
+    assert_eq!(app.image_bytes("1"), None);
+}
+
+#[test]
 fn joining_without_an_account_ends_with_the_reason() {
     let (_dir, app) = app();
     assert_eq!(

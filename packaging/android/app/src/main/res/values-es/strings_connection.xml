@@ -35,11 +35,4 @@
     <string name="network_ethernet">Ethernet</string>
     <string name="network_vpn">VPN</string>
     <string name="network_none">Sin red</string>
-
-    <string name="chat_title">Chat</string>
-    <string name="chat_close">Cerrar el chat</string>
-    <string name="chat_empty">Todavía no hay mensajes. Lo que escribas aquí lo ve toda la sala.</string>
-    <string name="chat_placeholder">Escribe un mensaje</string>
-    <string name="chat_send">Enviar</string>
-    <string name="chat_host_name">%1$s · anfitrión</string>
 </resources>

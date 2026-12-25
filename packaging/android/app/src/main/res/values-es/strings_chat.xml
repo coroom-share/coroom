@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Chat</string>
+    <string name="chat_close">Cerrar el chat</string>
+    <string name="chat_empty">Todavía no hay mensajes. Lo que escribas aquí lo ve toda la sala.</string>
+    <string name="chat_placeholder">Escribe un mensaje</string>
+    <string name="chat_send">Enviar</string>
+
+    <string name="chat_attach">Adjuntar una imagen</string>
+    <string name="chat_image_preparing">Preparando la imagen</string>
+    <string name="chat_image_remove">Quitar</string>
+    <string name="chat_image_remove_nth">Quitar la imagen %1$d</string>
+    <string name="chat_image_cancel">Cancelar el envío</string>
+    <string name="chat_image_yours">Tu imagen</string>
+    <string name="chat_image_from">Imagen de %1$s</string>
+    <string name="chat_image_open">Abrir la imagen</string>
+    <string name="chat_image_load">Cargar la imagen</string>
+    <string name="chat_image_not_loaded">No se pudo cargar</string>
+    <string name="chat_image_gone">Ya no está disponible</string>
+    <string name="chat_image_not_sent">No se pudo enviar la imagen.</string>
+    <string name="image_save">Guardar</string>
+    <string name="image_previous">Imagen anterior</string>
+    <string name="image_next">Imagen siguiente</string>
+    <string name="image_not_saved">No se pudo guardar la imagen.</string>
+
+    <string name="image_not_sent">No se pudo enviar</string>
+    <string name="image_tray_full">Hasta cuatro imágenes a la vez.</string>
+    <string name="image_unreadable">No se puede abrir esa imagen.</string>
+    <string name="image_animation_too_large">Ese GIF animado es demasiado grande.</string>
+</resources>

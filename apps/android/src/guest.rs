@@ -26,6 +26,7 @@ use coroom_session::remote::{
 use coroom_transport::quic::Path;
 
 use crate::events::{self, UiEvent};
+use crate::images::Outbox;
 use crate::mouse::{self, Mouse};
 use crate::sentence::{self, Failure, Sentence};
 use coroom_session::remote::audio::AudioIssue;
@@ -70,7 +71,9 @@ impl Default for Devices {
 }
 
 pub struct Guest {
+    emit: Emit,
     session: Mutex<Option<RemoteSession>>,
+    outbox: Mutex<Outbox>,
     input: GuestInput,
     audio: AudioControl,
     touch: Mutex<TouchMapper>,
@@ -111,6 +114,7 @@ pub fn pad_list(devices: &Devices) -> serde_json::Value {
 }
 
 mod forward;
+mod images;
 mod input;
 mod session;
 mod setup;

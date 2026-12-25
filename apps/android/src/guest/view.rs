@@ -5,16 +5,6 @@ impl Guest {
         &self.audio
     }
 
-    pub fn send_chat(&self, text: &str) -> Result<(), Failure> {
-        lock(&self.session)
-            .as_ref()
-            .ok_or_else(|| {
-                Failure::new(Sentence::new("chat_error_ended"), "no longer in the room")
-            })?
-            .send_chat(text)
-            .map_err(Failure::from)
-    }
-
     pub fn stats(&self) -> serde_json::Value {
         let session = lock(&self.session);
         let Some(session) = session.as_ref() else {

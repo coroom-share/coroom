@@ -40,7 +40,9 @@ impl Guest {
                 _ => {}
             }
             ended |= matches!(event, SessionEvent::Ended(_));
-            if let Some(event) = events::from_session(&event) {
+            if !self.forward_chat(&event, emit)
+                && let Some(event) = events::from_session(&event)
+            {
                 emit(event);
             }
         }

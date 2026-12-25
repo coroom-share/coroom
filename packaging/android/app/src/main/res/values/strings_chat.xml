@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_title">Chat</string>
+    <string name="chat_close">Close the chat</string>
+    <string name="chat_empty">No messages yet. Everyone in the room sees what you write here.</string>
+    <string name="chat_placeholder">Write a message</string>
+    <string name="chat_send">Send</string>
+
+    <string name="chat_attach">Attach an image</string>
+    <string name="chat_image_preparing">Preparing the image</string>
+    <string name="chat_image_remove">Remove</string>
+    <string name="chat_image_remove_nth">Remove image %1$d</string>
+    <string name="chat_image_cancel">Cancel sending</string>
+    <string name="chat_image_yours">Your image</string>
+    <string name="chat_image_from">Image from %1$s</string>
+    <string name="chat_image_open">Open the image</string>
+    <string name="chat_image_load">Load the image</string>
+    <string name="chat_image_not_loaded">Could not load</string>
+    <string name="chat_image_gone">No longer available</string>
+    <string name="chat_image_not_sent">The image couldn’t be sent.</string>
+    <string name="image_save">Save</string>
+    <string name="image_previous">Previous image</string>
+    <string name="image_next">Next image</string>
+    <string name="image_not_saved">The image couldn’t be saved.</string>
+
+    <string name="image_not_sent">Could not send</string>
+    <string name="image_tray_full">Up to four images at a time.</string>
+    <string name="image_unreadable">That image can’t be opened.</string>
+    <string name="image_animation_too_large">That animated GIF is too large.</string>
+</resources>

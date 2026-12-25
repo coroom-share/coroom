@@ -1,6 +1,7 @@
 package coroom.android
 
 import android.view.Surface
+import java.nio.ByteBuffer
 
 object Native {
     init {
@@ -12,6 +13,18 @@ object Native {
     @JvmStatic external fun call(method: String, args: String): String
 
     @JvmStatic external fun nextEvent(timeoutMs: Long): String?
+
+    @JvmStatic external fun addImage(key: Long, source: ByteArray): String
+
+    @JvmStatic external fun addPixels(key: Long, pixels: ByteBuffer, width: Int, height: Int): String
+
+    @JvmStatic external fun openImage(id: String, maxSide: Int, moving: Boolean): LongArray?
+
+    @JvmStatic external fun nextFrame(image: Long, pixels: ByteBuffer): Long
+
+    @JvmStatic external fun closeImage(image: Long)
+
+    @JvmStatic external fun imageBytes(id: String): ByteArray?
 
     @JvmStatic external fun setSurface(surface: Surface?, width: Int, height: Int)
 

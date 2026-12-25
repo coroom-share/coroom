@@ -92,8 +92,9 @@ sealed interface CoroomEvent {
         val text: String = "",
         @SerialName("at_unix_ms") val atUnixMs: Long = 0,
         val own: Boolean = false,
+        val image: ChatImage? = null,
     ) : CoroomEvent {
-        val message: ChatMessage get() = ChatMessage(guest, name, text, atUnixMs, own)
+        val message: ChatMessage get() = ChatMessage(guest, name, text, atUnixMs, own, image)
     }
 
     @Serializable
@@ -103,6 +104,12 @@ sealed interface CoroomEvent {
 
     @Serializable
     data class ChatRejected(val reason: String = "") : CoroomEvent
+
+    @Serializable
+    data class ImageChanged(val id: String = "", val progress: ImageProgress = ImageProgress()) : CoroomEvent
+
+    @Serializable
+    data class Outbox(val images: List<OutgoingImage> = emptyList()) : CoroomEvent
 
     @Serializable
     data class MoveToRoom(
@@ -164,7 +171,8 @@ val CoroomEvent.isRoomEvent: Boolean
         is CoroomEvent.Joined, is CoroomEvent.Connected, is CoroomEvent.Quality,
         is CoroomEvent.Reconnecting, is CoroomEvent.Reconnected, is CoroomEvent.VideoCodec, is CoroomEvent.Trouble,
         is CoroomEvent.Members, is CoroomEvent.Chat, is CoroomEvent.ChatHistory,
-        CoroomEvent.ChatCleared, is CoroomEvent.ChatRejected, is CoroomEvent.MoveToRoom,
+        CoroomEvent.ChatCleared, is CoroomEvent.ChatRejected, is CoroomEvent.ImageChanged,
+        is CoroomEvent.Outbox, is CoroomEvent.MoveToRoom,
         is CoroomEvent.Warning, is CoroomEvent.Ended, is CoroomEvent.JoinProgress,
         is CoroomEvent.Permissions, is CoroomEvent.PadState,
         -> true

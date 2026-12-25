@@ -61,7 +61,9 @@ impl Guest {
         }
         let events = session.events();
         let guest = Arc::new(Guest {
+            emit: Arc::clone(&emit),
             session: Mutex::new(Some(session)),
+            outbox: Mutex::default(),
             input,
             audio,
             touch: Mutex::new(touch),
@@ -74,6 +76,7 @@ impl Guest {
             stop: Arc::new(AtomicBool::new(false)),
             poller: Mutex::new(None),
         });
+        guest.show_outbox();
         guest.spawn_poller(Arc::clone(&emit));
         let forwarding = Arc::clone(&guest);
         thread::Builder::new()
@@ -134,7 +137,7 @@ impl Guest {
     }
 
     pub fn leave(&self) {
-        self.stop.store(true, Ordering::Release);
+        self.close_outbox();
         for event in lock(&self.touch).reset() {
             self.input.send(event);
         }

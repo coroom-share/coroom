@@ -9,6 +9,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -24,11 +25,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import coroom.android.R
 import coroom.android.ui.text
@@ -42,15 +46,45 @@ class RoomActions(
     val onClosePanel: () -> Unit,
     val onAskLeave: (Boolean) -> Unit,
     val onLeave: () -> Unit,
-    val onSendChat: (String) -> Unit,
     val onClearNotice: (Int) -> Unit,
     val onRevealOverlay: () -> Unit,
     val onShareLog: () -> Unit,
+    val chat: ChatActions,
     val onToggleVideo: () -> Unit = {},
 )
 
 @Composable
 fun RoomOverlay(state: RoomUiState, actions: RoomActions) {
+    val viewing = state.viewing != null
+    val notices = remember { movableContentOf<RoomUiState, RoomActions> { shown, act -> RoomNotices(shown, act) } }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .then(if (viewing) Modifier.clearAndSetSemantics { } else Modifier)
+                .focusProperties { onEnter = { if (viewing) cancelFocusChange() } }
+                .focusGroup(),
+        ) {
+            RoomLayers(state, actions) { if (!viewing) notices(state, actions) }
+        }
+        AnimatedVisibility(visible = viewing, enter = fadeIn(), exit = fadeOut()) {
+            ImageViewer(state, actions.chat)
+        }
+        if (viewing) notices(state, actions)
+    }
+    if (state.confirmLeave) LeaveDialog(actions)
+}
+
+@Composable
+private fun RoomNotices(state: RoomUiState, actions: RoomActions) {
+    Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+        ProblemPill(state, Modifier.align(Alignment.Center))
+        ControllerLostNotice(state.padLostSeq, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp))
+        NoticeToast(state, actions.onClearNotice, Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
+    }
+}
+
+@Composable
+private fun RoomLayers(state: RoomUiState, actions: RoomActions, notices: @Composable () -> Unit) {
     val panelOpen = state.panel != Panel.None
     val overlayVisible = state.overlayVisible
     Box(modifier = Modifier.fillMaxSize()) {
@@ -72,8 +106,6 @@ fun RoomOverlay(state: RoomUiState, actions: RoomActions) {
 
         ProblemDim(state)
         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
-            ProblemPill(state, Modifier.align(Alignment.Center))
-            ControllerLostNotice(state.padLostSeq, Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp))
             Row(
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -106,9 +138,8 @@ fun RoomOverlay(state: RoomUiState, actions: RoomActions) {
             ) {
                 RoomRail(state, actions)
             }
-
-            NoticeToast(state, actions.onClearNotice, Modifier.align(Alignment.TopCenter).padding(top = 12.dp))
         }
+        notices()
 
         AnimatedVisibility(
             visible = state.panel == Panel.Connection,
@@ -124,25 +155,26 @@ fun RoomOverlay(state: RoomUiState, actions: RoomActions) {
             enter = slideInHorizontally { it } + fadeIn(),
             exit = slideOutHorizontally { it } + fadeOut(),
         ) {
-            ChatPanel(state, onClose = actions.onClosePanel, onSend = actions.onSendChat)
+            ChatPanel(state, actions.chat, onClose = actions.onClosePanel)
         }
     }
+}
 
-    if (state.confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { actions.onAskLeave(false) },
-            title = { Text(stringResource(R.string.leave_title)) },
-            text = { Text(stringResource(R.string.leave_body)) },
-            confirmButton = {
-                TextButton(onClick = actions.onLeave) {
-                    Text(stringResource(R.string.leave_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { actions.onAskLeave(false) }) { Text(stringResource(R.string.leave_stay)) }
-            },
-        )
-    }
+@Composable
+private fun LeaveDialog(actions: RoomActions) {
+    AlertDialog(
+        onDismissRequest = { actions.onAskLeave(false) },
+        title = { Text(stringResource(R.string.leave_title)) },
+        text = { Text(stringResource(R.string.leave_body)) },
+        confirmButton = {
+            TextButton(onClick = actions.onLeave) {
+                Text(stringResource(R.string.leave_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { actions.onAskLeave(false) }) { Text(stringResource(R.string.leave_stay)) }
+        },
+    )
 }
 
 @Composable

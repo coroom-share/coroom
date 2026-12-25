@@ -160,15 +160,6 @@ data class Member(
     val you: Boolean = false,
 )
 
-@Serializable
-data class ChatMessage(
-    val guest: Int = 0,
-    val name: String = "",
-    val text: String = "",
-    @SerialName("at_unix_ms") val atUnixMs: Long = 0,
-    val own: Boolean = false,
-)
-
 enum class TouchMode(val wire: String) {
     Trackpad("trackpad"),
     Direct("direct"),

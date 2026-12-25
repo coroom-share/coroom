@@ -18,6 +18,7 @@ use coroom_session::input::touch::{TouchConfig, TouchMode};
 use crate::avatars::AvatarCache;
 use crate::events::{self, UiEvent};
 use crate::guest::{self, Devices, Guest, JoinRequest};
+use crate::images;
 use crate::sentence::{self, Failure, Sentence};
 use crate::store::SealedStore;
 
@@ -47,6 +48,7 @@ pub struct App {
     guest: Mutex<Option<Arc<Guest>>>,
     settings: Mutex<Settings>,
     updates: Arc<crate::update::Updates>,
+    reels: images::Reels,
     probing_protocol: Arc<AtomicBool>,
     protocol_asked: Mutex<Option<String>>,
     room: Mutex<u64>,
@@ -71,17 +73,6 @@ fn host_of(url: &str) -> String {
         }
         _ => host.to_owned(),
     }
-}
-
-fn signed_in(signed: &SignedIn) -> Value {
-    json!({
-        "server": signed.credentials.server,
-        "username": signed.credentials.username,
-        "display_name": signed.credentials.display_name,
-        "user_id": signed.credentials.user_id,
-        "avatar": signed.avatar,
-        "fingerprint": signed.fingerprint,
-    })
 }
 
 fn push((tx, rx): &(Sender<UiEvent>, Receiver<UiEvent>), event: UiEvent) {
@@ -110,6 +101,7 @@ impl App {
                 join_muted: false,
             }),
             updates: Arc::new(crate::update::Updates::default()),
+            reels: images::Reels::default(),
             probing_protocol: Arc::new(AtomicBool::new(false)),
             protocol_asked: Mutex::new(None),
             room: Mutex::new(0),
@@ -150,18 +142,7 @@ impl App {
     }
 
     pub fn call(self: &Arc<Self>, method: &str, args: &str) -> String {
-        let result = self.dispatch(method, args);
-        let value = match result {
-            Ok(ok) => json!({ "ok": ok }),
-            Err(failure) if failure.detail == NOT_SIGNED_IN => {
-                json!({ "error": failure.sentence, "code": NOT_SIGNED_IN_CODE })
-            }
-            Err(failure) => {
-                tracing::warn!(method, error = %failure, "operation failed");
-                json!({ "error": failure.sentence })
-            }
-        };
-        value.to_string()
+        answer(method, self.dispatch(method, args))
     }
 
     fn dispatch(self: &Arc<Self>, method: &str, text: &str) -> Result<Value, Failure> {
@@ -170,6 +151,7 @@ impl App {
             | "accept_request" | "decline_request" | "remove_friend" | "avatar" | "lobby_start"
             | "lobby_stop" | "ask_to_join" => self.call_account(method, text),
             update if update.starts_with("update_") => self.call_update(method, text),
+            "retry_image" | "remove_image" | "fetch_image" => self.call_image(method, text),
             _ => self.call_room(method, text),
         }
     }
@@ -186,13 +168,16 @@ impl Drop for App {
     }
 }
 
+mod answers;
 mod args;
 mod calls_account;
+mod calls_images;
 mod calls_room;
 mod calls_update;
 mod rooms;
 mod waiting;
 
+use answers::*;
 use args::*;
 
 #[cfg(test)]

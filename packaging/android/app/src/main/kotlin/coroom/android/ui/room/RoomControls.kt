@@ -93,18 +93,20 @@ fun RoomViewModel.togglePanel(panel: Panel) {
 }
 
 fun RoomViewModel.closePanel() {
-    _state.update { it.copy(panel = Panel.None) }
+    _state.update { it.copy(panel = Panel.None, viewing = null) }
     revealOverlay()
 }
 
-fun RoomViewModel.sendChat(text: String) {
-    val clean = text.trim()
-    if (clean.isEmpty()) return
+fun RoomViewModel.sendChat() {
+    val text = draft.value.trim()
+    if (text.isEmpty() && _state.value.tray.isEmpty()) return
+    draft.value = ""
     viewModelScope.launch {
         try {
-            repository.sendChat(clean)
+            repository.sendChat(text)
             _state.update { it.copy(chatError = null) }
         } catch (error: BridgeException) {
+            if (draft.value.isEmpty()) draft.value = text
             _state.update { it.copy(chatError = error.message) }
         }
     }

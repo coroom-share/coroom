@@ -87,6 +87,13 @@ pub enum UiEvent {
     ChatRejected {
         reason: String,
     },
+    ChatImage {
+        id: String,
+        progress: ImageProgress,
+    },
+    ChatOutbox {
+        images: Vec<OutgoingImage>,
+    },
     MoveToRoom {
         code: String,
         host_name: String,
@@ -140,30 +147,11 @@ pub struct Member {
     pub you: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Chat {
-    pub guest: u32,
-    pub name: String,
-    pub text: String,
-    pub at_unix_ms: u64,
-    pub own: bool,
-}
-
-impl From<&coroom_session::remote::ChatLine> for Chat {
-    fn from(line: &coroom_session::remote::ChatLine) -> Self {
-        Chat {
-            guest: line.author.guest,
-            name: line.author.name.clone(),
-            text: line.text.clone(),
-            at_unix_ms: line.at_unix_ms,
-            own: line.own,
-        }
-    }
-}
-
+mod chat;
 mod convert;
 mod trouble;
 
+pub use chat::{Chat, ChatImage, ImagePreview, ImageProgress, OutgoingImage};
 pub use convert::{from_lobby, from_session};
 
 #[cfg(test)]
