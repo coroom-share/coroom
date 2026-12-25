@@ -1,19 +1,32 @@
 use coroom_codec::picture::{Format, PictureError, decode, prepare, prepare_rgba, probe};
 
 use super::files::{jpeg, png, webp};
-use super::samples::{difference, flat, interface, logo, photo};
+use super::samples::{difference, flat, gradient, interface, logo, photo};
 
 #[test]
-fn captures_stay_identical_in_png() {
-    let sample = interface(480, 270);
-    for source in [png(&sample), webp(&sample)] {
-        let picture = prepare(&source).unwrap();
-        assert_eq!(picture.format, Format::Png);
-        assert_eq!((picture.width, picture.height), (480, 270));
-        let pixels = decode(&picture.bytes, None).unwrap();
-        assert_eq!((pixels.width, pixels.height), (480, 270));
-        assert!(pixels.rgba == sample.rgba, "pixels changed");
+fn captures_and_drawings_stay_identical_in_png() {
+    for sample in [interface(480, 270), gradient(480, 270)] {
+        for source in [png(&sample), webp(&sample)] {
+            let picture = prepare(&source).unwrap();
+            assert_eq!(picture.format, Format::Png);
+            assert_eq!((picture.width, picture.height), (480, 270));
+            let pixels = decode(&picture.bytes, None).unwrap();
+            assert_eq!((pixels.width, pixels.height), (480, 270));
+            assert!(pixels.rgba == sample.rgba, "pixels changed");
+        }
     }
+}
+
+#[test]
+fn the_filter_that_suits_the_picture_is_kept() {
+    let smooth = prepare(&png(&gradient(480, 270))).unwrap();
+    assert!(smooth.bytes.len() < 12_000, "{} bytes", smooth.bytes.len());
+    let written = prepare(&png(&interface(480, 270))).unwrap();
+    assert!(
+        written.bytes.len() < 12_000,
+        "{} bytes",
+        written.bytes.len()
+    );
 }
 
 #[test]

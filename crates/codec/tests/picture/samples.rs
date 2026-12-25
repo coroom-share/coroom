@@ -40,6 +40,13 @@ pub fn interface(width: u32, height: u32) -> Sample {
     })
 }
 
+pub fn gradient(width: u32, height: u32) -> Sample {
+    sample(width, height, |x, y| {
+        let step = |at: u32, length: u32| (at * 255 / length) as u8;
+        [step(x, width), step(y, height), ((x + y) * 2) as u8, 255]
+    })
+}
+
 pub fn photo(width: u32, height: u32) -> Sample {
     sample(width, height, |x, y| {
         let wave = ((x as f32 / 37.0).sin() + (y as f32 / 53.0).cos()) * 50.0 + 128.0;

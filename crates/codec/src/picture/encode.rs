@@ -18,7 +18,7 @@ pub(super) type Method = (Filter, u8);
 
 pub(super) const PLAIN: Method = (Filter::NoFilter, 6);
 
-pub(super) const FILTERED: Method = (Filter::Adaptive, 4);
+pub(super) const FILTERED: Method = (Filter::Adaptive, 5);
 
 const CHUNK: usize = 64 * 1024;
 
@@ -27,7 +27,7 @@ type Still<'a> = (Format, Raster<'a>, Vec<u8>);
 pub(super) fn still(raster: Raster<'_>) -> Result<Picture, PictureError> {
     let preview = preview::of(&raster);
     let (format, raster, bytes) = if raster.alpha {
-        lossless(raster)?
+        transparent(raster)?
     } else {
         smallest(raster)?
     };
@@ -44,7 +44,7 @@ pub(super) fn still(raster: Raster<'_>) -> Result<Picture, PictureError> {
 fn smallest(raster: Raster<'_>) -> Result<Still<'_>, PictureError> {
     let lossy = jpeg(&raster, QUALITY)?;
     let most = (lossy.len() + lossy.len() / 4).min(STILL_MAX_BYTES);
-    match png(&raster, PLAIN, most) {
+    match lossless(&raster, most) {
         Ok(bytes) => Ok((Format::Png, raster, bytes)),
         Err(_) if lossy.len() <= STILL_MAX_BYTES => Ok((Format::Jpeg, raster, lossy)),
         Err(_) => lower(raster),
@@ -65,17 +65,23 @@ fn lower(mut raster: Raster<'_>) -> Result<Still<'_>, PictureError> {
     }
 }
 
-fn lossless(mut raster: Raster<'_>) -> Result<Still<'_>, PictureError> {
+fn transparent(mut raster: Raster<'_>) -> Result<Still<'_>, PictureError> {
     loop {
-        let mut most: f64 = 0.0;
-        for method in [PLAIN, FILTERED] {
-            match png(&raster, method, STILL_MAX_BYTES) {
-                Ok(bytes) => return Ok((Format::Png, raster, bytes)),
-                Err(Refused::Full(share)) => most = most.max(share),
-                Err(Refused::Broken) => return Err(PictureError::Encode),
-            }
+        match lossless(&raster, STILL_MAX_BYTES) {
+            Ok(bytes) => return Ok((Format::Png, raster, bytes)),
+            Err(Refused::Full(share)) => raster = shrunk(raster, share),
+            Err(Refused::Broken) => return Err(PictureError::Encode),
         }
-        raster = shrunk(raster, most);
+    }
+}
+
+fn lossless(raster: &Raster<'_>, most: usize) -> Result<Vec<u8>, Refused> {
+    let plain = png(raster, PLAIN, most);
+    let most = plain.as_ref().map_or(most, |bytes| bytes.len() - 1);
+    match (png(raster, FILTERED, most), plain) {
+        (Ok(bytes), _) | (_, Ok(bytes)) => Ok(bytes),
+        (Err(Refused::Full(a)), Err(Refused::Full(b))) => Err(Refused::Full(a.max(b))),
+        _ => Err(Refused::Broken),
     }
 }
 

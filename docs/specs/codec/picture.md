@@ -50,25 +50,26 @@ the UI thread.
 
 ### Container
 
-- Opaque: JPEG at quality 88 (4:4:4) first, then PNG with room for 1.25 times those bytes. The PNG
+- Opaque: JPEG at quality 88 (4:4:4) first, then a PNG with room for 1.25 times those bytes. The PNG
   wins when it fits: captures and drawings stay identical, photos and game scenes go out as JPEG.
-  `Sink` refuses the write that passes the limit, so a hopeless PNG stops after a fraction of the rows
-  instead of being compressed to the end.
 - Over 2 MiB: JPEG at 80, 70 and 60; if none fits, the picture is scaled by the square root of what is
   over and tried again.
-- With alpha: always PNG, unfiltered (deflate 6) and then with adaptive filters (deflate 4); if neither
-  fits, scaled down in the same way.
-- An unfiltered PNG compresses captures better than an adaptive one, because equal glyphs stay equal
-  bytes. Lossless WebP lost to it on every capture, and its decoder allocates by an inner size
-  that its limits do not see (233 KiB that claim 16 × 16 took 207 MiB), so WebP is only a source.
+- With alpha: always PNG; if it does not fit in 2 MiB, scaled down in the same way.
+- A PNG is written twice and the smaller one stays: unfiltered (deflate 6), where equal glyphs are equal
+  bytes, which suits captures; and with adaptive filters (deflate 5), which suits gradients and smooth
+  drawings, up to 30 times smaller there. `Sink` refuses the write that passes the limit (the room left,
+  or the first PNG), so a hopeless one stops after a fraction of the rows.
+- Lossless WebP lost to PNG on every capture, and its decoder allocates by an inner size that its limits
+  do not see (233 KiB that claim 16 × 16 took 207 MiB), so WebP is only a source.
 
 | Sample | JPEG 88 | PNG | Lossless WebP |
 |---|---|---|---|
 | Interface 1920 × 1080, dark, small text | 455 KiB | 388 KiB, 66 ms | 430 KiB, 17 ms |
 | Interface 2720 × 1530, light | 803 KiB | 622 KiB, 100 ms | 700 KiB, 30 ms |
 | Desktop window with pictures 1280 × 900 | 135 KiB | 155 KiB, 22 ms | 318 KiB, 8 ms |
-| Game scene 2560 × 1440 | 495 KiB | 2477 KiB | 2948 KiB |
-| Photo 2048 × 2048 with grain | 316 KiB | 9072 KiB | 5865 KiB |
+| Game scene 2560 × 1440 | 495 KiB | 2358 KiB | 2948 KiB |
+| Photo 2048 × 2048 with grain | 316 KiB | 5839 KiB | 5865 KiB |
+| Gradient 2560 × 1440 | 119 KiB | 129 KiB, 57 ms | 385 KiB, 26 ms |
 | Logo with alpha 2048 × 2048 | – | 61 KiB, 39 ms | 46 KiB, 27 ms |
 
 In a release build a photo of 4 Mi pixels is ready in about 0.25 s and one of 50 megapixels in 0.9 s;
