@@ -8,6 +8,9 @@ use coroom_session::codec::picture::{
     Picture, PictureError, SOURCE_MAX_BYTES, prepare, prepare_rgba,
 };
 
+#[cfg(any(target_os = "windows", test))]
+mod contents;
+
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "linux")]

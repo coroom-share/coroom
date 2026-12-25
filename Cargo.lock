@@ -1237,6 +1237,7 @@ version = "1.4.1"
 dependencies = [
  "ashpd",
  "clap",
+ "clipboard-win",
  "coroom-render",
  "coroom-server",
  "coroom-session",

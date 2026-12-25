@@ -185,8 +185,8 @@ libaom (the distribution's works).
 - Licenses: `Apache-2.0 WITH LLVM-exception` is for `target-lexicon` (build dependency of
   `libspa-sys`); `OFL-1.1` is the fonts' (Inter embedded in `coroom-ui`). Neither is strong
   copyleft. The list is the project's policy, not the current inventory, so unused entries do not
-  warn. `clipboard-win` and `error-code` (Windows clipboard of `iced_winit` via
-  `window_clipboard`) are BSL-1.0, permissive.
+  warn. `clipboard-win` and `error-code` (Windows clipboard, of `clip` and of
+  `iced_winit` via `window_clipboard`) are BSL-1.0, permissive.
 - `webrtc-audio-processing` declares its license with `license-file` (`COPYING`, WebRTC's
   BSD-3-Clause): cargo-deny recognises it by scanning the file (the `no-license-field` notice is
   informational). libopus (`opusic-sys`) is BSD-3-Clause.

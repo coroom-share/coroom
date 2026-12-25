@@ -95,6 +95,7 @@ avatar-removed = Avatar removed.
 avatar-choose-title = Choose an avatar
 avatar-choose-button = Choose
 avatar-filter-pictures = Images (PNG, JPEG, WebP)
+clip-filter-pictures = Images
 avatar-without-picker = There’s no file chooser on this system.
 avatar-not-can-read = Couldn’t read the file.
 avatar-too-large = The image is too large: 40 MB and 12,000 pixels per side at most.

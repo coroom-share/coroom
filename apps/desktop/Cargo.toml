@@ -45,6 +45,7 @@ ashpd = { workspace = true, features = ["settings", "open_uri", "secret", "notif
 futures-util.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
+clipboard-win.workspace = true
 winreg.workspace = true
 windows = { workspace = true, features = [
     "Win32_Foundation",

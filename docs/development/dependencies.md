@@ -39,6 +39,8 @@ root `Cargo.toml`; the rules for adding one are in [`CONTRIBUTING.md`](../../CON
   crates.io; the copies in `vendor/` adapt them to `wgpu` 30 through `[patch.crates-io]`
   (`vendor/README.md`).
 - System appearance: the `Settings` portal on Linux (with `ashpd`) and the registry on Windows.
+- Pictures from the Windows clipboard: `clipboard-win`, which `iced_winit` already brings for text
+  (through `window_clipboard`), at the same version.
 
 ## Platform capture, input and audio
 - `ashpd` runs on `async-io`, not `tokio`: it shares one D-Bus connection per process, and with
