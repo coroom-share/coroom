@@ -85,6 +85,10 @@ pub fn prepare(source: &[u8]) -> Result<Picture, PictureError> {
     }
 }
 
+pub fn is_animation(source: &[u8]) -> bool {
+    frames::survey(source, frames::Origin::Source).is_ok_and(|outline| outline.frames > 1)
+}
+
 pub fn prepare_rgba(width: u32, height: u32, rgba: &[u8]) -> Result<Picture, PictureError> {
     let raster = Raster {
         width,

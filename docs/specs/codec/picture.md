@@ -17,6 +17,7 @@ the UI thread.
 | `prepare(source)` | File or clipboard bytes → `Picture`. Takes PNG, JPEG, WebP and GIF, recognised by content, never by name. Animated PNG and WebP give their first frame. |
 | `SOURCE_MAX_BYTES` | The largest source `prepare` takes (40 MiB): whoever reads a file for it reads one byte more at most, enough to know it is too large. |
 | `prepare_rgba(width, height, rgba)` | The same for raw clipboard pixels (straight alpha, no padding). |
+| `is_animation(source)` | Whether it is a GIF with two or more frames, counted without decoding them: to choose between the forms a clipboard offers. |
 | `probe(bytes)` | Container and size of a received picture, from its header only. |
 | `decode(bytes, max_side)` | Received picture → `Pixels`, scaled down (never up) when `max_side` is smaller. An animation gives its first frame. |
 | `Player` | A received animation, decoded frame by frame: `open(bytes, max_side)` checks the whole file, `next_frame()` gives the next `Frame` and starts again at the end, for ever. |

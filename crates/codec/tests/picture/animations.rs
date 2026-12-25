@@ -1,4 +1,4 @@
-use coroom_codec::picture::{Format, PictureError, decode, prepare, probe};
+use coroom_codec::picture::{Format, PictureError, decode, is_animation, prepare, probe};
 use gif::{DisposalMethod, Frame, Repeat};
 
 use super::gifs::{Animation, application, comment, frame, frames, palette};
@@ -93,6 +93,16 @@ fn a_gif_with_one_frame_becomes_a_still() {
     assert_eq!((picture.width, picture.height), (32, 16));
     let pixels = decode(&picture.bytes, None).unwrap();
     assert_eq!(pixels.rgba[..4], [0; 4], "outside the frame it is clear");
+}
+
+#[test]
+fn only_a_gif_with_a_second_frame_is_an_animation() {
+    let moving = varied().bytes();
+    let still = Animation::new(40, 30, vec![frame(1, (0, 0), (40, 30), 16)]).bytes();
+    assert!(is_animation(&moving));
+    assert!(!is_animation(&still));
+    assert!(!is_animation(&[still, moving].concat()), "after the end");
+    assert!(!is_animation(b"\x89PNG\r\n\x1a\n"));
 }
 
 #[test]
