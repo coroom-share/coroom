@@ -70,7 +70,8 @@ in this spec.
   values of the message variables: the name, the permission).
 - `active(app)`: there is a chat going (own room open or inside one). `visible(app)`: messages are in
   view: the guest with the panel on "Chat" and the room in front (not from another rail page); the
-  host also with the room on screen (the chat panel sits fixed on its right).
+  host with the room on screen (the chat panel sits fixed on its right), and only then: away from it
+  a new message sounds and counts.
 - `open(app)`: opens the panel on "Chat" and puts the cursor in the editor (if writing is possible);
   as a guest from another page it first goes back to the room, and the mouse comes back to write and
   click (the window confirms the change). `close(app)`: closes the panel (the keyboard goes back to the

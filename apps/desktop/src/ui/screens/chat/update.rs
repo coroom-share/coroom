@@ -32,7 +32,7 @@ pub fn visible(app: &App) -> bool {
     if app.guest.is_some() {
         return app.chat.open && app.screen == Screen::Guest;
     }
-    app.chat.open || (app.host.is_open() && app.screen == Screen::Main && app.page == Page::Host)
+    app.host.is_open() && app.screen == Screen::Main && app.page == Page::Host
 }
 
 pub(super) fn open(app: &mut App) -> Vec<Effect> {

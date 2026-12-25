@@ -79,6 +79,22 @@ fn notifications_only_without_window_focus() {
 }
 
 #[test]
+fn a_message_sounds_for_the_host_away_from_the_room_page() {
+    let mut app = app();
+    crate::ui::screens::host::shots::host_room(&mut app);
+    app.update(Message::Chat(Msg::Toggle));
+    assert!(app.chat.composing);
+    let say = |app: &mut App| {
+        let line = line(2, "Carla", "hello", false);
+        app.update(Message::Event(Event::Host(SessionEvent::ChatMessage(line))))
+    };
+    assert!(say(&mut app).is_empty(), "on screen it does not sound");
+    app.update(Message::Navigate(Page::Home));
+    assert_eq!(say(&mut app), [Effect::Sound(SoundEvent::ChatMessage)]);
+    assert_eq!(app.chat.unread, 1);
+}
+
+#[test]
 fn sending_waits_for_the_echo_and_shows_errors() {
     let mut app = guest_app();
     assert!(
