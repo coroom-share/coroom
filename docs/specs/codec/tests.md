@@ -94,10 +94,10 @@ whoever wants another build exports those variables, which take priority. This f
   eight EXIF values in JPEG, PNG and WebP, also on a scaled photo), `metadata` (only the needed chunks and
   segments come out), `colours` (Display P3 against the matrix, grey profiles, sRGB untouched, alpha
   kept), `limits` (headers and metadata that lie, memory of every kind, wire limits to the byte, noise that
-  must shrink), `shrinking` (the pixel budget, sharp edges, what decides between size and transparency),
-  `previews`,
-  `animations` (rebuilt frame by frame identical, blocks dropped, empty and outside frames, small
-  interlaced ones, limits), `broken_gifs` (cut at every byte, frames that lie or are too large),
+  must shrink), `shrinking` (the pixel budget, sharp edges, what decides between size and transparency,
+  the smaller budget of a caller), `moving` (what counts as an animation), `previews`, `animations`
+  (rebuilt frame by frame identical, blocks dropped, empty and outside frames, small interlaced ones,
+  limits), `broken_gifs` (cut at every byte, frames that lie or are too large),
   `received_gifs` (every block, bit and data length that `prepare` never writes is refused), `players`
   (disposal, delays, their floor, loops, final errors), `painter` (40 random animations against a plain
   painter), `hostile` (cut and damaged files, what a received file may hold), `odd_jpegs` (a generator of

@@ -13,7 +13,7 @@ use super::raster::Raster;
 use super::scale::SHARP;
 use super::weight::{bytes_a_pixel, claims_too_much};
 
-pub(super) fn read(source: &[u8]) -> Result<Raster<'static>, PictureError> {
+pub(super) fn read(source: &[u8], most_pixels: u32) -> Result<Raster<'static>, PictureError> {
     let format = image::guess_format(source).map_err(|_| PictureError::Unsupported)?;
     if !matches!(
         format,
@@ -33,7 +33,8 @@ pub(super) fn read(source: &[u8]) -> Result<Raster<'static>, PictureError> {
     let mut decoder = reader.into_decoder().map_err(refused)?;
     let (width, height) = decoder.dimensions();
     let colour = decoder.color_type();
-    if !is_allowed(width, height, bytes_a_pixel(source, format, colour)) {
+    let weight = bytes_a_pixel(source, format, colour);
+    if !is_allowed(width, height, weight, most_pixels) {
         return Err(PictureError::TooLarge);
     }
     let turn = decoder.orientation().unwrap_or(Orientation::NoTransforms);
@@ -46,15 +47,16 @@ pub(super) fn read(source: &[u8]) -> Result<Raster<'static>, PictureError> {
         .turned(turn)
 }
 
-pub(super) fn is_allowed(width: u32, height: u32, bytes_a_pixel: u64) -> bool {
+pub(super) fn is_allowed(width: u32, height: u32, bytes_a_pixel: u64, most_pixels: u32) -> bool {
     let pixels = u64::from(width) * u64::from(height);
     width.max(height) <= SOURCE_MAX_SIDE
-        && pixels <= SOURCE_MAX_PIXELS
+        && pixels <= most_pixels.min(SOURCE_MAX_PIXELS).into()
         && pixels * bytes_a_pixel <= SOURCE_MAX_ALLOC
 }
 
 pub(super) fn shape(raster: Raster<'_>) -> Result<Raster<'static>, PictureError> {
-    if !is_allowed(raster.width, raster.height, raster.channels() as u64) {
+    let weight = raster.channels() as u64;
+    if !is_allowed(raster.width, raster.height, weight, SOURCE_MAX_PIXELS) {
         return Err(PictureError::TooLarge);
     }
     if !raster.is_whole() {

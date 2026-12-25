@@ -17,7 +17,8 @@ enough to run off the UI thread; `Player` is `Send`.
 | `prepare(source)` | File or clipboard bytes → `Picture`. Takes PNG, JPEG, WebP and GIF, recognised by content, never by name. An animated WebP gives its first frame, an animated PNG its default picture. |
 | `SOURCE_MAX_BYTES` | The largest source `prepare` takes (40 MiB): whoever reads a file for it reads one byte more at most, enough to know it is too large. |
 | `prepare_rgba(width, height, rgba)` | The same for raw clipboard pixels (straight alpha, no padding). |
-| `is_animation(source)` | Whether it is a GIF with two or more frames, counted without decoding them: to choose between the forms a clipboard offers. |
+| `prepare_within(source, most_pixels)` | `prepare` for a device with little memory: a still, or a GIF of one frame, with more pixels than `most_pixels` is `TooLarge` before any of them is decoded. An animation keeps its own limits. |
+| `is_animation(source)` | Whether it is a GIF with at least two whole frames, also when `prepare` then refuses it for its size or length: to choose between the forms a clipboard offers. Decodes no pixels. |
 | `probe(bytes)` | Container and size of a received picture. Walks the whole file without decoding pixels, in code of its own, and takes only what `prepare` writes: under 1 ms. |
 | `decode(bytes, max_side)` | Received picture → `Pixels`, scaled down (never up) when `max_side` is smaller. An animation gives its first frame. |
 | `Player` | A received animation, decoded frame by frame: `open(bytes, max_side)` checks it with `probe`, `next_frame()` gives the next `Frame` and starts again at the end, for ever. Its pixels are only read when their turn comes, so a frame can still fail; that error is final, and the caller keeps the last frame. Scaling costs more than decoding: give no `max_side` when the canvas is about the size it is drawn at. |

@@ -37,6 +37,11 @@ pub(super) fn refused(error: DecodingError) -> PictureError {
     }
 }
 
+pub(super) fn moves(source: &[u8]) -> bool {
+    open(source)
+        .is_ok_and(|mut decoder| (0..2).all(|_| matches!(decoder.read_next_frame(), Ok(Some(_)))))
+}
+
 pub(super) fn survey(source: &[u8]) -> Result<Outline, PictureError> {
     let mut decoder = open(source)?;
     let (mut width, mut height) = (decoder.width(), decoder.height());

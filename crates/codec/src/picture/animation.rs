@@ -11,10 +11,13 @@ use super::{Format, Picture, PictureError, encode, preview, received, source};
 
 const STILL_BYTES_A_PIXEL: u64 = 6;
 
-pub(super) fn prepare(bytes: &[u8]) -> Result<Picture, PictureError> {
+pub(super) fn prepare(bytes: &[u8], most_pixels: u32) -> Result<Picture, PictureError> {
     let outline = survey(bytes)?;
     let (width, height) = (outline.width.into(), outline.height.into());
-    if outline.frames == 1 && source::is_allowed(width, height, STILL_BYTES_A_PIXEL) {
+    if outline.frames == 1 {
+        if !source::is_allowed(width, height, STILL_BYTES_A_PIXEL, most_pixels) {
+            return Err(PictureError::TooLarge);
+        }
         return encode::still(source::shape(first(bytes, &outline)?.raster())?);
     }
     if width * height > GIF_MAX_PIXELS || width.max(height) > MAX_SIDE {

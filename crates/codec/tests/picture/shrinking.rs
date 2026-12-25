@@ -1,6 +1,10 @@
-use coroom_codec::picture::{Format, Picture, decode, prepare_rgba, probe};
+use coroom_codec::picture::{
+    Format, Picture, PictureError, decode, prepare, prepare_rgba, prepare_within, probe,
+};
 
-use super::samples::{Sample, corners, hash, logo, noise};
+use super::files::{jpeg, png, reframed, webp};
+use super::gifs::{Animation, frame};
+use super::samples::{Sample, corners, hash, logo, noise, photo};
 
 fn prepared(sample: &Sample) -> Picture {
     let picture = prepare_rgba(sample.width, sample.height, &sample.rgba).expect("prepared");
@@ -58,4 +62,22 @@ fn a_png_never_wins_over_two_megabytes() {
         bytes * 5 / 4 > 2_400_000,
         "{bytes} bytes leave no room to win"
     );
+}
+
+#[test]
+fn a_caller_can_ask_for_less_than_the_largest_source() {
+    let sample = photo(100, 80);
+    let only = Animation::new(100, 80, vec![frame(1, (0, 0), (100, 80), 16)]).bytes();
+    for source in [png(&sample), jpeg(&sample), webp(&sample), only] {
+        assert_eq!(prepare_within(&source, 7999), Err(PictureError::TooLarge));
+        assert_eq!(prepare_within(&source, 8000), prepare(&source));
+    }
+    let moving = Animation::new(100, 80, vec![frame(1, (0, 0), (100, 80), 16); 2]).bytes();
+    assert_eq!(prepare_within(&moving, 1), prepare(&moving));
+    let claimed = reframed(jpeg(&sample), 0xc0, (6000, 5000));
+    let refused = prepare_within(&claimed, 29_999_999);
+    assert_eq!(refused, Err(PictureError::TooLarge));
+    let largest = reframed(jpeg(&sample), 0xc0, (13_000, 12_000));
+    let refused = prepare_within(&largest, u32::MAX);
+    assert_eq!(refused, Err(PictureError::TooLarge));
 }

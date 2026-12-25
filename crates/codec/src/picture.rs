@@ -27,6 +27,7 @@ pub use preview::preview_rgba;
 pub use probe::probe;
 pub use received::decode;
 
+use limits::SOURCE_MAX_PIXELS;
 use raster::Raster;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -81,17 +82,21 @@ impl fmt::Display for PictureError {
 impl std::error::Error for PictureError {}
 
 pub fn prepare(source: &[u8]) -> Result<Picture, PictureError> {
+    prepare_within(source, SOURCE_MAX_PIXELS)
+}
+
+pub fn prepare_within(source: &[u8], most_pixels: u32) -> Result<Picture, PictureError> {
     if source.len() > SOURCE_MAX_BYTES {
         Err(PictureError::TooLarge)
     } else if frames::is_gif(source) {
-        animation::prepare(source)
+        animation::prepare(source, most_pixels)
     } else {
-        encode::still(source::read(source)?)
+        encode::still(source::read(source, most_pixels)?)
     }
 }
 
 pub fn is_animation(source: &[u8]) -> bool {
-    frames::survey(source).is_ok_and(|outline| outline.frames > 1)
+    frames::moves(source)
 }
 
 pub fn prepare_rgba(width: u32, height: u32, rgba: &[u8]) -> Result<Picture, PictureError> {
