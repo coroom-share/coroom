@@ -168,6 +168,7 @@ ndarray = { opt-level = 3 }
 rustfft = { opt-level = 3 }
 realfft = { opt-level = 3 }
 coroom-denoise = { opt-level = 3 }
+coroom-codec = { opt-level = 3 }
 
 [profile.dev]
 debug = "line-tables-only"

@@ -7,6 +7,7 @@ mod picture {
     mod hostile;
     mod limits;
     mod metadata;
+    mod moving;
     mod odd_jpegs;
     mod orientation;
     mod painter;
