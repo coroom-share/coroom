@@ -5,6 +5,7 @@ mod choices;
 mod controls;
 mod fields;
 mod icons;
+mod pictures;
 mod planes;
 mod surfaces;
 mod switches;

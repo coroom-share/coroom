@@ -134,6 +134,17 @@ impl Theme {
                     ..base
                 }
             }
+            ButtonClass::OverlayDisc => {
+                let veil = if hovered || pressed { 0.18 } else { 0.0 };
+                Style {
+                    background: Some(Background::Color(
+                        p.overlay.mix(p.overlay_text, veil).alpha(p.overlay_alpha),
+                    )),
+                    text_color: p.overlay_text.color(),
+                    border: outline(Color::TRANSPARENT, 0.0, radius::PILL),
+                    ..base
+                }
+            }
             ButtonClass::Swatch { color, selected } => self.swatch_button(color, selected, status),
             ButtonClass::Choice { selected } => self.choice_button(selected, status),
             ButtonClass::Segment { selected } => self.segment_button(selected, status),

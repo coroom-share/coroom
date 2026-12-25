@@ -1,4 +1,4 @@
-# coroom-ui: widget::rail, widget::rail::entry, widget::page, widget::settings, widget::slots
+# coroom-ui: widget::rail, widget::rail::entry, widget::page, widget::settings, widget::slots, widget::ring, widget::drop
 
 ## widget::rail
 | Item | Spec |
@@ -95,3 +95,15 @@
   shortened with "…" (measured with the renderer) and shows `full` on hover (`slot::OneLine`). For
   pills, labels and data lines that must not wrap or change height.
 - `gap(pixels)`: fixed square space. `fill()`: space that pushes what follows to the end of a row.
+
+## widget::ring
+- `ring(value)`: progress ring of `RING` (40) px, from 0 to 1, clockwise from the top: the track in
+  the overlay text at 20 % and the arc in the accent, 3 px with round ends. iced has no arcs, so
+  each of its 101 steps is an SVG (`ring_arc(step)`) made once and tinted by the theme; a change
+  smaller than a step (`ring_step(value)`) draws nothing new. It keeps its shape at 0, without arc.
+
+## widget::drop
+- `drop_target(label)`: what covers a place where a dragged file can be dropped: image icon and
+  label in the middle of a `ContainerClass::DropTarget`, with a dashed outline in the focus colour.
+- `Dashes` (private widget): the outline; it draws `dashed_outline(width, height)` (an SVG rounded
+  rectangle, 2 px inside its box) and makes it again only when its size changes.

@@ -57,6 +57,12 @@ impl Theme {
                 border: outline(Color::TRANSPARENT, 0.0, radius::CONTROL),
                 ..none
             },
+            ContainerClass::DropTarget => Style {
+                background: fill(p.selected.alpha(0.92)),
+                text_color: Some(p.text.color()),
+                border: outline(Color::TRANSPARENT, 0.0, radius::CARD),
+                ..none
+            },
             ContainerClass::Keycap => Style {
                 background: fill(p.button.color()),
                 text_color: Some(p.text.color()),

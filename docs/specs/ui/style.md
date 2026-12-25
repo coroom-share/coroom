@@ -51,6 +51,7 @@ widget keeps the default `iced` look.
 | Card | whole clickable card (big home cards, server rows) |
 | Overlay { active } | button on the video bar; active = option on (immersive mode, panel open) |
 | OverlayChoice { selected, rule } | an option or tab over the video (the controller to send, the panel's tabs): chosen, the soft fill of the accent and a `rule`-wide accent border brought to 3:1 on the dark panel, never the primary's solid fill |
+| OverlayDisc | round button over an image (its progress, its cross): the room's dark at the overlay opacity, so the glyph reads on any picture |
 | Swatch { color, selected } | accent colour swatch |
 | Segment { selected } | segmented-picker segment; the chosen background is painted by the picker (`crate::animate::Segments` with `SegmentThumb`), which slides it |
 | SegmentThumb | chosen-segment background sliding under the segments: soft accent fill and an accent rule, so it does not rely on being lighter than the group |
@@ -91,6 +92,7 @@ matched, i.e. `Transparent`, is the default style).
 | VideoFocus | video border marked with the accent (keyboard and mouse go to the room), no fill |
 | Code | monospace block (fingerprints, diagnostics) |
 | Skeleton | loading skeleton block |
+| DropTarget | where a dragged file can be dropped: the soft accent fill at 92 % over what it covers (`crate::widget::drop_target` draws its dashed outline) |
 | Seat { background, text, side } | occupied seat: person colour with initials, in the seat silhouette |
 | SeatEmpty { side, on } | free seat: same outline unfilled with its number; over video outline and number are light |
 | SeatRing { tone, side, gap } | ring around a seat (speaker, success tone) with the same silhouette; `gap` = seat to outer ring edge |
