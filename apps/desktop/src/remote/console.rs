@@ -1,3 +1,5 @@
+use super::{PictureCommand, picture_command};
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct AutoAllow {
     pub keyboard_mouse: bool,
@@ -57,11 +59,12 @@ pub enum ConsoleCommand {
     Resume,
     Kick(u32),
     Say(String),
+    Picture(PictureCommand),
     ClearChat,
     Quit,
 }
 
-pub const CONSOLE_HELP: &str = "Commands (type one and press Enter):\n  list                     guests, permissions and the latency of their input\n  allow N kbm              keyboard and mouse for guest N\n  allow N pad SLOT         gamepad in that slot (1 to COROOM_MAX_GAMEPADS, 4 by default)\n  allow N raw              their gamepad as is, with its VID/PID and descriptor (default)\n  allow N voice            voice: talks to the room (always hears it; has it on joining unless --guests-muted)\n  deny N kbm|pad|voice     remove that permission\n  deny N raw               their gamepad, converted to Xbox 360\n  pause / resume           pause or resume everyone's input (paused, everything is released)\n  kick N                   kick guest N (rotates the room keys)\n  invite NAME              invite an online friend to the room\n  say TEXT                 write in the room chat\n  clear-chat               clear the chat for everyone\n  quit                     close the room and leave\n  help                     this help";
+pub const CONSOLE_HELP: &str = "Commands (type one and press Enter):\n  list                     guests, permissions and the latency of their input\n  allow N kbm              keyboard and mouse for guest N\n  allow N pad SLOT         gamepad in that slot (1 to COROOM_MAX_GAMEPADS, 4 by default)\n  allow N raw              their gamepad as is, with its VID/PID and descriptor (default)\n  allow N voice            voice: talks to the room (always hears it; has it on joining unless --guests-muted)\n  deny N kbm|pad|voice     remove that permission\n  deny N raw               their gamepad, converted to Xbox 360\n  pause / resume           pause or resume everyone's input (paused, everything is released)\n  kick N                   kick guest N (rotates the room keys)\n  invite NAME              invite an online friend to the room\n  say TEXT                 write in the room chat\n  image PATH [TEXT]        send a picture to the room chat (quote a path with spaces)\n  save-image ID PATH       save a picture of the chat to a new file (ID as its chat line shows it)\n  cancel-image ID          stop sending a picture\n  clear-chat               clear the chat for everyone\n  quit                     close the room and leave\n  help                     this help";
 
 pub(crate) fn guest_number(text: Option<&str>) -> Result<u32, String> {
     let text = text.ok_or("the guest number is missing (see it with `list`)")?;
@@ -85,6 +88,9 @@ pub(crate) fn say_text(line: &str) -> Result<Option<String>, String> {
 pub fn parse_console(line: &str) -> Result<Option<ConsoleCommand>, String> {
     if let Some(text) = say_text(line)? {
         return Ok(Some(ConsoleCommand::Say(text)));
+    }
+    if let Some(command) = picture_command(line)? {
+        return Ok(Some(ConsoleCommand::Picture(command)));
     }
     let mut words = line.split_whitespace();
     let Some(command) = words.next() else {

@@ -17,11 +17,11 @@ mod source;
 #[cfg(test)]
 mod tests;
 
+pub use limits::SOURCE_MAX_BYTES;
 pub use player::{Frame, Player};
 pub use preview::preview_rgba;
 pub use received::{decode, probe};
 
-use limits::SOURCE_MAX_BYTES;
 use raster::Raster;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

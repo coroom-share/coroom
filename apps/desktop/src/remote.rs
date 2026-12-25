@@ -44,6 +44,9 @@ pub use host_console::*;
 mod join_console;
 pub use join_console::*;
 
+mod picture;
+pub use picture::*;
+
 mod audio;
 pub use audio::*;
 

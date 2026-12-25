@@ -49,8 +49,8 @@ Loaded with `mod common;` (or `#[path = "../common/mod.rs"] mod common;` from a 
 
 ## `chat` (end-to-end room chat)
 
-In-process, all on `127.0.0.1`: real server with accounts (the host is `Jugador 1`, guests
-`Jugador 2`, `Jugador 3`… in creation order), host with a small synthetic video (320×180, 15 fps)
+In-process, all on `127.0.0.1`: real server with accounts (the host is `Player 1`, guests
+`Player 2`, `Player 3`… in creation order), host with a small synthetic video (320×180, 15 fps)
 and windowless guests. Tests run one at a time (`serial()`); each step waits at most 20 s.
 
 - `messages::a_…`: messages from host and guests reach everyone in the same order, with the author
@@ -65,6 +65,17 @@ and windowless guests. Tests run one at a time (`serial()`); each step waits at 
   reaches everyone and leaves the history empty for whoever joins next.
 - `kick::c_…`: a kicked guest neither receives nor can decrypt what is written afterwards (new MLS
   epoch: the old key cannot open what the new one seals) and what it wrote stays in the history.
+- `images::c_…`: a still picture and an animation from a guest and a still from the host reach
+  everyone byte for byte, with the caption trimmed and the announced size and preview; who
+  receives sees it arrive from zero. A late guest gets the three with the history and fetches
+  them; clearing the chat leaves nobody a picture. Run directly and with the guest on the relay.
+  Pictures are noise (`pictures::picture`), so their size is known, and one hand-made two-frame GIF.
+- `image_limits::c_…`: a file over the limit, bytes that are not the kind they claim and a caption
+  over 2000 characters are refused before anything leaves, on host and guest; the ninth picture in
+  a minute is refused with the wait, and the eight that left arrive in the order sent.
+- `image_console::c_…`: the host's console sends a file by path with a caption, the guest's
+  saves it by the identifier its chat line prints, never over a file, and says when it knows no
+  such picture; a cancelled picture never arrives, and the one sent after it does.
 
 ## `focus` (keyboard focus order)
 

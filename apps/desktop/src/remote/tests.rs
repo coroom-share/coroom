@@ -182,3 +182,4 @@ fn chat_lines_carry_the_local_time() {
 }
 
 mod more;
+mod picture;

@@ -97,6 +97,7 @@ pub fn apply_console(
             .send_chat(&text)
             .map(|()| String::new())
             .map_err(|err| err.to_string()),
+        ConsoleCommand::Picture(command) => apply_picture(session, command),
         ConsoleCommand::ClearChat => session
             .clear_chat()
             .map(|()| "Clearing the chat for everyone…".to_owned())

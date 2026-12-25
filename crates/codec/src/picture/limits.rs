@@ -1,4 +1,4 @@
-pub(super) const SOURCE_MAX_BYTES: usize = 40 * 1024 * 1024;
+pub const SOURCE_MAX_BYTES: usize = 40 * 1024 * 1024;
 
 pub(super) const SOURCE_MAX_SIDE: u32 = 12_000;
 
