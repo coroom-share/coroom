@@ -77,8 +77,10 @@ the application writes every picture again (`coroom_codec::picture`): metadata (
 and camera, colour profiles, text blocks) and the hidden colour of erased pixels never leave the
 computer. On arrival, the host (for what guests upload) and every guest (for what they fetch) check
 that the bytes are the announced size, open with the key of the message and are exactly the kind
-and dimensions the message announced, read from the file header; only the narrow set of files the
-application itself writes is accepted, and decoding runs with fixed memory and pixel limits. A
+and dimensions the message announced. That check walks the whole file, block by block, in code of
+our own, and accepts only what the application itself writes: no metadata, no extra blocks, one
+plain scan in a JPEG. No decoder sees a file before that, and decoding runs with fixed limits of
+memory, pixels and, for animations, pixels a second. A
 picture travels sealed with a key of its own (AES-256-GCM, fresh per picture, associated data bound
 to its identifier) that exists only inside sealed chat messages: the relay sees size and timing,
 and the host, a room member, is the only one that stores it, sealed and in memory, while its

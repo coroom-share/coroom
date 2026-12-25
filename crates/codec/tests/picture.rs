@@ -13,6 +13,7 @@ mod picture {
     mod painter;
     mod players;
     mod previews;
+    mod received_gifs;
     mod samples;
     mod stills;
 }

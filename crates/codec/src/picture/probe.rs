@@ -1,4 +1,5 @@
-use super::frames::{Origin, is_gif, survey};
+use super::film::Film;
+use super::frames::is_gif;
 use super::limits::{GIF_MAX_BYTES, GIF_MAX_PIXELS, MAX_SIDE, STILL_MAX_BYTES, STILL_MAX_PIXELS};
 use super::{Format, PictureError};
 
@@ -6,7 +7,9 @@ type Size = (u16, u16);
 
 const PNG_START: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR";
 
-const JPEG_START: &[u8] = b"\xff\xd8\xff";
+const JPEG_START: &[u8] = b"\xff\xd8\xff\xe0\0\x10JFIF\0";
+
+const JFIF_BYTES: usize = 20;
 
 const JPEG_HEAD_MAX_BYTES: usize = 1024;
 
@@ -25,7 +28,7 @@ pub fn probe(bytes: &[u8]) -> Result<(Format, u16, u16), PictureError> {
     }
     let (width, height) = match format {
         Format::Png => png(&bytes[PNG_START.len()..])?,
-        Format::Jpeg => jpeg(&bytes[2..])?,
+        Format::Jpeg => jpeg(bytes.get(JFIF_BYTES..).unwrap_or_default())?,
         Format::Gif => gif(bytes)?,
     };
     Ok((format, width, height))
@@ -85,8 +88,8 @@ fn jpeg(bytes: &[u8]) -> Result<Size, PictureError> {
             return Err(PictureError::Unsupported);
         }
         match (marker, body) {
-            (0xe0 | 0xc4, _) => {}
             (0xdb, [0..=3, values @ ..]) if values.len() == 64 => {}
+            (0xc4, [0x00 | 0x01 | 0x10 | 0x11, codes @ ..]) if is_table(codes) => {}
             (0xc0, [8, h1, h0, w1, w0, 3, _, 0x11, _, _, 0x11, _, _, 0x11, _]) => {
                 let side = |high, low| u32::from(u16::from_be_bytes([high, low]));
                 let known =
@@ -107,11 +110,21 @@ fn jpeg(bytes: &[u8]) -> Result<Size, PictureError> {
     size.filter(|_| whole).ok_or(PictureError::Corrupt)
 }
 
+fn is_table(codes: &[u8]) -> bool {
+    codes
+        .split_first_chunk::<16>()
+        .is_some_and(|(counts, values)| {
+            counts
+                .iter()
+                .map(|&count| usize::from(count))
+                .sum::<usize>()
+                == values.len()
+        })
+}
+
 fn gif(bytes: &[u8]) -> Result<Size, PictureError> {
-    if let [_, _, _, _, _, _, w0, w1, h0, h1, ..] = *bytes {
-        let side = |low, high| u32::from(u16::from_le_bytes([low, high]));
-        allowed(side(w0, w1), side(h0, h1), GIF_MAX_PIXELS)?;
-    }
-    let outline = survey(bytes, Origin::Received)?;
-    Ok((outline.width, outline.height))
+    let film = Film::open(bytes)?;
+    let size = allowed(film.width.into(), film.height.into(), GIF_MAX_PIXELS)?;
+    film.check(bytes)?;
+    Ok(size)
 }

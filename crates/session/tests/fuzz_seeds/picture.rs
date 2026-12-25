@@ -85,12 +85,14 @@ fn photo() -> Vec<u8> {
 
 type Scan<'a> = (&'a [u8], [u8; 3]);
 
+const FRAME: &[u8] = &[8, 0, 24, 0, 40, 3, 1, 0x22, 0, 2, 0x11, 0, 3, 0x12, 0];
+
 fn segment(out: &mut Vec<u8>, marker: u8, body: &[u8]) {
     out.extend([0xff, marker, 0, body.len() as u8 + 2]);
     out.extend(body);
 }
 
-fn jpeg(frame: u8, scans: &[Scan<'_>]) -> Vec<u8> {
+fn jpeg(marker: u8, frame: &[u8], scans: &[Scan<'_>]) -> Vec<u8> {
     let mut out = vec![0xff, 0xd8];
     segment(&mut out, 0xdb, &[&[0][..], &[1; 64]].concat());
     for table in [0x00, 0x10] {
@@ -99,8 +101,7 @@ fn jpeg(frame: u8, scans: &[Scan<'_>]) -> Vec<u8> {
         segment(&mut out, 0xc4, &codes);
     }
     segment(&mut out, 0xdd, &[0, 2]);
-    let size = [8, 0, 24, 0, 40, 3, 1, 0x22, 0, 2, 0x11, 0, 3, 0x12, 0];
-    segment(&mut out, frame, &size);
+    segment(&mut out, marker, frame);
     for (components, range) in scans {
         let mut scan = vec![components.len() as u8];
         scan.extend(components.iter().flat_map(|&component| [component, 0]));
@@ -109,6 +110,17 @@ fn jpeg(frame: u8, scans: &[Scan<'_>]) -> Vec<u8> {
         out.extend([0x11, 0x24, 0x40, 0xff, 0xd0, 0x09, 0x12, 0x00]);
     }
     out.extend([0xff, 0xd9]);
+    out
+}
+
+fn hidden_frame() -> Vec<u8> {
+    let mut out = vec![0xff, 0xd8];
+    segment(&mut out, 0xe0, b"JFIF");
+    segment(&mut out, 0xc0, FRAME);
+    segment(&mut out, 0xee, b"Adobe\0\x64\0\0\0\0\x02");
+    let hidden = [8, 0, 24, 0, 40, 2, 1, 0x11, 0, 2, 0x11, 0];
+    let rest = jpeg(0xc2, &hidden, &[(&[1, 2], [0, 0, 0])]);
+    out.extend(&rest[2..]);
     out
 }
 
@@ -140,8 +152,8 @@ pub fn picture(seeds: &mut Seeds) {
         ("png-rgba", png((12, 8), 6, &rows(4))),
         ("png-gray", gray_png((16, 16), (16, 16))),
         ("jpeg", photo.clone()),
-        ("jpeg-scans", jpeg(0xc0, &scans)),
-        ("jpeg-progressive", jpeg(0xc2, &refined)),
+        ("jpeg-scans", jpeg(0xc0, FRAME, &scans)),
+        ("jpeg-progressive", jpeg(0xc2, FRAME, &refined)),
         ("webp", WEBP.to_vec()),
         ("gif", animation.clone()),
         ("gif-single", gif([8, 6], b"", single)),
@@ -154,6 +166,7 @@ pub fn picture(seeds: &mut Seeds) {
     assert!(Player::open(animation.clone().into(), None).is_ok());
     let huge = gray_png((60_000, 60_000), (16, 16));
     seeds.write("codec_picture", "png-huge-header", &huge);
+    seeds.write("codec_picture", "jpeg-hidden-frame", &hidden_frame());
     let cut = &animation[..animation.len() - 40];
     seeds.write("codec_picture", "gif-truncated", cut);
 }

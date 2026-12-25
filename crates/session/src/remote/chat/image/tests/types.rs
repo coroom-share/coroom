@@ -1,4 +1,4 @@
-use coroom_codec::picture::{Format, prepare};
+use coroom_codec::picture::{Format, Picture, prepare};
 use coroom_transport::proto::control::{
     CHAT_ANIMATION_MAX_BYTES, CHAT_IMAGE_MAX_BYTES, CHAT_TAG_LEN, ChatImageFormat,
 };
@@ -87,6 +87,28 @@ const TWO_FRAMES: [u8; 87] = [
     0x02, 0x03, 0x44, 0x02, 0x05, 0x00, 0x3b,
 ];
 
+fn heavy_animation() -> Picture {
+    let mut codes = Vec::new();
+    for part in vec![5; 2048 * 512].chunks(126) {
+        codes.push(0x80);
+        codes.extend(part);
+    }
+    codes.push(0x81);
+    let mut source = b"GIF89a\0\x08\0\x02\xe6\0\0".to_vec();
+    source.extend([9; 3 * 128]);
+    for _ in 0..2 {
+        source.extend([0x21, 0xf9, 4, 0, 5, 0, 0, 0]);
+        source.extend([0x2c, 0, 0, 0, 0, 0, 8, 0, 2, 0, 7]);
+        for block in codes.chunks(255) {
+            source.push(block.len() as u8);
+            source.extend(block);
+        }
+        source.push(0);
+    }
+    source.push(0x3b);
+    prepare(&source).expect("animation")
+}
+
 #[test]
 fn an_animation_goes_out_as_a_gif_with_its_own_limit() {
     let animation = prepare(&TWO_FRAMES).expect("animation");
@@ -101,8 +123,8 @@ fn an_animation_goes_out_as_a_gif_with_its_own_limit() {
     let mut still = image.clone();
     still.format = ChatImageFormat::Png;
     assert!(!is_announced(&still, &animation.bytes));
-    let mut large = animation.clone();
-    large.bytes.resize(CHAT_IMAGE_MAX_BYTES + 1, 0);
+    let mut large = heavy_animation();
+    assert!(large.bytes.len() > CHAT_IMAGE_MAX_BYTES);
     assert_eq!(check_picture(&large), Ok(()), "over a still, under a GIF");
     large.bytes.resize(CHAT_ANIMATION_MAX_BYTES + 1, 0);
     assert_eq!(

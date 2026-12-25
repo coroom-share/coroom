@@ -18,11 +18,10 @@ enough to run off the UI thread; `Player` is `Send`.
 | `SOURCE_MAX_BYTES` | The largest source `prepare` takes (40 MiB): whoever reads a file for it reads one byte more at most, enough to know it is too large. |
 | `prepare_rgba(width, height, rgba)` | The same for raw clipboard pixels (straight alpha, no padding). |
 | `is_animation(source)` | Whether it is a GIF with two or more frames, counted without decoding them: to choose between the forms a clipboard offers. |
-| `SOURCE_MAX_BYTES` | Largest source, so that a caller can look at the size of a file before reading it. |
-| `probe(bytes)` | Container and size of a received picture. Walks the whole structure without decoding pixels: up to 1 ms for a still, 2 ms for an ordinary animation and 0.1 s for one built to be slow. |
+| `probe(bytes)` | Container and size of a received picture. Walks the whole file without decoding pixels, in code of its own, and takes only what `prepare` writes: under 1 ms. |
 | `decode(bytes, max_side)` | Received picture → `Pixels`, scaled down (never up) when `max_side` is smaller. An animation gives its first frame. |
-| `Player` | A received animation, decoded frame by frame: `open(bytes, max_side)` checks it like `probe`, `next_frame()` gives the next `Frame` and starts again at the end, for ever. Its pixels are only read when their turn comes, so a frame can still fail; that error is final, and the caller keeps the last frame. |
-| `Frame` | One composed frame: `pixels` (the whole canvas) and its `delay`. |
+| `Player` | A received animation, decoded frame by frame: `open(bytes, max_side)` checks it with `probe`, `next_frame()` gives the next `Frame` and starts again at the end, for ever. Its pixels are only read when their turn comes, so a frame can still fail; that error is final, and the caller keeps the last frame. Scaling costs more than decoding: give no `max_side` when the canvas is about the size it is drawn at. |
+| `Frame` | One composed frame: `pixels` (the whole canvas) and the `delay` until the next. |
 | `preview_rgba(preview, side)` | The preview enlarged to `side` pixels (1 to 1024) on its longer side, blurred: the placeholder shown while the picture arrives. Draw it at the size of the message, not at the shape of the preview, which is rounded. A malformed preview gives one grey pixel. |
 
 ## Limits
@@ -33,7 +32,7 @@ enough to run off the UI thread; `Player` is `Send`.
 |---|---|
 | Source | 40 MiB, 20 000 px a side, 144 megapixels, 768 MiB decoded, twice counted for progressive JPEG and 16-bit pictures, whose decoders hold a second copy. Checked on the header, before any allocation. Panoramas and long scrolling captures fit. |
 | Prepared or received still | 2 MiB, 4 194 304 pixels, 8192 px a side. |
-| Prepared or received animation | 8 MiB, 2 097 152 pixels, 8192 px a side, 2000 frames, 4 MiB a frame. A larger one is refused, not shrunk. |
+| Prepared or received animation | 8 MiB, 2 097 152 pixels, 8192 px a side, 2 to 2000 frames. A larger one is refused, not shrunk. |
 | Preview | 16 px a side. |
 
 ## Preparing a still
@@ -108,23 +107,34 @@ the longest recording (2000 frames) takes about 8 s.
 
 ## Receiving
 
-A received picture is hostile until decoded, and `probe` accepts only what `prepare` writes:
+A received picture is hostile until decoded. `probe` accepts exactly the files that `prepare` writes, and it is
+all the host runs on what guests upload; the decoders only see a file that it accepted:
 
 - PNG: 8 bits, RGB or RGBA, not interlaced, with no chunk but `IHDR`, `IDAT` and `IEND`.
-- JPEG: baseline, three components without subsampling, 8-bit tables, a header under 1 KiB without EXIF,
-  comments or restart intervals, one scan with all the components, no marker inside it, `FFD9` at the end.
-  More scans, progressive or not, multiply the work per byte (2 MiB kept an older decoder busy for ten
-  minutes), and odd layouts made it panic.
-- GIF: every frame inside the canvas, at most 2000, and a trailer at the end.
+- JPEG: the JFIF header of 16 bytes, then whole tables of 8 bits, one baseline frame with three components
+  without subsampling and one scan with all of them, in at most 1 KiB; no marker inside the scan and `FFD9` at
+  the end. A decoder that took other segments, more frames or more scans panicked, or spent minutes on 2 MiB.
+- GIF: `picture::film` reads it, for `probe` and for `Player` alike, so they cannot disagree: `GIF89a`, a global
+  palette, at most one loop block, then 2 to 2000 frames, each a control block and an image inside the canvas,
+  with whole data blocks and at most 2 bytes of codes for a pixel, and the trailer as the last byte.
 
-`decode` also checks that the decoder sees the size `probe` read. Nothing panics on any input: the fuzz
-target `codec_picture` checks it, and `oddly_built_jpegs_never_panic` keeps the layouts that a blind fuzzer
-did not find.
+Whatever a decoder refuses after that is `Corrupt`. Nothing panics on any input: the fuzz target
+`codec_picture` checks it, and the tests `oddly_built_jpegs_never_panic` and
+`a_frame_hidden_behind_the_first_one_is_never_decoded` keep the layouts that a blind fuzzer did not find. The
+largest still takes about 30 ms to decode; the slowest file found, a PNG of 2 MiB made of empty deflate
+blocks, 1.5 s.
 
-The player keeps the canvas, the codes of one frame and, for frames that restore what was under them, that
-part of the canvas: about 20 MiB for the largest canvas, however long the animation is. `picture::canvas`
-composes as browsers do: a clear background, colours missing from the palette in black, and a delay of
-10 ms or less shown for 100 ms. A frame of 480 × 270 takes 0.7 ms.
+`picture::canvas` composes as browsers do: a clear background, colours missing from the palette in black, and
+a delay of 10 ms or less shown for 100 ms. The player keeps the canvas and, for frames that restore what was
+under them, that part of it, and needs the pixels of one frame while it draws: at most 20 MiB, however long
+the animation is, besides the frame it returns. A frame of 480 × 270 takes 0.4 ms (3 ms scaled to 472 px).
+
+What a file asks of whoever plays it has a limit too, whatever its size (a few KiB hold two flat frames of the
+largest canvas, and one MiB 2000 frames of one pixel on it). `Player` lengthens a delay so that no more than
+24 Mi pixels of canvas go by in a second: up to 800 × 600 that is every delay GIF knows, 27 frames a second at
+1280 × 720 and 12 on the largest canvas, which then costs from a tenth to half of a core, by what it shows and
+by the size it is scaled to. And no delay is shorter than twice what the frame took to decode and scale, so an
+animation never takes more than half a core: on a slow device, or one busy with a game, it slows down instead.
 
 ## Scaling
 

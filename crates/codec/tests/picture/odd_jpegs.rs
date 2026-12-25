@@ -1,5 +1,28 @@
 use super::files::segment;
 
+pub fn hidden_frame() -> Vec<u8> {
+    let size = [8, 0, 24, 0, 40];
+    let components = |count| {
+        (1..=count)
+            .flat_map(|id| [id, 0x11, 0])
+            .collect::<Vec<u8>>()
+    };
+    let codes = |table: u8| [&[table, 0, 2, 1][..], &[0; 13], &[0, 1, 2]].concat();
+    [
+        vec![0xff, 0xd8],
+        segment(0xe0, b"JFIF"),
+        segment(0xc0, &[&size[..], &[3], &components(3)].concat()),
+        segment(0xdb, &[&[0][..], &[1; 64]].concat()),
+        segment(0xc4, &codes(0x00)),
+        segment(0xc4, &codes(0x10)),
+        segment(0xee, b"Adobe\0\x64\0\0\0\0\x02"),
+        segment(0xc2, &[&size[..], &[2], &components(2)].concat()),
+        segment(0xda, &[2, 1, 0, 2, 0, 0, 0, 0]),
+        vec![0x11, 0x24, 0x40, 0xff, 0xd9],
+    ]
+    .concat()
+}
+
 pub struct OddJpegs(u64);
 
 impl OddJpegs {

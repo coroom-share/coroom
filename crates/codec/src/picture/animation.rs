@@ -2,22 +2,18 @@ use std::borrow::Cow;
 
 use gif::{Encoder, EncodingError, Frame};
 
-use super::frames::{Frames, Origin, Outline, draw, open, refused, survey};
-use super::limits::{
-    GIF_FRAME_MAX_BYTES, GIF_MAX_BYTES, GIF_MAX_PIXELS, MAX_SIDE, SOURCE_MAX_BYTES,
-};
+use super::film::most_codes;
+use super::frames::{Outline, draw, first, open, refused, survey};
+use super::limits::{GIF_MAX_BYTES, GIF_MAX_PIXELS, MAX_SIDE, SOURCE_MAX_BYTES};
 use super::lzw::Unpacked;
 use super::sink::{Sink, WhenFull};
 use super::{Format, Picture, PictureError, encode, preview, received, source};
 
 pub(super) fn prepare(bytes: &[u8]) -> Result<Picture, PictureError> {
-    let outline = survey(bytes, Origin::Source)?;
-    let size = (outline.width, outline.height);
-    let (width, height) = (u32::from(size.0), u32::from(size.1));
+    let outline = survey(bytes)?;
+    let (width, height) = (outline.width.into(), outline.height.into());
     if outline.frames == 1 && source::is_allowed(width, height) {
-        let mut frames = Frames::open(bytes, Origin::Source, size)?;
-        frames.next()?.ok_or(PictureError::Corrupt)?;
-        return encode::still(source::shape(frames.canvas.raster())?);
+        return encode::still(source::shape(first(bytes, &outline)?.raster())?);
     }
     if width * height > GIF_MAX_PIXELS || width.max(height) > MAX_SIDE {
         return Err(PictureError::TooLarge);
@@ -30,23 +26,24 @@ pub(super) fn prepare(bytes: &[u8]) -> Result<Picture, PictureError> {
     written?;
     Ok(Picture {
         format: Format::Gif,
-        width: size.0,
-        height: size.1,
-        preview: preview::of(&received::first_frame(&sink.bytes, size)?),
+        width: outline.width,
+        height: outline.height,
+        preview: preview::of(&received::first_frame(&sink.bytes)?),
         bytes: sink.bytes,
     })
 }
 
 fn rebuild(bytes: &[u8], outline: &Outline, sink: &mut Sink) -> Result<(), PictureError> {
     let failed = |_: EncodingError| PictureError::Encode;
-    let mut decoder = open(bytes, Origin::Source)?;
+    let mut decoder = open(bytes)?;
     let palette = decoder.global_palette().unwrap_or_default();
     let mut encoder = Encoder::new(sink, outline.width, outline.height, palette).map_err(failed)?;
     encoder.set_repeat(decoder.repeat()).map_err(failed)?;
     for _ in 0..outline.frames {
         let frame = decoder.read_next_frame().map_err(refused)?;
         let frame = frame.ok_or(PictureError::Corrupt)?;
-        let drawn = draw(frame, SOURCE_MAX_BYTES)?;
+        let codes = frame.buffer.iter().copied();
+        let drawn = draw(frame, codes, SOURCE_MAX_BYTES)?;
         write(&mut encoder, frame, &drawn, outline).map_err(failed)?;
     }
     encoder.into_inner().map(|_| ()).map_err(failed)
@@ -83,7 +80,7 @@ fn write(
     };
     let whole = (width, height) == (frame.width, frame.height);
     let codes = drawn.cut(&frame.buffer);
-    if whole && codes.first() > Some(&1) && codes.len() <= GIF_FRAME_MAX_BYTES {
+    if whole && codes.first() > Some(&1) && codes.len() <= most_codes(width, height) {
         return encoder.write_lzw_pre_encoded_frame(&shown(frame.interlaced, codes.into()));
     }
     let rows = drawn.pixels.chunks_exact(frame.width.into());

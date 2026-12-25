@@ -16,8 +16,8 @@ struct Table {
     length: [u16; ENTRIES],
 }
 
-pub(super) fn unpack(codes: &[u8], count: usize) -> Option<Unpacked> {
-    let (&size, data) = codes.split_first()?;
+pub(super) fn unpack(mut codes: impl Iterator<Item = u8>, count: usize) -> Option<Unpacked> {
+    let size = codes.next()?;
     if !(1..=8).contains(&size) {
         return None;
     }
@@ -31,7 +31,7 @@ pub(super) fn unpack(codes: &[u8], count: usize) -> Option<Unpacked> {
     let mut drawn = 0;
     while drawn < count {
         while waiting < bits {
-            held |= u32::from(*data.get(read)?) << waiting;
+            held |= u32::from(codes.next()?) << waiting;
             waiting += 8;
             read += 1;
         }

@@ -1,10 +1,12 @@
 use std::borrow::Cow;
+use std::time::Duration;
 
 use image::imageops::FilterType;
 use image::{DynamicImage, RgbImage};
 
 use super::encode::{FILTERED, PLAIN, Refused, png};
 use super::limits::{MAX_SIDE, STILL_MAX_PIXELS};
+use super::player::delay;
 use super::raster::{Raster, fit};
 use super::scale::{BLURRED, SHARP, SOFT, resize};
 use super::sink::WhenFull;
@@ -131,5 +133,24 @@ fn a_png_is_whole_or_refused_at_every_limit() {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn a_frame_lasts_what_it_says_or_what_it_costs_to_show() {
+    let ms = Duration::from_millis;
+    let largest = 2048 * 1024;
+    for (ticks, pixels, cost, expected) in [
+        (0, 1, 0, ms(100)),
+        (1, 1, 0, ms(100)),
+        (2, 800 * 600, 10, ms(20)),
+        (2, 800 * 600, 11, ms(22)),
+        (4, 1280 * 720, 1, ms(40)),
+        (2, largest, 1, Duration::from_micros(83_333)),
+        (9, largest, 45, ms(90)),
+        (9, largest, 60, ms(120)),
+        (u16::MAX, largest, 500, ms(655_350)),
+    ] {
+        assert_eq!(delay(ticks, pixels, ms(cost)), expected);
     }
 }

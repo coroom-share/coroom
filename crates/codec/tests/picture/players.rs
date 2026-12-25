@@ -100,11 +100,26 @@ fn delays_follow_the_file_except_the_shortest() {
         ..block(0, (0, 0), (2, 2), DisposalMethod::Keep)
     });
     let mut player = player(&animation(2, 2, frames.to_vec()), None);
-    let expected = [100, 100, 20, 70, 60_000].map(Duration::from_millis);
-    for _ in 0..2 {
-        for expected in expected {
-            assert_eq!(player.next_frame().unwrap().delay, expected);
+    let mut shortest = [Duration::MAX; 5];
+    for _ in 0..5 {
+        for shortest in &mut shortest {
+            *shortest = player.next_frame().unwrap().delay.min(*shortest);
         }
+    }
+    let expected = [100, 100, 20, 70, 60_000].map(Duration::from_millis);
+    assert_eq!(shortest, expected);
+}
+
+#[test]
+fn a_large_canvas_never_asks_for_more_than_its_share_of_pixels() {
+    let dot = Frame {
+        delay: 2,
+        ..block(0, (0, 0), (1, 1), DisposalMethod::Keep)
+    };
+    let source = animation(2048, 1024, vec![dot.clone(), dot]);
+    let mut player = player(&source, Some(64));
+    for _ in 0..4 {
+        assert!(player.next_frame().unwrap().delay >= Duration::from_micros(83_333));
     }
 }
 
@@ -164,10 +179,6 @@ fn a_received_animation_must_be_whole_and_inside_its_canvas() {
     assert_eq!(open(outside.bytes()), Err(PictureError::Corrupt));
     let many = Animation::new(1, 1, vec![frame(1, (0, 0), (1, 1), 4); 2001]);
     assert_eq!(open(many.bytes()), Err(PictureError::TooLarge));
-    assert_eq!(
-        open(Animation::new(8, 8, Vec::new()).bytes()),
-        Err(PictureError::Corrupt)
-    );
     assert_eq!(
         open(png(&flat(4, 4, [1, 2, 3, 255]))),
         Err(PictureError::Unsupported)

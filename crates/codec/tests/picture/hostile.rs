@@ -5,7 +5,7 @@ use gif::{DisposalMethod, Frame};
 
 use super::files::{chunk, exif, jpeg, jpeg_with, png, png_with, reframed, segment, webp};
 use super::gifs::{Animation, comment, frame};
-use super::odd_jpegs::OddJpegs;
+use super::odd_jpegs::{OddJpegs, hidden_frame};
 use super::samples::{hash, logo, photo};
 
 fn try_everything(bytes: &[u8]) {
@@ -85,6 +85,13 @@ fn oddly_built_jpegs_never_panic() {
 }
 
 #[test]
+fn a_frame_hidden_behind_the_first_one_is_never_decoded() {
+    let file = hidden_frame();
+    try_everything(&file);
+    assert_eq!(probe(&file), Err(PictureError::Unsupported));
+}
+
+#[test]
 fn a_received_png_holds_nothing_but_its_pixels() {
     let file = png(&photo(16, 16));
     assert!(decode(&file, None).is_ok());
@@ -109,13 +116,21 @@ fn a_received_jpeg_is_one_plain_scan_and_nothing_else() {
         let tagged = jpeg_with(file.clone(), &[segment(marker, &[0, 3])]);
         assert_eq!(probe(&tagged), Err(PictureError::Unsupported));
     }
+    let start = &file[..20];
+    for (from, to) in [(3, 0xe1), (5, 6), (5, 17), (6, b'j'), (10, 1)] {
+        let mut other = file.clone();
+        other[from] = to;
+        assert!(probe(&other).is_err(), "byte {from}");
+    }
+    let twice = [start, &file[2..]].concat();
+    assert_eq!(probe(&twice), Err(PictureError::Unsupported));
     for frame in [0xc1, 0xc2, 0xc3, 0xc9, 0xca] {
         let other = reframed(file.clone(), frame, (16, 16));
         assert_eq!(probe(&other), Err(PictureError::Unsupported));
     }
     let find = |marker| file.windows(2).position(|pair| pair == [0xff, marker]);
-    let (frame, tables, scan) = (find(0xc0), find(0xdb), find(0xda));
-    let (frame, tables, scan) = (frame.unwrap(), tables.unwrap(), scan.unwrap());
+    let place = [0xc0, 0xdb, 0xc4, 0xda].map(|marker| find(marker).unwrap());
+    let [frame, tables, codes, scan] = place;
     let changed = |at: usize, value| {
         let mut changed = file.clone();
         changed[at] = value;
@@ -123,6 +138,7 @@ fn a_received_jpeg_is_one_plain_scan_and_nothing_else() {
     };
     assert_eq!(changed(frame + 11, 0x22), Err(PictureError::Unsupported));
     assert_eq!(changed(tables + 4, 0x10), Err(PictureError::Unsupported));
+    assert_eq!(changed(codes + 5, 9), Err(PictureError::Unsupported));
     assert_eq!(changed(scan + 4, 1), Err(PictureError::Unsupported));
     let body = &file[..file.len() - 2];
     let second = [body, &file[scan..]].concat();

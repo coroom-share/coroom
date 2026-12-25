@@ -95,17 +95,19 @@ whoever wants another build exports those variables, which take priority. This f
   segments come out), `colours` (Display P3 against the matrix, grey profiles, sRGB untouched, alpha
   kept), `limits` (headers that lie, memory, wire limits to the byte, noise that must shrink), `previews`,
   `animations` (rebuilt frame by frame identical, blocks dropped, empty and outside frames, small
-  interlaced ones, limits), `broken_gifs` (cut at every byte, frames that lie), `players` (disposal,
-  delays, loops, final errors), `painter` (40 random animations against a plain painter), `hostile` (cut
-  and damaged files, what a received file may hold), `odd_jpegs` (a generator of JPEG files with odd
-  sampling, scans and restart intervals). `samples` draws the pictures, `gifs` the animations, and `files`
-  writes and reads the containers.
+  interlaced ones, limits), `broken_gifs` (cut at every byte, frames that lie),
+  `received_gifs` (every block, bit and data length that `prepare` never writes is refused), `players`
+  (disposal, delays, their floor, loops, final errors), `painter` (40 random animations against a plain
+  painter), `hostile` (cut and damaged files, what a received file may hold), `odd_jpegs` (a generator of
+  JPEG files with odd sampling, scans and restart intervals, and one with a frame hidden behind another).
+  `samples` draws the pictures, `gifs` the animations, and `files` writes and reads the containers.
 
 ## Tests (behaviour they pin)
 
-- picture: the size keeps the shape inside both limits; scaling equals the `image` crate within a level,
-  keeps flat colours flat and never lets clear pixels bleed; a PNG is whole or refused at every limit, and
-  the share it reports is exact when it counts to the end.
+- picture: a frame lasts what the file says, or longer when its canvas or its cost ask for it; the size
+  keeps the shape inside both limits; scaling equals the `image` crate within a level, keeps flat colours
+  flat and never lets clear pixels bleed; a PNG is whole or refused at every limit, and the share it reports
+  is exact when it counts to the end.
 - picture::lzw: codes give back their pixels at every colour depth; cut codes hold the same pixels and
   nothing after them; a full table is read on; wrong codes are refused.
 - scale: a solid colour halved and converted to NV12 gives the same Y, U, V (±2) as the crate's own

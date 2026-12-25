@@ -1,6 +1,10 @@
 use gif::Frame;
 
-use super::unpack;
+use super::Unpacked;
+
+fn unpack(codes: &[u8], count: usize) -> Option<Unpacked> {
+    super::unpack(codes.iter().copied(), count)
+}
 
 fn packed(pixels: &[u8]) -> Vec<u8> {
     let mut frame = Frame {
