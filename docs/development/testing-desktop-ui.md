@@ -73,6 +73,8 @@ and windowless guests. Tests run one at a time (`serial()`); each step waits at 
 - `image_limits::c_…`: a file over the limit, bytes that are not the kind they claim and a caption
   over 2000 characters are refused before anything leaves, on host and guest; the ninth picture in
   a minute is refused with the wait, and the eight that left arrive in the order sent.
+- `image_asked::c_…`: of a history with nine pictures a late guest brings the newest eight by
+  itself; the oldest waits until it is asked for, says so first, and then arrives.
 - `image_console::c_…`: the host's console sends a file by path with a caption, the guest's
   saves it by the identifier its chat line prints, never over a file, and says when it knows no
   such picture; a cancelled picture never arrives, and the one sent after it does.

@@ -178,7 +178,8 @@ Crate-internal pieces, each with unit tests under `remote::chat::image::tests`:
   own picture that failed to be sent; `true` when it did either. Nothing changes once the message
   left (the picture is posted), nor on the host, whose pictures are posted at once.
 - `fetch_chat_image(id) -> bool` (guest): puts a `Waiting` or failed picture of the chat next in
-  the queue; `false` when there is nothing to ask for (here, arriving, own, or unknown).
+  the queue and announces it as `Waiting`, before any state of its download; `false` when there
+  is nothing to ask for (here, arriving, own, or unknown).
 - `chat_image(id) -> Option<Arc<Vec<u8>>>`: the encoded picture once `Ready` (and an own one while
   it goes up). On the host each call opens it from the sealed store.
 - `chat_image_state(id) -> Option<ChatImageState>`: `None` for a picture this chat does not know.

@@ -2,6 +2,7 @@
 mod common;
 
 mod history;
+mod image_asked;
 mod image_console;
 mod image_limits;
 mod images;

@@ -126,11 +126,18 @@ impl RemoteSession {
     }
 
     pub fn fetch_chat_image(&self, id: ChatImageId) -> bool {
-        let asked = self.core.role == Role::Guest && lock(&self.core.images.shelf).request(id.0);
-        if asked {
-            self.core.images.wake.notify_one();
+        if self.core.role != Role::Guest {
+            return false;
         }
-        asked
+        let mut shelf = lock(&self.core.images.shelf);
+        if !shelf.request(id.0) {
+            return false;
+        }
+        let state = ChatImageState::Waiting;
+        self.core.emit(SessionEvent::ChatImage { id, state });
+        drop(shelf);
+        self.core.images.wake.notify_one();
+        true
     }
 
     pub fn chat_image(&self, id: ChatImageId) -> Option<Arc<Vec<u8>>> {
