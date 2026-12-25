@@ -51,6 +51,7 @@ paths unchanged): `codecs` (`Codec`, labels), `backend` (`Backend`, `DecoderBack
 - `image`, `png`, `gif`: chat pictures (`picture`): decoding PNG, JPEG and WebP sources, JPEG encoding,
   PNG encoding row by row, which stops as soon as the file is too large, and animations frame by frame.
   The `gif` feature of `image` stays off: it only gives composed frames, and a rebuild needs the indices.
+- `moxcms`: colour profiles of chat pictures to sRGB (`picture::colour`). `image` already brings it.
 - `serde` / `serde_json`: JSON cache of the encoder calibration (`calibrate`) and of the probe.
 - `libc` (Linux): `dlopen` of libva to check that the system libva has what FFmpeg 8.1 links
   (≥ 2.21) before opening VA-API, instead of aborting inside its implib.
@@ -81,6 +82,6 @@ paths unchanged): `codecs` (`Codec`, labels), `backend` (`Backend`, `DecoderBack
 - [import](codec/import.md): `ffmpeg::import`, `ffmpeg::import::chain`, `ffmpeg::import::importer`, `ffmpeg::import::importer::dmabuf`, `ffmpeg::import::importer::texture`, `ffmpeg::import::cache`, `ffmpeg::import::drm`, `ffmpeg::import::d3d11`
 - [fingerprint](codec/fingerprint.md): `ffmpeg::fingerprint`, `ffmpeg::fingerprint::text`, `ffmpeg::fingerprint::linux`, `ffmpeg::fingerprint::windows`, `ffmpeg::fingerprint::windows::registry`, `ffmpeg::scale`, `ffmpeg::scale::reducer`, `ffmpeg::scale::view`
 - [convert](codec/convert.md): `convert`, `convert::sdr`, `convert::hdr`, `convert::pq`, `convert::band`, `convert::repack`
-- [picture](codec/picture.md): `picture`, `picture::limits`, `picture::source`, `picture::encode`, `picture::animation`, `picture::canvas`, `picture::scale`
+- [picture](codec/picture.md): `picture`, `picture::limits`, `picture::source`, `picture::colour`, `picture::encode`, `picture::animation`, `picture::canvas`, `picture::scale`
 - [mediacodec](codec/mediacodec.md): `mediacodec`, `mediacodec::info`, `mediacodec::info::params`, `mediacodec::surface`, `mediacodec::surface::frame`
 - [mediacodec-2](codec/mediacodec-2.md): `mediacodec::decoder`, `mediacodec::decoder::cell`, `mediacodec::decoder::wait`, `mediacodec::decoder::pts`, `mediacodec::decoder::machine`, `mediacodec::decoder::decode`, `mediacodec::android`, `mediacodec::android::events`, `mediacodec::android::ops`

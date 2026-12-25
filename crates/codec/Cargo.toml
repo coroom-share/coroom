@@ -16,6 +16,7 @@ ash = { workspace = true, optional = true }
 coroom-proto.workspace = true
 gif.workspace = true
 image.workspace = true
+moxcms.workspace = true
 openh264.workspace = true
 png.workspace = true
 rsmpeg = { workspace = true, optional = true }

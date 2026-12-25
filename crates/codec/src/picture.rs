@@ -3,6 +3,7 @@ use std::fmt;
 
 mod animation;
 mod canvas;
+mod colour;
 mod encode;
 mod frames;
 mod limits;

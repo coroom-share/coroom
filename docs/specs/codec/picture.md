@@ -35,11 +35,16 @@ the UI thread.
 
 ## Preparing a still
 
-1. `picture::source` decodes the first image to 8-bit RGB or RGBA and reads the EXIF orientation.
-2. The picture is scaled down to the limits (never up), then turned as EXIF says.
-3. `Raster::tidy` drops the alpha channel when every pixel is opaque; otherwise it clears the colour
-   of fully transparent pixels, so nothing erased in an editor travels hidden.
-4. `picture::encode` writes a new file. It is always re-encoded, so EXIF (with its place and camera),
+1. `picture::source` decodes the first image to 8-bit RGB or RGBA and scales it down to the limits (never
+   up).
+2. `Raster::tidy` drops the alpha channel when every pixel is opaque; otherwise it clears the colour of
+   fully transparent pixels, so nothing erased in an editor travels hidden.
+3. `picture::colour` converts pictures with a colour profile (Display P3 photos of many phones, Adobe RGB,
+   captures of calibrated screens) to sRGB, because the profile itself does not travel. A profile that
+   moves no colour of a 6 × 6 × 6 cube by more than 2 levels counts as sRGB, and one that cannot be read or
+   does not describe RGB is ignored: in both cases the pixels stay as they are.
+4. The picture is turned as its EXIF orientation says.
+5. `picture::encode` writes a new file. It is always re-encoded, so EXIF (with its place and camera),
    XMP, ICC profiles, text and unknown blocks never leave the computer: a PNG holds only `IHDR`,
    `IDAT` and `IEND`, a JPEG only its JFIF header, tables, frame and scan.
 

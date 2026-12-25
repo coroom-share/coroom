@@ -1,5 +1,6 @@
 mod picture {
     mod animations;
+    mod colours;
     mod files;
     mod gifs;
     mod hostile;

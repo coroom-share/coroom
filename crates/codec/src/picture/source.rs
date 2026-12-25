@@ -4,6 +4,7 @@ use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageError, ImageFormat, ImageReader, Limits};
 
 use super::PictureError;
+use super::colour::to_srgb;
 use super::limits::{MAX_SIDE, SOURCE_MAX_ALLOC, SOURCE_MAX_SIDE, STILL_MAX_PIXELS};
 use super::raster::Raster;
 use super::scale::SHARP;
@@ -27,8 +28,13 @@ pub(super) fn read(source: &[u8]) -> Result<Raster<'static>, PictureError> {
         return Err(PictureError::TooLarge);
     }
     let turn = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let profile = decoder.icc_profile().ok().flatten();
     let image = DynamicImage::from_decoder(decoder).map_err(refused)?;
-    shape(image.into())?.turned(turn)
+    let raster = shape(image.into())?;
+    profile
+        .and_then(|profile| to_srgb(&raster, &profile))
+        .unwrap_or(raster)
+        .turned(turn)
 }
 
 pub(super) fn shape(raster: Raster<'_>) -> Result<Raster<'static>, PictureError> {

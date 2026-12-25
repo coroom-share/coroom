@@ -1335,6 +1335,7 @@ dependencies = [
  "gif 0.14.2",
  "image",
  "libc",
+ "moxcms",
  "ndk",
  "openh264",
  "png 0.18.1",

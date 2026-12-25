@@ -91,7 +91,8 @@ whoever wants another build exports those variables, which take priority. This f
 - `tests/picture.rs` (+ `tests/picture/*.rs`): chat pictures through the public API. `stills` (captures
   come back identical, photos within a mean difference of 4, alpha only when used, clipboard pixels,
   thumbnails, time), `orientation` (the eight EXIF values, in JPEG and PNG, also on a scaled photo),
-  `metadata` (only the needed chunks and segments come out), `limits` (headers that lie, wire limits,
+  `metadata` (only the needed chunks and segments come out), `colours` (Display P3 against the matrix,
+  sRGB untouched, alpha kept), `limits` (headers that lie, wire limits,
   noise that must shrink), `previews`, `animations` (rebuilt frame by frame identical, blocks dropped,
   limits, files that lie or stop), `players` (disposal, delays, loops), `painter` (40 random
   animations against a plain painter), `hostile` (cut and damaged files). `samples` draws the pictures, `gifs` the
