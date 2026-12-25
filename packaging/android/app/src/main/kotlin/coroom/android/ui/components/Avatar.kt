@@ -91,6 +91,7 @@ fun Avatar(
                     color = foreground,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = initialSize,
+                    lineHeight = initialSize,
                     maxLines = 1,
                 )
             }
