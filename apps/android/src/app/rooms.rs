@@ -13,32 +13,26 @@ impl App {
         if join.code.trim().is_empty() {
             return Err(Failure::unknown("the room code is missing"));
         }
-        self.drop_guest();
         let session = {
             let mut room = lock(&self.room);
             *room += 1;
             self.updates.set_room_open(true, &self.emitter());
             *room
         };
-        let settings = *lock(&self.settings);
+        self.drop_guest();
         let request = JoinRequest {
             code: join.code,
             server: join.server,
             mic: join.mic,
-            mic_muted: settings.join_muted,
-            game_volume: settings.game_volume,
+            mic_muted: join.muted,
+            game_volume: self.game_volume.load(Ordering::Relaxed),
         };
         let app = Arc::clone(self);
         thread::Builder::new()
             .name("coroom-join".to_owned())
             .spawn(move || {
                 let emit_app = Arc::clone(&app);
-                let emit: guest::Emit = Arc::new(move |event| {
-                    if matches!(event, UiEvent::Ended { .. }) {
-                        emit_app.room_closed(Some(session));
-                    }
-                    emit_app.emit(event);
-                });
+                let emit: guest::Emit = Arc::new(move |event| emit_app.emit_from(session, event));
                 match Guest::join(&app.store, &app.devices, &request, Arc::clone(&emit)) {
                     Ok(guest) => *lock(&app.guest) = Some(guest),
                     Err(failure) => {
@@ -51,6 +45,17 @@ impl App {
             })
             .map_err(|err| Failure::unknown(format!("could not join the room: {err}")))?;
         Ok(())
+    }
+
+    pub(super) fn emit_from(&self, session: u64, event: UiEvent) {
+        let motors = matches!(event, UiEvent::Rumble { .. });
+        if !motors && *lock(&self.room) != session {
+            return;
+        }
+        if matches!(event, UiEvent::Ended { .. }) {
+            self.room_closed(Some(session));
+        }
+        self.emit(event);
     }
 
     pub fn leave(&self) {

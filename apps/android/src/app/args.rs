@@ -90,6 +90,7 @@ pub(super) struct Join {
     pub(super) server: Option<String>,
     #[serde(default)]
     pub(super) mic: bool,
+    pub(super) muted: bool,
 }
 
 #[derive(Debug, Deserialize)]

@@ -94,7 +94,7 @@ class RoomViewModel(
         viewModelScope.launch {
             repository.lobbyStop()
             try {
-                repository.join(code, micAllowed)
+                repository.join(code, micAllowed, _state.value.micMuted)
             } catch (error: BridgeException) {
                 _commands.send(RoomCommand.JoinFailed(code, error.message.orEmpty()))
             }
@@ -102,15 +102,7 @@ class RoomViewModel(
     }
 
     fun retry() {
-        _state.update {
-            it.copy(
-                phase = RoomPhase.Joining,
-                steps = JoinStep.entries.associateWith { StepState.Pending },
-                reconnecting = null,
-                stats = null,
-                videoOff = false,
-            ).withoutImages()
-        }
+        _state.update { it.joining() }
         join()
     }
 

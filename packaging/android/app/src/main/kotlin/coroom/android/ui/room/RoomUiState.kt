@@ -113,6 +113,18 @@ data class RoomUiState(
     val overlayVisible: Boolean get() = overlayShown || overlayPinned
 }
 
+internal fun RoomUiState.joining(): RoomUiState = copy(
+    phase = RoomPhase.Joining,
+    steps = JoinStep.entries.associateWith { StepState.Pending },
+    reconnecting = null,
+    troubles = emptySet(),
+    stats = null,
+    permissions = null,
+    pad = null,
+    videoOff = false,
+    keyboardVisible = false,
+).withoutImages()
+
 const val OVERLAY_HIDE_MS = 2_500L
 
 sealed interface RoomCommand {

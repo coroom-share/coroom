@@ -44,7 +44,7 @@ fn update_calls_answer_the_state() {
         call(&app, "update_set_auto", r#"{"on": false}"#)["ok"]["auto"],
         json!(false)
     );
-    call(&app, "join", r#"{"code": "K7Q2MZ"}"#);
+    call(&app, "join", r#"{"code": "K7Q2MZ", "muted": false}"#);
     let deadline = std::time::Instant::now() + Duration::from_secs(10);
     let mut ended = false;
     while !ended && std::time::Instant::now() < deadline {

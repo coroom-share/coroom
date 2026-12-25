@@ -17,10 +17,6 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
         json!({ "ok": null })
     );
     assert_eq!(
-        call(&app, "set_join_muted", r#"{"muted": true}"#),
-        json!({ "ok": null })
-    );
-    assert_eq!(
         call(&app, "set_mic_muted", r#"{"muted": true}"#),
         json!({ "error": crate::sentence::Sentence::new("error_unknown") })
     );
@@ -30,7 +26,7 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
     );
     assert_eq!(call(&app, "stats", ""), json!({ "ok": null }));
     assert!(
-        call(&app, "join", r#"{"code": "  "}"#)
+        call(&app, "join", r#"{"code": "  ", "muted": false}"#)
             .get("error")
             .is_some()
     );
@@ -43,6 +39,26 @@ fn room_settings_are_kept_and_room_calls_need_a_room() {
         call(&app, "set_touch_config", gestures),
         json!({ "ok": null })
     );
+}
+
+#[test]
+fn an_earlier_room_only_stops_its_motors() {
+    let (_dir, app) = app();
+    *lock(&app.room) = 2;
+    app.emit_from(1, UiEvent::Ended { error: None });
+    app.emit_from(
+        1,
+        UiEvent::Rumble {
+            device_id: 7,
+            slot: 2,
+            strong: 0,
+            weak: 0,
+        },
+    );
+    let event = app.next_event(Duration::ZERO).expect("the motors stop");
+    assert!(event.contains("rumble"), "{event}");
+    assert_eq!(app.next_event(Duration::ZERO), None);
+    assert_eq!(*lock(&app.room), 2, "the room of now stays open");
 }
 
 #[test]
@@ -70,7 +86,7 @@ fn images_need_a_room() {
 fn joining_without_an_account_ends_with_the_reason() {
     let (_dir, app) = app();
     assert_eq!(
-        call(&app, "join", r#"{"code": "K7Q2MZ"}"#),
+        call(&app, "join", r#"{"code": "K7Q2MZ", "muted": false}"#),
         json!({ "ok": null })
     );
     let event = std::iter::from_fn(|| app.next_event(Duration::from_secs(10)))

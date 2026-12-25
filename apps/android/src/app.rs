@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, mpsc};
 use std::thread;
 use std::time::Duration;
@@ -46,18 +46,12 @@ pub struct App {
     lobby: Mutex<Option<Lobby>>,
     devices: Arc<Devices>,
     guest: Mutex<Option<Arc<Guest>>>,
-    settings: Mutex<Settings>,
+    game_volume: AtomicU32,
     updates: Arc<crate::update::Updates>,
     reels: images::Reels,
     probing_protocol: Arc<AtomicBool>,
     protocol_asked: Mutex<Option<String>>,
     room: Mutex<u64>,
-}
-
-#[derive(Debug, Clone, Copy)]
-struct Settings {
-    game_volume: u32,
-    join_muted: bool,
 }
 
 fn host_of(url: &str) -> String {
@@ -96,10 +90,7 @@ impl App {
             lobby: Mutex::new(None),
             devices: Arc::new(Devices::default()),
             guest: Mutex::new(None),
-            settings: Mutex::new(Settings {
-                game_volume: 100,
-                join_muted: false,
-            }),
+            game_volume: AtomicU32::new(100),
             updates: Arc::new(crate::update::Updates::default()),
             reels: images::Reels::default(),
             probing_protocol: Arc::new(AtomicBool::new(false)),

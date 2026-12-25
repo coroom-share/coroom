@@ -60,18 +60,14 @@ internal suspend fun RoomViewModel.onEvent(event: CoroomEvent) {
         is CoroomEvent.Warning -> showNotice(UiText.Raw(event.sentence))
         is CoroomEvent.MoveToRoom -> {
             _state.update {
-                it.copy(
+                it.joining().copy(
                     code = event.code,
                     hostName = event.hostName.ifBlank { it.hostName },
                     hostUser = null,
                     hostAvatar = null,
-                    phase = RoomPhase.Joining,
-                    steps = JoinStep.entries.associateWith { StepState.Pending },
-                    reconnecting = null,
                     chat = emptyList(),
                     members = emptyList(),
-                    permissions = null,
-                ).withoutImages()
+                )
             }
             join()
         }

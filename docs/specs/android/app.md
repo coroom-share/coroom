@@ -8,7 +8,7 @@ sealed store, the waiting room and the event queue toward the interface.
 Operations: `resume`, `sign_in`, `logout`, `probe_server`; `friends`, `request_friend`,
 `accept_request`, `decline_request`, `remove_friend`, `avatar`; `lobby_start`, `lobby_stop`,
 `ask_to_join`; `set_route`, `set_roots`, `set_decoders`, `set_touch_config`, `set_touch_mode` (`trackpad` or
-`direct`), `set_game_volume`, `set_join_muted`, `set_mic_muted`, `set_video_paused`,
+`direct`), `set_game_volume`, `set_mic_muted`, `set_video_paused`,
 `pads`, `guest_readiness`; `join`, `leave`, `send_chat`, `retry_image`, `remove_image`, `fetch_image`, `stats`,
 `log_files`; `update_configure`, `update_check`, `update_set_metered`, `update_set_check`, `update_set_auto`, `update_retry`, `update_now`,
 `update_install`, `update_state`.
@@ -46,12 +46,19 @@ reason is known when it is asked for again.
 
 - `join` enters a room on another thread (the network blocks); progress and the end arrive as
   events. While a room is open (also while joining) the new version is not downloaded. The room
-  counter rises on join and leave, so a late `Ended` of an earlier room does not close the new one
-  for the updater; the updater's open-room flag changes under the same lock. The room is closed
-  before the event is emitted, so whoever reads it already sees it closed.
+  counter rises on join and leave, before the earlier room is closed, and events of a room that is
+  no longer the current one are dropped: its `Ended` closes neither the new room for the updater nor
+  its screen, which is what happens when the host hands the room over
+  (`tests/app.rs::joining_another_room_is_not_the_end_of_the_first_one`). Only `Rumble` always
+  passes, because a room stops the motors as it closes
+  (`app::tests::more::an_earlier_room_only_stops_its_motors`). The updater's open-room flag changes
+  under the same lock. The room is closed before the event is emitted, so whoever reads it already
+  sees it closed.
 - `leave` leaves the room (the new version may download again); closing only the session leaves
-  the updater untouched. Room settings (microphone, muted start, game volume) apply on join
-  and live if already inside.
+  the updater untouched.
+- `join` carries whether the microphone starts muted (`muted`, required): the interface keeps that
+  state from one room to the next, so whoever muted is not heard after a handover or a rejoin. The
+  game volume is remembered here; it applies on join and live if already inside.
 - Entering, even when it fails for lack of an account, opens and closes the room for the updater;
   the updater's own open/close does not count as a room.
 
@@ -74,7 +81,7 @@ hot-plug events update them whether or not a room is open.
 
 | Item | What it does | Test |
 |---|---|---|
-| `App::new(store, device)` | The logic over a `SealedStore` and the device name: empty event queue (`EVENT_QUEUE` events), default `Devices`, unconfigured updater, game volume 100 %, start unmuted | `app::tests::calls_answer_ok_or_error_in_json` |
+| `App::new(store, device)` | The logic over a `SealedStore` and the device name: empty event queue (`EVENT_QUEUE` events), default `Devices`, unconfigured updater, game volume 100 % | `app::tests::calls_answer_ok_or_error_in_json` |
 | `NOT_SIGNED_IN` | `"not signed in to any server yet"`: the error of `resume` without a saved session | `app::tests::calls_answer_ok_or_error_in_json` |
 | `NOT_SIGNED_IN_CODE` | `"not_signed_in"`: the `code` that goes with `NOT_SIGNED_IN` | `app::tests::calls_answer_ok_or_error_in_json` |
 | `NOT_IN_ROOM` | `"you are not in a room"`: the error of `set_mic_muted`, `set_video_paused`, `send_chat` and every image operation without a guest | `app::tests::more::room_settings_are_kept_and_room_calls_need_a_room`, `app::tests::more::images_need_a_room` |
