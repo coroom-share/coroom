@@ -1,4 +1,4 @@
-use std::io::{self, ErrorKind, Write};
+use std::io::Write;
 
 use image::codecs::jpeg::JpegEncoder;
 use image::{ExtendedColorType, ImageEncoder};
@@ -7,6 +7,7 @@ use png::{BitDepth, ColorType, DeflateCompression, EncodingError, Filter};
 use super::limits::STILL_MAX_BYTES;
 use super::raster::Raster;
 use super::scale::SHARP;
+use super::sink::Sink;
 use super::{Format, Picture, PictureError, preview};
 
 const QUALITY: u8 = 88;
@@ -102,33 +103,8 @@ pub(super) enum Refused {
     Broken,
 }
 
-struct Sink {
-    bytes: Vec<u8>,
-    most: usize,
-    full: bool,
-}
-
-impl Write for Sink {
-    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
-        if self.bytes.len() + data.len() > self.most {
-            self.full = true;
-            return Err(ErrorKind::FileTooLarge.into());
-        }
-        self.bytes.extend_from_slice(data);
-        Ok(data.len())
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        Ok(())
-    }
-}
-
 pub(super) fn png(raster: &Raster<'_>, method: Method, most: usize) -> Result<Vec<u8>, Refused> {
-    let mut sink = Sink {
-        bytes: Vec::new(),
-        most,
-        full: false,
-    };
+    let mut sink = Sink::new(most);
     let mut rows = 0;
     let written = write_png(raster, method, &mut sink, &mut rows);
     if sink.full {

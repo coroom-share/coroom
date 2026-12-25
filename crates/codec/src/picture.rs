@@ -1,25 +1,33 @@
 use std::borrow::Cow;
 use std::fmt;
 
+mod animation;
+mod canvas;
 mod encode;
+mod frames;
 mod limits;
+mod player;
 mod preview;
 mod raster;
 mod received;
 mod scale;
+mod sink;
 mod source;
 #[cfg(test)]
 mod tests;
 
+pub use player::{Frame, Player};
 pub use preview::preview_rgba;
 pub use received::{decode, probe};
 
+use limits::SOURCE_MAX_BYTES;
 use raster::Raster;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
     Jpeg,
     Png,
+    Gif,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,7 +75,13 @@ impl fmt::Display for PictureError {
 impl std::error::Error for PictureError {}
 
 pub fn prepare(source: &[u8]) -> Result<Picture, PictureError> {
-    encode::still(source::read(source)?)
+    if source.len() > SOURCE_MAX_BYTES {
+        Err(PictureError::TooLarge)
+    } else if frames::is_gif(source) {
+        animation::prepare(source)
+    } else {
+        encode::still(source::read(source)?)
+    }
 }
 
 pub fn prepare_rgba(width: u32, height: u32, rgba: &[u8]) -> Result<Picture, PictureError> {

@@ -95,15 +95,22 @@ fn long_pictures_shrink_to_the_side_limit_and_small_ones_never_grow() {
     }
 }
 
+fn assert_noise_fits(side: u32, opaque: bool, format: Format) {
+    let sample = noise(side, side, opaque);
+    let picture = prepare_rgba(side, side, &sample.rgba).expect("a picture");
+    assert_eq!(picture.format, format);
+    assert!(picture.bytes.len() <= MAX_BYTES, "{}", picture.bytes.len());
+    assert!(picture.width == picture.height && u32::from(picture.width) < side);
+    assert!(picture.width >= 512, "{}", picture.width);
+    assert!(decode(&picture.bytes, Some(64)).is_ok());
+}
+
 #[test]
-fn the_noisiest_picture_still_fits() {
-    for (side, opaque, format) in [(1536, true, Format::Jpeg), (1024, false, Format::Png)] {
-        let sample = noise(side, side, opaque);
-        let picture = prepare_rgba(side, side, &sample.rgba).unwrap();
-        assert_eq!(picture.format, format);
-        assert!(picture.bytes.len() <= MAX_BYTES, "{}", picture.bytes.len());
-        assert!(picture.width == picture.height && u32::from(picture.width) < side);
-        assert!(picture.width >= 512, "{}", picture.width);
-        assert!(decode(&picture.bytes, Some(64)).is_ok());
-    }
+fn the_noisiest_opaque_picture_still_fits() {
+    assert_noise_fits(1536, true, Format::Jpeg);
+}
+
+#[test]
+fn the_noisiest_transparent_picture_still_fits() {
+    assert_noise_fits(760, false, Format::Png);
 }

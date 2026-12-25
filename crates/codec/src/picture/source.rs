@@ -4,16 +4,11 @@ use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageError, ImageFormat, ImageReader, Limits};
 
 use super::PictureError;
-use super::limits::{
-    MAX_SIDE, SOURCE_MAX_ALLOC, SOURCE_MAX_BYTES, SOURCE_MAX_SIDE, STILL_MAX_PIXELS,
-};
+use super::limits::{MAX_SIDE, SOURCE_MAX_ALLOC, SOURCE_MAX_SIDE, STILL_MAX_PIXELS};
 use super::raster::Raster;
 use super::scale::SHARP;
 
 pub(super) fn read(source: &[u8]) -> Result<Raster<'static>, PictureError> {
-    if source.len() > SOURCE_MAX_BYTES {
-        return Err(PictureError::TooLarge);
-    }
     let format = image::guess_format(source).map_err(|_| PictureError::Unsupported)?;
     if !matches!(
         format,

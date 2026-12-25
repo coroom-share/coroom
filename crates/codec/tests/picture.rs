@@ -1,9 +1,13 @@
 mod picture {
+    mod animations;
     mod files;
+    mod gifs;
     mod hostile;
     mod limits;
     mod metadata;
     mod orientation;
+    mod painter;
+    mod players;
     mod previews;
     mod samples;
     mod stills;

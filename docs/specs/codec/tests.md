@@ -92,8 +92,10 @@ whoever wants another build exports those variables, which take priority. This f
   come back identical, photos within a mean difference of 4, alpha only when used, clipboard pixels,
   thumbnails, time), `orientation` (the eight EXIF values, in JPEG and PNG, also on a scaled photo),
   `metadata` (only the needed chunks and segments come out), `limits` (headers that lie, wire limits,
-  noise that must shrink), `previews`, `hostile` (cut and damaged files). `samples` draws the pictures
-  and `files` writes and reads the containers.
+  noise that must shrink), `previews`, `animations` (rebuilt frame by frame identical, blocks dropped,
+  limits, files that lie or stop), `players` (disposal, delays, loops), `painter` (40 random
+  animations against a plain painter), `hostile` (cut and damaged files). `samples` draws the pictures, `gifs` the
+  animations, and `files` writes and reads the containers.
 
 ## Tests (behaviour they pin)
 

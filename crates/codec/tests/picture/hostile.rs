@@ -1,6 +1,10 @@
-use coroom_codec::picture::{Format, decode, prepare, preview_rgba, probe};
+use std::sync::Arc;
+
+use coroom_codec::picture::{Format, Player, decode, prepare, preview_rgba, probe};
+use gif::{DisposalMethod, Frame};
 
 use super::files::{exif, jpeg, jpeg_with, png, segment, webp};
+use super::gifs::{Animation, comment, frame};
 use super::samples::{hash, logo, photo};
 
 fn try_everything(bytes: &[u8]) {
@@ -18,6 +22,34 @@ fn try_everything(bytes: &[u8]) {
         assert!(pixels.height <= u32::from(height).min(20));
         assert_eq!(pixels.rgba.len() as u32, pixels.width * pixels.height * 4);
     }
+    if let Ok(mut player) = Player::open(Arc::new(bytes.to_vec()), None) {
+        let (_, width, height) = header.expect("a playable animation has a valid header");
+        for shown in (0..6).map_while(|_| player.next_frame().ok()) {
+            let size = (u32::from(width), u32::from(height));
+            assert_eq!((shown.pixels.width, shown.pixels.height), size);
+        }
+    }
+}
+
+fn animation() -> Vec<u8> {
+    let patch = Frame {
+        transparent: Some(1),
+        dispose: DisposalMethod::Previous,
+        interlaced: true,
+        palette: Some(vec![9; 12]),
+        ..frame(2, (3, 2), (9, 8), 4)
+    };
+    let frames = vec![
+        frame(1, (0, 0), (14, 11), 8),
+        patch,
+        frame(3, (1, 1), (5, 5), 8),
+    ];
+    let before = vec![comment(b"hello")];
+    Animation {
+        before,
+        ..Animation::new(14, 11, frames)
+    }
+    .bytes()
 }
 
 #[test]
@@ -28,6 +60,7 @@ fn damaged_files_never_panic() {
         png(&photo),
         jpeg_with(jpeg(&photo), &[segment(0xe1, &exif(6))]),
         webp(&photo),
+        animation(),
     ];
     for file in files {
         for cut in (0..file.len()).step_by(7) {

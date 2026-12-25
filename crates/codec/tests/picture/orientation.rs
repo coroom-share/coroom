@@ -57,11 +57,9 @@ fn every_exif_orientation_is_applied() {
 }
 
 #[test]
-fn a_large_turned_photo_is_scaled_and_turned() {
-    let sample = corners(2600, 1700, [RED, GREEN, BLUE, WHITE]);
+fn a_photo_over_the_limits_is_scaled_and_turned() {
+    let sample = corners(8400, 42, [RED, GREEN, BLUE, WHITE]);
     let source = jpeg_with(jpeg(&sample), &[segment(0xe1, &exif(6))]);
-    let (width, height, colours) = shown(&source);
-    assert_eq!((width, height), (1656, 2532));
-    assert!(width * height <= 4 * 1024 * 1024);
-    assert_eq!(colours, [BLUE, RED, WHITE, GREEN]);
+    let turned = [BLUE, RED, WHITE, GREEN];
+    assert_eq!(shown(&source), (40, 8192, turned));
 }

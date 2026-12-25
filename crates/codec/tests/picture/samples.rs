@@ -50,10 +50,20 @@ pub fn photo(width: u32, height: u32) -> Sample {
 }
 
 pub fn noise(width: u32, height: u32, opaque: bool) -> Sample {
-    sample(width, height, |x, y| {
-        let [r, g, b, a] = hash(x, y).to_le_bytes();
-        [r, g, b, if opaque { 255 } else { a }]
-    })
+    let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+    let mut rgba = Vec::new();
+    while rgba.len() < (width * height * 4) as usize {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        let solid = if opaque { 0xff00_0000_ff00_0000 } else { 0 };
+        rgba.extend((state | solid).to_le_bytes());
+    }
+    Sample {
+        width,
+        height,
+        rgba,
+    }
 }
 
 pub fn logo(side: u32) -> Sample {
