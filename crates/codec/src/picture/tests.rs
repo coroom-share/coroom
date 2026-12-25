@@ -7,6 +7,7 @@ use super::encode::{FILTERED, PLAIN, Refused, png};
 use super::limits::{MAX_SIDE, STILL_MAX_PIXELS};
 use super::raster::{Raster, fit};
 use super::scale::{BLURRED, SHARP, SOFT, resize};
+use super::sink::WhenFull;
 
 fn raster(
     width: u32,
@@ -41,6 +42,9 @@ fn the_size_keeps_the_shape_inside_both_limits() {
     assert_eq!(limited(4032, 3024), (2364, 1773));
     assert_eq!(limited(12_000, 100), (8192, 68));
     assert_eq!(limited(12_000, 1), (8192, 1));
+    assert_eq!(limited(12_000, 17), (8192, 12));
+    assert_eq!(fit(1000, 999, u32::MAX, 16), (16, 16));
+    assert_eq!(fit(1000, 120, u32::MAX, 16), (16, 2));
     for width in (1..12_000).step_by(397) {
         for height in (1..12_000).step_by(211) {
             let (w, h) = limited(width, height);
@@ -110,16 +114,21 @@ fn clear_pixels_do_not_bleed_into_their_neighbours() {
 fn a_png_is_whole_or_refused_at_every_limit() {
     for (method, alpha) in [(PLAIN, false), (FILTERED, true)] {
         let source = raster(40, 30, alpha, texture);
-        let Ok(whole) = png(&source, method, usize::MAX) else {
+        let Ok(whole) = png(&source, method, usize::MAX, WhenFull::Stop) else {
             panic!("a PNG without a limit");
         };
         for most in 0..whole.len() + 3 {
-            match png(&source, method, most) {
-                Ok(bytes) => assert!(most >= whole.len() && bytes == whole),
-                Err(Refused::Full(share)) => {
-                    assert!(most < whole.len() && (0.0..=1.0).contains(&share));
+            for full in [WhenFull::Stop, WhenFull::Count] {
+                match png(&source, method, most, full) {
+                    Ok(bytes) => assert!(most >= whole.len() && bytes == whole),
+                    Err(Refused::Full(share)) => {
+                        assert!(most < whole.len());
+                        let real = most as f64 / whole.len() as f64;
+                        assert!(share >= real - 1e-9 && share <= 1.0);
+                        assert!(full == WhenFull::Stop || share <= real + 1e-9);
+                    }
+                    Err(Refused::Broken) => panic!("limit {most} of {}", whole.len()),
                 }
-                Err(Refused::Broken) => panic!("limit {most} of {}", whole.len()),
             }
         }
     }

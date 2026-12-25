@@ -1,10 +1,12 @@
 use std::borrow::Cow;
 
-use gif::{AnyExtension, Encoder, Extension, Frame, Repeat};
+use gif::{AnyExtension, Encoder, EncodingError, Extension, Frame, Repeat};
 
 use super::samples::hash;
 
 pub type Block = (u8, Vec<Vec<u8>>);
+
+type Written = Result<(), EncodingError>;
 
 #[derive(Clone)]
 pub struct Animation {
@@ -40,6 +42,19 @@ pub fn frame(
     }
 }
 
+pub fn literal(at: (u16, u16), (width, height): (u16, u16)) -> Frame<'static> {
+    let mut codes = vec![7];
+    for part in vec![5; usize::from(width) * usize::from(height)].chunks(126) {
+        codes.push(0x80);
+        codes.extend(part);
+    }
+    codes.push(0x81);
+    Frame {
+        buffer: codes.into(),
+        ..frame(0, at, (width, height), 1)
+    }
+}
+
 pub fn application(name: &[u8; 11], body: &[u8]) -> Block {
     let blocks = body.chunks(255).map(<[u8]>::to_vec);
     let blocks = std::iter::once(name.to_vec()).chain(blocks);
@@ -63,6 +78,14 @@ impl Animation {
     }
 
     pub fn bytes(&self) -> Vec<u8> {
+        self.written(|encoder, frame| encoder.write_frame(frame))
+    }
+
+    pub fn packed(&self) -> Vec<u8> {
+        self.written(|encoder, frame| encoder.write_lzw_pre_encoded_frame(frame))
+    }
+
+    fn written(&self, write: impl Fn(&mut Encoder<Vec<u8>>, &Frame<'_>) -> Written) -> Vec<u8> {
         let mut encoder =
             Encoder::new(Vec::new(), self.width, self.height, &self.palette).expect("a header");
         for (kind, blocks) in &self.before {
@@ -77,7 +100,7 @@ impl Animation {
             if frame.interlaced {
                 frame.buffer = Cow::Owned(interlaced(&frame));
             }
-            encoder.write_frame(&frame).expect("a frame");
+            write(&mut encoder, &frame).expect("a frame");
         }
         encoder.into_inner().expect("a trailer")
     }

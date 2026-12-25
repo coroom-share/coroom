@@ -1,11 +1,9 @@
 use coroom_codec::picture::{Format, prepare};
 
 use super::files::{
-    chunk, chunk_names, exif, jpeg, jpeg_with, markers, png, png_with, segment, tiff, webp,
+    SECRET, chunk, chunk_names, exif, jpeg, jpeg_with, markers, png, png_with, segment, tiff, webp,
 };
 use super::samples::{Sample, interface, logo, photo};
-
-const SECRET: &[u8] = b"49.2827 -123.1207 owner@example.com";
 
 fn tagged_png(sample: &Sample) -> Vec<u8> {
     let text = [&b"Comment\0"[..], SECRET].concat();

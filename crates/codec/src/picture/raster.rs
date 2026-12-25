@@ -14,14 +14,29 @@ pub(super) struct Raster<'a> {
     pub(super) data: Cow<'a, [u8]>,
 }
 
+const GREY: u32 = 128;
+
+const UNSEEN: u8 = 3;
+
 pub(super) fn fit(width: u32, height: u32, pixels: u32, side: u32) -> (u32, u32) {
     let (w, h) = (f64::from(width), f64::from(height));
     let scale = (f64::from(pixels) / (w * h))
         .sqrt()
         .min(f64::from(side) / w.max(h))
         .min(1.0);
-    let scaled = |length: f64| ((length * scale + 1e-6) as u32).max(1);
-    (scaled(w), scaled(h))
+    let sized = |round: fn(f64) -> f64| {
+        let [width, height] = [w, h].map(|length| (round(length * scale) as u32).max(1));
+        (width, height)
+    };
+    match sized(f64::round) {
+        (width, height) if width.saturating_mul(height) <= pixels => (width, height),
+        _ => sized(f64::floor),
+    }
+}
+
+pub(super) fn flatten(&[r, g, b, alpha]: &[u8; 4]) -> [u8; 3] {
+    let (alpha, rest) = (u32::from(alpha), u32::from(u8::MAX - alpha));
+    [r, g, b].map(|value| ((u32::from(value) * alpha + GREY * rest + 127) / 255) as u8)
 }
 
 impl Raster<'_> {
@@ -43,6 +58,16 @@ impl Raster<'_> {
         }
     }
 
+    pub(super) fn flattened(&self) -> Raster<'static> {
+        let (pixels, _) = self.data.as_chunks::<4>();
+        Raster {
+            width: self.width,
+            height: self.height,
+            alpha: false,
+            data: pixels.iter().flat_map(flatten).collect(),
+        }
+    }
+
     pub(super) fn tidy(self) -> Raster<'static> {
         let mut data = self.data.into_owned();
         let mut alpha = self.alpha;
@@ -50,7 +75,7 @@ impl Raster<'_> {
             let (pixels, _) = data.as_chunks_mut::<4>();
             alpha = pixels.iter().any(|pixel| pixel[3] != u8::MAX);
             if alpha {
-                for pixel in pixels.iter_mut().filter(|pixel| pixel[3] == 0) {
+                for pixel in pixels.iter_mut().filter(|pixel| pixel[3] <= UNSEEN) {
                     *pixel = [0; 4];
                 }
             } else {

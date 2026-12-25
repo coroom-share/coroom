@@ -128,6 +128,27 @@ fn the_first_frame_is_the_still_of_an_animation() {
 }
 
 #[test]
+fn an_error_is_final_and_leaves_no_time_to_spin() {
+    let frames = (0..3).map(|seed| frame(seed, (0, 0), (8, 8), 4)).collect();
+    let mut bytes = Animation::new(8, 8, frames).bytes();
+    let blocks: Vec<usize> = (0..bytes.len() - 9)
+        .filter(|&at| bytes[at..at + 9] == [0x2c, 0, 0, 0, 0, 8, 0, 8, 0])
+        .collect();
+    bytes[blocks[1] + 12] = 0xff;
+    let mut player = Player::open(Arc::new(bytes), None).unwrap();
+    assert!(player.next_frame().is_ok());
+    for _ in 0..5 {
+        assert_eq!(player.next_frame(), Err(PictureError::Corrupt));
+    }
+}
+
+#[test]
+fn a_player_can_move_to_a_worker_thread() {
+    fn assert_send<T: Send + std::fmt::Debug>() {}
+    assert_send::<Player>();
+}
+
+#[test]
 fn a_received_animation_must_be_whole_and_inside_its_canvas() {
     let good = Animation::new(
         8,

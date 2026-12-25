@@ -7,6 +7,8 @@ use super::samples::Sample;
 
 const SIGNATURE: usize = 8;
 
+pub const SECRET: &[u8] = b"latitude 0.0000 longitude 0.0000 admin@example.com";
+
 pub fn png(sample: &Sample) -> Vec<u8> {
     let mut out = Vec::new();
     PngEncoder::new(&mut out)
@@ -34,11 +36,15 @@ pub fn jpeg(sample: &Sample) -> Vec<u8> {
 }
 
 pub fn webp(sample: &Sample) -> Vec<u8> {
+    webp_with(sample, b"profile".to_vec(), 1)
+}
+
+pub fn webp_with(sample: &Sample, profile: Vec<u8>, orientation: u16) -> Vec<u8> {
     let mut out = Vec::new();
     let mut encoder = WebPEncoder::new_lossless(&mut out);
     encoder
-        .set_icc_profile(b"profile".to_vec())
-        .and_then(|()| encoder.set_exif_metadata(tiff(1)))
+        .set_icc_profile(profile)
+        .and_then(|()| encoder.set_exif_metadata(tiff(orientation)))
         .expect("metadata");
     encoder
         .write_image(
@@ -95,6 +101,15 @@ pub fn segment(marker: u8, body: &[u8]) -> Vec<u8> {
 pub fn jpeg_with(mut file: Vec<u8>, segments: &[Vec<u8>]) -> Vec<u8> {
     file.splice(2..2, segments.concat());
     file
+}
+
+pub fn reframed(mut jpeg: Vec<u8>, marker: u8, (width, height): (u16, u16)) -> Vec<u8> {
+    let frame = jpeg.windows(2).position(|pair| pair == [0xff, 0xc0]);
+    let frame = frame.expect("a frame header");
+    jpeg[frame + 1] = marker;
+    jpeg[frame + 5..frame + 7].copy_from_slice(&height.to_be_bytes());
+    jpeg[frame + 7..frame + 9].copy_from_slice(&width.to_be_bytes());
+    jpeg
 }
 
 pub fn chunk_names(png: &[u8]) -> Vec<String> {

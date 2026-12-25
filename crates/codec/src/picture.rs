@@ -7,8 +7,10 @@ mod colour;
 mod encode;
 mod frames;
 mod limits;
+mod lzw;
 mod player;
 mod preview;
+mod probe;
 mod raster;
 mod received;
 mod scale;
@@ -20,7 +22,8 @@ mod tests;
 pub use limits::SOURCE_MAX_BYTES;
 pub use player::{Frame, Player};
 pub use preview::preview_rgba;
-pub use received::{decode, probe};
+pub use probe::probe;
+pub use received::decode;
 
 use raster::Raster;
 

@@ -1,11 +1,12 @@
-use coroom_codec::picture::{Format, PictureError, decode, is_animation, prepare, probe};
+use coroom_codec::picture::{
+    Format, PictureError, decode, is_animation, prepare, prepare_rgba, probe,
+};
 use gif::{DisposalMethod, Frame, Repeat};
 
+use super::files::SECRET;
 use super::gifs::{Animation, application, comment, frame, frames, palette};
 
-const SECRET: &[u8] = b"49.2827 -123.1207 owner@example.com";
-
-fn varied() -> Animation {
+pub fn varied() -> Animation {
     let still = frame(1, (0, 0), (40, 30), 16);
     let patch = Frame {
         palette: Some(palette(9, 4)),
@@ -54,6 +55,10 @@ fn a_rebuilt_animation_is_identical_frame_by_frame() {
         assert_eq!(before.0, after.0);
         assert_same(&before.1, &after.1);
         assert!(after.1.iter().all(|frame| !frame.needs_user_input));
+        assert!(picture.bytes.len() <= source.len());
+        let first = decode(&picture.bytes, None).unwrap();
+        let still = prepare_rgba(40, 30, &first.rgba).unwrap();
+        assert_eq!(picture.preview, still.preview);
     }
 }
 
@@ -142,12 +147,53 @@ fn a_frame_outside_the_canvas_only_keeps_its_time() {
 }
 
 #[test]
+fn an_empty_frame_only_keeps_its_time() {
+    let whole = || frame(1, (0, 0), (8, 8), 4);
+    for (at, size) in [(0, (0, 0)), (1, (0, 5)), (2, (5, 0))] {
+        let mut shown = vec![whole(), whole(), whole()];
+        shown[at] = frame(2, (1, 1), size, 4);
+        let picture = prepare(&Animation::new(8, 8, shown).bytes()).unwrap();
+        assert_eq!((picture.width, picture.height), (8, 8));
+        let (_, after) = frames(&picture.bytes);
+        assert_eq!(after.len(), 3);
+        assert_eq!((after[at].width, after[at].height), (1, 1));
+        assert_eq!(after[at].transparent, Some(after[at].buffer[0]));
+    }
+}
+
+#[test]
+fn small_interlaced_frames_are_read_whole() {
+    for seed in 0..300 {
+        let size = (1 + (seed % 23) as u16, 1 + (seed % 29) as u16);
+        let shown = [seed, seed + 1].map(|seed| Frame {
+            interlaced: true,
+            ..frame(seed, (0, 0), size, 4)
+        });
+        let straight = shown.clone().map(|frame| Frame {
+            interlaced: false,
+            ..frame
+        });
+        let [woven, straight] = [shown, straight].map(|frames| {
+            let source = Animation::new(size.0, size.1, frames.to_vec()).bytes();
+            let picture = prepare(&source).unwrap_or_else(|error| panic!("{size:?}: {error}"));
+            decode(&picture.bytes, None).unwrap()
+        });
+        assert_eq!(woven, straight);
+    }
+}
+
+#[test]
 fn animations_over_a_limit_are_refused() {
     let dot = || frame(1, (0, 0), (1, 1), 4);
     let many = |count| Animation::new(1, 1, (0..count).map(|_| dot()).collect()).bytes();
     assert!(prepare(&many(2000)).is_ok());
     assert_eq!(prepare(&many(2001)), Err(PictureError::TooLarge));
-    for (width, height, allowed) in [(2048, 1024, true), (2049, 1024, false), (8193, 1, false)] {
+    for (width, height, allowed) in [
+        (2048, 1024, true),
+        (2049, 1024, false),
+        (8192, 1, true),
+        (8193, 1, false),
+    ] {
         let source = Animation::new(width, height, vec![dot(), dot()]).bytes();
         let expected = if allowed {
             Ok(Format::Gif)
@@ -158,38 +204,4 @@ fn animations_over_a_limit_are_refused() {
         let expected = expected.map(|format| (format, width, height));
         assert_eq!(probe(&source), expected);
     }
-    let noisy = |seed| Frame {
-        buffer: (0..2_000_000)
-            .map(|at| super::samples::hash(at, seed) as u8)
-            .collect(),
-        ..frame(0, (0, 0), (2000, 1000), 1)
-    };
-    let heavy = Animation {
-        palette: palette(1, 256),
-        ..Animation::new(2000, 1000, (0..5).map(noisy).collect())
-    };
-    assert_eq!(prepare(&heavy.bytes()), Err(PictureError::TooLarge));
-}
-
-#[test]
-fn a_gif_that_lies_or_never_ends_is_refused() {
-    let source = varied().bytes();
-    let whole = frames(&source).1.len();
-    for cut in 0..source.len() {
-        match prepare(&source[..cut]) {
-            Ok(picture) if picture.format == Format::Gif => {
-                let kept = frames(&picture.bytes).1.len();
-                assert!((2..=whole).contains(&kept), "{kept} frames of {cut} bytes");
-            }
-            Ok(picture) => assert_ne!(picture.format, Format::Gif),
-            Err(error) => assert_ne!(error, PictureError::Encode),
-        }
-    }
-    let mut lying = Animation::new(4, 4, vec![frame(1, (0, 0), (4, 4), 4); 2]).bytes();
-    let block = lying.iter().rposition(|&byte| byte == 0x2c).unwrap();
-    lying[block + 5] = 200;
-    assert_eq!(prepare(&lying), Err(PictureError::Corrupt));
-    assert_eq!(prepare(b"GIF89a"), Err(PictureError::Corrupt));
-    let empty = Animation::new(4, 4, Vec::new()).bytes();
-    assert_eq!(prepare(&empty), Err(PictureError::Corrupt));
 }

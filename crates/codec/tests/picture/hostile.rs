@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use coroom_codec::picture::{Format, Player, decode, prepare, preview_rgba, probe};
+use coroom_codec::picture::{Format, PictureError, Player, decode, prepare, preview_rgba, probe};
 use gif::{DisposalMethod, Frame};
 
-use super::files::{exif, jpeg, jpeg_with, png, segment, webp};
+use super::files::{chunk, exif, jpeg, jpeg_with, png, png_with, reframed, segment, webp};
 use super::gifs::{Animation, comment, frame};
 use super::odd_jpegs::OddJpegs;
 use super::samples::{hash, logo, photo};
@@ -25,7 +25,7 @@ fn try_everything(bytes: &[u8]) {
     }
     if let Ok(mut player) = Player::open(Arc::new(bytes.to_vec()), None) {
         let (_, width, height) = header.expect("a playable animation has a valid header");
-        for shown in (0..6).map_while(|_| player.next_frame().ok()) {
+        for shown in (0..6).filter_map(|_| player.next_frame().ok()) {
             let size = (u32::from(width), u32::from(height));
             assert_eq!((shown.pixels.width, shown.pixels.height), size);
         }
@@ -40,15 +40,12 @@ fn animation() -> Vec<u8> {
         palette: Some(vec![9; 12]),
         ..frame(2, (3, 2), (9, 8), 4)
     };
-    let frames = vec![
-        frame(1, (0, 0), (14, 11), 8),
-        patch,
-        frame(3, (1, 1), (5, 5), 8),
-    ];
+    let first = frame(1, (0, 0), (14, 11), 8);
+    let last = frame(3, (1, 1), (5, 5), 8);
     let before = vec![comment(b"hello")];
     Animation {
         before,
-        ..Animation::new(14, 11, frames)
+        ..Animation::new(14, 11, vec![first, patch, last])
     }
     .bytes()
 }
@@ -59,6 +56,7 @@ fn damaged_files_never_panic() {
     let files = [
         png(&logo(12)),
         png(&photo),
+        jpeg(&photo),
         jpeg_with(jpeg(&photo), &[segment(0xe1, &exif(6))]),
         webp(&photo),
         animation(),
@@ -87,32 +85,72 @@ fn oddly_built_jpegs_never_panic() {
 }
 
 #[test]
-fn a_short_photo_with_a_large_header_stays_cheap() {
-    let mut file = jpeg(&photo(16, 16));
-    let frame = file
-        .windows(2)
-        .position(|pair| pair == [0xff, 0xc0])
-        .unwrap();
-    file[frame + 5..frame + 9].copy_from_slice(&[8, 0, 8, 0]);
-    assert_eq!(probe(&file), Ok((Format::Jpeg, 2048, 2048)));
-    if let Ok(pixels) = decode(&file, None) {
-        assert_eq!(pixels.rgba.len(), 2048 * 2048 * 4);
+fn a_received_png_holds_nothing_but_its_pixels() {
+    let file = png(&photo(16, 16));
+    assert!(decode(&file, None).is_ok());
+    let extra = [
+        b"tEXt", b"iTXt", b"iCCP", b"eXIf", b"acTL", b"PLTE", b"prVt",
+    ];
+    for name in extra {
+        let tagged = png_with(file.clone(), &[chunk(name, b"a\0b")]);
+        assert_eq!(probe(&tagged), Err(PictureError::Unsupported));
     }
+    let trailing = [&file[..], b"more"].concat();
+    assert!(probe(&trailing).is_err());
+    assert!((0..file.len()).all(|cut| probe(&file[..cut]).is_err()));
 }
 
 #[test]
-fn two_frame_headers_do_not_fool_the_limits() {
+fn a_received_jpeg_is_one_plain_scan_and_nothing_else() {
     let file = jpeg(&photo(16, 16));
-    let frame = file
-        .windows(2)
-        .position(|pair| pair == [0xff, 0xc0])
-        .unwrap();
-    let mut second = file[frame..frame + 19].to_vec();
-    second[5..9].copy_from_slice(&[0xff, 0xff, 0xff, 0xff]);
-    let mut doubled = file.clone();
-    doubled.splice(frame + 19..frame + 19, second);
-    assert_eq!(probe(&doubled), Ok((Format::Jpeg, 16, 16)));
-    if let Ok(pixels) = decode(&doubled, None) {
-        assert_eq!((pixels.width, pixels.height), (16, 16));
+    assert_eq!(probe(&file), Ok((Format::Jpeg, 16, 16)));
+    assert!(decode(&file, None).is_ok());
+    for marker in [0xe1, 0xe2, 0xed, 0xee, 0xfe, 0xdd] {
+        let tagged = jpeg_with(file.clone(), &[segment(marker, &[0, 3])]);
+        assert_eq!(probe(&tagged), Err(PictureError::Unsupported));
     }
+    for frame in [0xc1, 0xc2, 0xc3, 0xc9, 0xca] {
+        let other = reframed(file.clone(), frame, (16, 16));
+        assert_eq!(probe(&other), Err(PictureError::Unsupported));
+    }
+    let find = |marker| file.windows(2).position(|pair| pair == [0xff, marker]);
+    let (frame, tables, scan) = (find(0xc0), find(0xdb), find(0xda));
+    let (frame, tables, scan) = (frame.unwrap(), tables.unwrap(), scan.unwrap());
+    let changed = |at: usize, value| {
+        let mut changed = file.clone();
+        changed[at] = value;
+        probe(&changed)
+    };
+    assert_eq!(changed(frame + 11, 0x22), Err(PictureError::Unsupported));
+    assert_eq!(changed(tables + 4, 0x10), Err(PictureError::Unsupported));
+    assert_eq!(changed(scan + 4, 1), Err(PictureError::Unsupported));
+    let body = &file[..file.len() - 2];
+    let second = [body, &file[scan..]].concat();
+    let marked = [body, &[0xff, 0xd0], &file[file.len() - 2..]].concat();
+    let trailing = [&file[..], b"more"].concat();
+    let doubled = [&file[..frame + 19], &file[frame..]].concat();
+    let long = jpeg_with(file.clone(), &[segment(0xe0, &[0; 1000])]);
+    for changed in [second, marked, trailing, doubled, long] {
+        assert!(probe(&changed).is_err());
+    }
+    assert!((0..file.len()).all(|cut| probe(&file[..cut]).is_err()));
+}
+
+#[test]
+fn a_short_photo_with_a_large_header_opens_without_its_missing_rows() {
+    let file = reframed(jpeg(&photo(16, 16)), 0xc0, (2048, 2048));
+    assert_eq!(probe(&file), Ok((Format::Jpeg, 2048, 2048)));
+    let pixels = decode(&file, Some(64)).unwrap();
+    assert_eq!((pixels.width, pixels.height), (64, 64));
+}
+
+#[test]
+fn a_cut_photo_is_prepared_as_far_as_it_goes() {
+    let sample = photo(64, 64);
+    let file = jpeg(&sample);
+    let picture = prepare(&file[..file.len() / 2]).unwrap();
+    let pixels = decode(&picture.bytes, None).unwrap();
+    let error =
+        super::samples::difference(&pixels.rgba[..64 * 4 * 16], &sample.rgba[..64 * 4 * 16]);
+    assert!(error < 8.0, "mean difference {error}");
 }

@@ -1,5 +1,6 @@
 mod picture {
     mod animations;
+    mod broken_gifs;
     mod colours;
     mod files;
     mod gifs;

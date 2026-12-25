@@ -89,18 +89,25 @@ whoever wants another build exports those variables, which take priority. This f
   those).
 
 - `tests/picture.rs` (+ `tests/picture/*.rs`): chat pictures through the public API. `stills` (captures
-  come back identical, photos within a mean difference of 4, alpha only when used, clipboard pixels,
-  thumbnails, time), `orientation` (the eight EXIF values, in JPEG and PNG, also on a scaled photo),
-  `metadata` (only the needed chunks and segments come out), `colours` (Display P3 against the matrix,
-  sRGB untouched, alpha kept), `limits` (headers that lie, wire limits,
-  noise that must shrink), `previews`, `animations` (rebuilt frame by frame identical, blocks dropped,
-  limits, files that lie or stop), `players` (disposal, delays, loops), `painter` (40 random
-  animations against a plain painter), `hostile` (cut and damaged files), `odd_jpegs` (a generator of JPEG
-  files with odd sampling, scans and restart intervals). `samples` draws the pictures, `gifs` the
-  animations, and `files` writes and reads the containers.
+  come back identical, photos within a mean difference of 2.91, when a PNG wins, alpha only when used and
+  without hidden colour, cut-outs, clipboard pixels, thumbnails, time), `orientation` (the
+  eight EXIF values in JPEG, PNG and WebP, also on a scaled photo), `metadata` (only the needed chunks and
+  segments come out), `colours` (Display P3 against the matrix, grey profiles, sRGB untouched, alpha
+  kept), `limits` (headers that lie, memory, wire limits to the byte, noise that must shrink), `previews`,
+  `animations` (rebuilt frame by frame identical, blocks dropped, empty and outside frames, small
+  interlaced ones, limits), `broken_gifs` (cut at every byte, frames that lie), `players` (disposal,
+  delays, loops, final errors), `painter` (40 random animations against a plain painter), `hostile` (cut
+  and damaged files, what a received file may hold), `odd_jpegs` (a generator of JPEG files with odd
+  sampling, scans and restart intervals). `samples` draws the pictures, `gifs` the animations, and `files`
+  writes and reads the containers.
 
 ## Tests (behaviour they pin)
 
+- picture: the size keeps the shape inside both limits; scaling equals the `image` crate within a level,
+  keeps flat colours flat and never lets clear pixels bleed; a PNG is whole or refused at every limit, and
+  the share it reports is exact when it counts to the end.
+- picture::lzw: codes give back their pixels at every colour depth; cut codes hold the same pixels and
+  nothing after them; a full table is read on; wrong codes are refused.
 - scale: a solid colour halved and converted to NV12 gives the same Y, U, V (±2) as the crate's own
   BT.709 limited-range conversion and leaves no borrowed pointers; a horizontal gradient is reduced
   by averaging with "area" (I420 → I420), and the context reconfigures only when the output size

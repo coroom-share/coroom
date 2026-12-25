@@ -133,7 +133,7 @@ Every target must never panic on any input; the properties below are asserted on
   arbitrary bytes: H.264 and HEVC (Annex B) and AV1 (OBU). The ranges cover the packet in order
   and without gaps.
 - `codec_picture`: chat pictures (`codec::picture`) with arbitrary files. What `decode` or `Player`
-  opens has a header `probe` accepts and never more pixels than it says (up to 8 frames per run).
+  opens is a file `probe` accepts and never has more pixels than it says (up to 8 frames per run).
   What `prepare` accepts is a file that `probe`, `decode` and, for an animation, `Player` open with the
   size it reports, with a preview of at most 16 pixels a side. `prepare` runs only on files of up to
   16 KiB that claim at most 1024 pixels a side: it trusts the user's own files with much more. The same
@@ -149,9 +149,9 @@ Every target must never panic on any input; the properties below are asserted on
 The ignored test `fuzz_seeds` rewrites `fuzz/seeds/` from the real types: authentic SFrame
 packets, MLS commit/Welcome/KeyPackage, sealed input, FEC datagrams, signaling and relay sessions,
 API requests, PNG avatars (`png.rs` builds uncompressed PNGs, including one whose header claims
-60 000 × 60 000) and chat pictures (`picture.rs`: PNG, JPEG, WebP, and GIFs with literal LZW codes,
-every disposal, interlacing and a cut end; none carries metadata, which `metadata` and `orientation`
-in the tests of `coroom-codec` cover). None of them depends on a compressor, whose output changes with
-the features of a build. The seed file names are part of the committed data: rename a seed in the
-generator and in `fuzz/seeds/` together, so a regeneration replaces the committed files instead of
-adding new ones.
+60 000 × 60 000) and chat pictures (`picture.rs`: PNG, JPEG as `prepare` writes it, JPEG in several
+scans and progressive JPEG, WebP, and GIFs with literal LZW codes, every disposal, interlacing and a
+cut end; none carries metadata, which `metadata` and `orientation` in the tests of `coroom-codec`
+cover). None of them depends on a deflate compressor, whose output changes with the features of a
+build. The seed file names are part of the committed data: rename a seed in the generator and in
+`fuzz/seeds/` together, so a regeneration replaces the committed files instead of adding new ones.

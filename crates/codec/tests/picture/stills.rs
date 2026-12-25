@@ -1,7 +1,7 @@
 use coroom_codec::picture::{Format, PictureError, decode, prepare, prepare_rgba, probe};
 
 use super::files::{jpeg, png, webp};
-use super::samples::{difference, flat, gradient, interface, logo, photo};
+use super::samples::{collage, difference, flat, gradient, interface, logo, noise, photo};
 
 #[test]
 fn captures_and_drawings_stay_identical_in_png() {
@@ -37,7 +37,15 @@ fn photos_go_out_as_jpeg_close_to_the_source() {
         assert_eq!(picture.format, Format::Jpeg);
         let pixels = decode(&picture.bytes, None).unwrap();
         let error = difference(&pixels.rgba, &sample.rgba);
-        assert!(error < 4.0, "mean difference {error}");
+        assert!(error < 2.91, "mean difference {error}");
+    }
+}
+
+#[test]
+fn a_png_wins_only_while_it_costs_little_more_than_the_jpeg() {
+    for (grain, format) in [(200, Format::Png), (320, Format::Jpeg)] {
+        let sample = collage(480, 270, grain);
+        assert_eq!(prepare(&png(&sample)).unwrap().format, format, "{grain}");
     }
 }
 
@@ -69,7 +77,7 @@ fn transparency_survives_only_when_a_pixel_uses_it() {
     let (kept, _) = pixels.rgba.as_chunks::<4>();
     let (source, _) = see_through.rgba.as_chunks::<4>();
     for (kept, source) in kept.iter().zip(source) {
-        let expected = if source[3] == 0 { &[0; 4] } else { source };
+        let expected = if source[3] <= 3 { &[0; 4] } else { source };
         assert_eq!(kept, expected);
     }
     let opaque = prepare(&png(&interface(120, 120))).unwrap();
@@ -82,14 +90,28 @@ fn transparency_survives_only_when_a_pixel_uses_it() {
 
 #[test]
 fn erased_pixels_do_not_keep_their_old_colour() {
-    let mut sample = flat(64, 64, [200, 30, 30, 255]);
-    let (pixels, _) = sample.rgba.as_chunks_mut::<4>();
-    for pixel in &mut pixels[..1024] {
-        pixel[3] = 0;
+    for left in 0..=3 {
+        let mut sample = interface(64, 64);
+        let (pixels, _) = sample.rgba.as_chunks_mut::<4>();
+        for pixel in &mut pixels[..1024] {
+            pixel[3] = left;
+        }
+        let picture = prepare_rgba(64, 64, &sample.rgba).unwrap();
+        let decoded = decode(&picture.bytes, None).unwrap();
+        assert!(decoded.rgba[..4096].iter().all(|&value| value == 0));
+        assert!(decoded.rgba[4096..] == sample.rgba[4096..]);
     }
-    let picture = prepare_rgba(64, 64, &sample.rgba).unwrap();
-    let decoded = decode(&picture.bytes, None).unwrap();
-    assert!(decoded.rgba[..4096].iter().all(|&value| value == 0));
+}
+
+#[test]
+fn a_cut_out_shrinks_the_same_wherever_its_detail_is() {
+    let detail = noise(700, 800, true).rgba;
+    let clear = vec![0; detail.len()];
+    let top = [&detail[..], &clear].concat();
+    let bottom = [&clear[..], &detail].concat();
+    let [top, bottom] = [top, bottom].map(|rgba| prepare_rgba(700, 1600, &rgba).unwrap());
+    assert_eq!((top.format, bottom.format), (Format::Png, Format::Png));
+    assert!(top.width > 590 && top.width.abs_diff(bottom.width) < 12);
 }
 
 #[test]
@@ -109,7 +131,7 @@ fn clipboard_pixels_with_a_wrong_size_are_refused() {
             Err(PictureError::Corrupt)
         );
     }
-    for (width, height) in [(u32::MAX, u32::MAX), (12_001, 1), (1, u32::MAX)] {
+    for (width, height) in [(u32::MAX, u32::MAX), (20_001, 1), (13_000, 12_000)] {
         assert_eq!(
             prepare_rgba(width, height, &rgba),
             Err(PictureError::TooLarge)

@@ -12,22 +12,16 @@ const PLACEHOLDER_MAX_SIDE: u32 = 1024;
 pub(super) fn of(raster: &Raster<'_>) -> Preview {
     let (width, height) = fit(raster.width, raster.height, u32::MAX, PREVIEW_MAX_SIDE);
     let small = resize(raster, width, height, SOFT);
-    let rgb = if small.alpha {
-        let (pixels, _) = small.data.as_chunks::<4>();
-        pixels.iter().flat_map(flatten).collect()
+    let small = if small.alpha {
+        small.flattened()
     } else {
-        small.data.into_owned()
+        small
     };
     Preview {
         width: width as u8,
         height: height as u8,
-        rgb,
+        rgb: small.data.into_owned(),
     }
-}
-
-fn flatten(&[r, g, b, alpha]: &[u8; 4]) -> [u8; 3] {
-    let (alpha, rest) = (u32::from(alpha), u32::from(u8::MAX - alpha));
-    [r, g, b].map(|value| ((u32::from(value) * alpha + u32::from(GREY) * rest + 127) / 255) as u8)
 }
 
 pub fn preview_rgba(preview: &Preview, side: u32) -> Pixels {

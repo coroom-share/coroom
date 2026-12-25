@@ -68,21 +68,48 @@ fn animation() -> Vec<u8> {
 }
 
 fn photo() -> Vec<u8> {
-    let mut grain = 1u32;
-    let mut noise = || {
-        grain = grain.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-        (grain >> 24) as u8 & 7
+    let pixel = |at: u32| {
+        let grain = at.wrapping_mul(0x9e37_79b1).rotate_left(11).to_le_bytes();
+        [
+            90 + grain[0] % 16,
+            60 + grain[1] % 16,
+            40 + grain[2] % 16,
+            255,
+        ]
     };
-    let rgba: Vec<u8> = (0..64 * 48u32)
-        .flat_map(|at| {
-            let (x, y) = ((at % 64) as u8, (at / 64) as u8);
-            let (red, green) = (40 + 2 * x + noise(), 60 + 2 * y + noise());
-            [red, green, 90 + x + y + noise(), 255]
-        })
-        .collect();
-    let picture = prepare_rgba(64, 48, &rgba).expect("a photo");
+    let rgba: Vec<u8> = (0..48 * 40).flat_map(pixel).collect();
+    let picture = prepare_rgba(48, 40, &rgba).expect("a photo");
     assert_eq!(picture.format, Format::Jpeg);
     picture.bytes
+}
+
+type Scan<'a> = (&'a [u8], [u8; 3]);
+
+fn segment(out: &mut Vec<u8>, marker: u8, body: &[u8]) {
+    out.extend([0xff, marker, 0, body.len() as u8 + 2]);
+    out.extend(body);
+}
+
+fn jpeg(frame: u8, scans: &[Scan<'_>]) -> Vec<u8> {
+    let mut out = vec![0xff, 0xd8];
+    segment(&mut out, 0xdb, &[&[0][..], &[1; 64]].concat());
+    for table in [0x00, 0x10] {
+        let counts = [0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        let codes = [&[table][..], &counts, &[0, 1, 2]].concat();
+        segment(&mut out, 0xc4, &codes);
+    }
+    segment(&mut out, 0xdd, &[0, 2]);
+    let size = [8, 0, 24, 0, 40, 3, 1, 0x22, 0, 2, 0x11, 0, 3, 0x12, 0];
+    segment(&mut out, frame, &size);
+    for (components, range) in scans {
+        let mut scan = vec![components.len() as u8];
+        scan.extend(components.iter().flat_map(|&component| [component, 0]));
+        scan.extend(range);
+        segment(&mut out, 0xda, &scan);
+        out.extend([0x11, 0x24, 0x40, 0xff, 0xd0, 0x09, 0x12, 0x00]);
+    }
+    out.extend([0xff, 0xd9]);
+    out
 }
 
 pub fn picture(seeds: &mut Seeds) {
@@ -100,11 +127,21 @@ pub fn picture(seeds: &mut Seeds) {
         local: false,
         interlaced: false,
     }];
+    let whole = [0, 63, 0];
+    let scans: [Scan<'_>; 3] = [(&[1], whole), (&[2, 3], whole), (&[1, 2, 3], whole)];
+    let refined: [Scan<'_>; 4] = [
+        (&[1, 2, 3], [0, 0, 1]),
+        (&[1], [1, 63, 2]),
+        (&[1], [1, 63, 0x21]),
+        (&[1, 2, 3], [0, 0, 0x10]),
+    ];
     let good = [
         ("png-rgb", png((12, 8), 2, &rows(3))),
         ("png-rgba", png((12, 8), 6, &rows(4))),
         ("png-gray", gray_png((16, 16), (16, 16))),
         ("jpeg", photo.clone()),
+        ("jpeg-scans", jpeg(0xc0, &scans)),
+        ("jpeg-progressive", jpeg(0xc2, &refined)),
         ("webp", WEBP.to_vec()),
         ("gif", animation.clone()),
         ("gif-single", gif([8, 6], b"", single)),

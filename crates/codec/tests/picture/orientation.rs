@@ -1,6 +1,6 @@
 use coroom_codec::picture::{decode, prepare};
 
-use super::files::{chunk, exif, jpeg, jpeg_with, png, png_with, segment, tiff};
+use super::files::{chunk, exif, jpeg, jpeg_with, png, png_with, segment, tiff, webp_with};
 use super::samples::{Sample, corners};
 
 const RED: [u8; 3] = [220, 30, 30];
@@ -46,7 +46,8 @@ fn every_exif_orientation_is_applied() {
     for (orientation, (width, height), colours) in cases {
         let photo = jpeg_with(jpeg(&sample), &[segment(0xe1, &exif(orientation))]);
         let capture = png_with(png(&sample), &[chunk(b"eXIf", &tiff(orientation))]);
-        for source in [photo, capture] {
+        let still = webp_with(&sample, b"profile".to_vec(), orientation);
+        for source in [photo, capture, still] {
             assert_eq!(
                 shown(&source),
                 (width, height, colours),
@@ -61,5 +62,5 @@ fn a_photo_over_the_limits_is_scaled_and_turned() {
     let sample = corners(8400, 42, [RED, GREEN, BLUE, WHITE]);
     let source = jpeg_with(jpeg(&sample), &[segment(0xe1, &exif(6))]);
     let turned = [BLUE, RED, WHITE, GREEN];
-    assert_eq!(shown(&source), (40, 8192, turned));
+    assert_eq!(shown(&source), (41, 8192, turned));
 }

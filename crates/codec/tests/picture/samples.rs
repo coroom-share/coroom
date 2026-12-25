@@ -56,6 +56,23 @@ pub fn photo(width: u32, height: u32) -> Sample {
     })
 }
 
+pub fn collage(width: u32, height: u32, grain: u32) -> Sample {
+    sample(width, height, |x, y| {
+        let [dot, r, g, b] = hash(x, y).to_le_bytes();
+        if x < grain {
+            let wave = (x as f32 / 37.0).sin() * 50.0 + 128.0;
+            [r, g, b].map(|value| (wave + f32::from(value % 17)) as u8)
+        } else {
+            [dot & 1, dot >> 1 & 1, dot >> 2 & 1].map(|bit| bit * 255)
+        }
+        .into_iter()
+        .chain([255])
+        .collect::<Vec<u8>>()
+        .try_into()
+        .unwrap_or_default()
+    })
+}
+
 pub fn noise(width: u32, height: u32, opaque: bool) -> Sample {
     let mut state = 0x9e37_79b9_7f4a_7c15_u64;
     let mut rgba = Vec::new();

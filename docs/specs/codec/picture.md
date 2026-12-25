@@ -4,8 +4,8 @@
 
 Pictures for the chat, still and animated: turns whatever the user picked, dropped or pasted into a
 small file without metadata, and opens what other people send without trusting it. Pure CPU, no
-FFmpeg, and it builds without the default features of the crate. Every call is heavy enough to run off
-the UI thread.
+FFmpeg, and it builds without the default features of the crate. Every call but `preview_rgba` is heavy
+enough to run off the UI thread; `Player` is `Send`.
 
 | Item | Description |
 |---|---|
@@ -18,11 +18,12 @@ the UI thread.
 | `SOURCE_MAX_BYTES` | The largest source `prepare` takes (40 MiB): whoever reads a file for it reads one byte more at most, enough to know it is too large. |
 | `prepare_rgba(width, height, rgba)` | The same for raw clipboard pixels (straight alpha, no padding). |
 | `is_animation(source)` | Whether it is a GIF with two or more frames, counted without decoding them: to choose between the forms a clipboard offers. |
-| `probe(bytes)` | Container and size of a received picture, from its header only. |
+| `SOURCE_MAX_BYTES` | Largest source, so that a caller can look at the size of a file before reading it. |
+| `probe(bytes)` | Container and size of a received picture. Walks the whole structure without decoding pixels: up to 1 ms for a still, 2 ms for an ordinary animation and 0.1 s for one built to be slow. |
 | `decode(bytes, max_side)` | Received picture → `Pixels`, scaled down (never up) when `max_side` is smaller. An animation gives its first frame. |
-| `Player` | A received animation, decoded frame by frame: `open(bytes, max_side)` checks the whole file, `next_frame()` gives the next `Frame` and starts again at the end, for ever. |
+| `Player` | A received animation, decoded frame by frame: `open(bytes, max_side)` checks it like `probe`, `next_frame()` gives the next `Frame` and starts again at the end, for ever. Its pixels are only read when their turn comes, so a frame can still fail; that error is final, and the caller keeps the last frame. |
 | `Frame` | One composed frame: `pixels` (the whole canvas) and its `delay`. |
-| `preview_rgba(preview, side)` | The preview enlarged to `side` pixels (1 to 1024) on its longer side, blurred: the placeholder shown while the picture arrives. A malformed preview gives one grey pixel. |
+| `preview_rgba(preview, side)` | The preview enlarged to `side` pixels (1 to 1024) on its longer side, blurred: the placeholder shown while the picture arrives. Draw it at the size of the message, not at the shape of the preview, which is rounded. A malformed preview gives one grey pixel. |
 
 ## Limits
 
@@ -30,9 +31,9 @@ the UI thread.
 
 | What | Limit |
 |---|---|
-| Source | 40 MiB, 12 000 px a side, 768 MiB decoded. Checked on the header, before any allocation. |
+| Source | 40 MiB, 20 000 px a side, 144 megapixels, 768 MiB decoded, twice counted for progressive JPEG and 16-bit pictures, whose decoders hold a second copy. Checked on the header, before any allocation. Panoramas and long scrolling captures fit. |
 | Prepared or received still | 2 MiB, 4 194 304 pixels, 8192 px a side. |
-| Prepared or received animation | 8 MiB, 2 097 152 pixels, 8192 px a side, 2000 frames. A larger one is refused, not shrunk. |
+| Prepared or received animation | 8 MiB, 2 097 152 pixels, 8192 px a side, 2000 frames, 4 MiB a frame. A larger one is refused, not shrunk. |
 | Preview | 16 px a side. |
 
 ## Preparing a still
@@ -40,11 +41,13 @@ the UI thread.
 1. `picture::source` decodes the first image to 8-bit RGB or RGBA and scales it down to the limits (never
    up).
 2. `Raster::tidy` drops the alpha channel when every pixel is opaque; otherwise it clears the colour of
-   fully transparent pixels, so nothing erased in an editor travels hidden.
+   the pixels that cannot be seen (alpha of 3 or less out of 255), so nothing erased in an editor, not even
+   with a soft brush, travels hidden.
 3. `picture::colour` converts pictures with a colour profile (Display P3 photos of many phones, Adobe RGB,
-   captures of calibrated screens) to sRGB, because the profile itself does not travel. A profile that
-   moves no colour of a 6 × 6 × 6 cube by more than 2 levels counts as sRGB, and one that cannot be read or
-   does not describe RGB is ignored: in both cases the pixels stay as they are.
+   captures of calibrated screens, scans in grey) to sRGB, because the profile itself does not travel. A
+   profile that moves no colour of a 6 × 6 × 6 cube by more than 2 levels counts as sRGB; one that cannot
+   be read, or a grey one on a picture in colour, is ignored: in all three cases the pixels stay as they
+   are. Only embedded ICC profiles are read, not the `cICP`, `cHRM` or `gAMA` chunks of a PNG.
 4. The picture is turned as its EXIF orientation says.
 5. `picture::encode` writes a new file. It is always re-encoded, so EXIF (with its place and camera),
    XMP, ICC profiles, text and unknown blocks never leave the computer: a PNG holds only `IHDR`,
@@ -55,12 +58,13 @@ the UI thread.
 - Opaque: JPEG at quality 88 (4:4:4) first, then a PNG with room for 1.25 times those bytes. The PNG
   wins when it fits: captures and drawings stay identical, photos and game scenes go out as JPEG.
 - Over 2 MiB: JPEG at 80, 70 and 60; if none fits, the picture is scaled by the square root of what is
-  over and tried again.
-- With alpha: always PNG; if it does not fit in 2 MiB, scaled down in the same way.
+  over and tried again, always from the original.
+- With alpha: PNG, scaled down when it does not fit in 2 MiB.
 - A PNG is written twice and the smaller one stays: unfiltered (deflate 6), where equal glyphs are equal
   bytes, which suits captures; and with adaptive filters (deflate 5), which suits gradients and smooth
   drawings, up to 30 times smaller there. `Sink` refuses the write that passes the limit (the room left,
-  or the first PNG), so a hopeless one stops after a fraction of the rows.
+  or the first PNG), so a hopeless one stops after a fraction of the rows. Only pictures with alpha are
+  written to the end, to know by how much to scale.
 - Lossless WebP lost to PNG on every capture, and its decoder allocates by an inner size that its limits
   do not see (233 KiB that claim 16 × 16 took 207 MiB), so WebP is only a source.
 
@@ -74,38 +78,51 @@ the UI thread.
 | Gradient 2560 × 1440 | 119 KiB | 129 KiB, 57 ms | 385 KiB, 26 ms |
 | Logo with alpha 2048 × 2048 | – | 61 KiB, 39 ms | 46 KiB, 27 ms |
 
-In a release build a photo of 4 Mi pixels is ready in about 0.25 s and one of 50 megapixels in 0.9 s;
-the test `a_four_megapixel_photo_is_ready_in_time` watches 1.5 s (6 s in a debug build).
+In a release build a photo of 4 Mi pixels is ready in about 0.25 s, one of 50 megapixels in 0.8 s and the
+worst cut-out in 1.4 s; the test `a_four_megapixel_photo_is_ready_in_time` watches 1.5 s (6 s in a debug
+build).
 
 ## Preparing an animation
 
-- `frames::survey` walks the file without decoding pixels: it counts the frames, finds the canvas (the
-  declared one, enlarged to hold the first frame, as browsers do) and applies the limits. With one frame
-  the GIF is a still and goes the way of the others.
-- `picture::animation` then decodes every frame to palette indices and writes it again with the same
-  palette, transparent index, delay, disposal and loop count: identical pixels in a new file. Comments,
-  plain text, XMP, ICC and any other block are not written. Interlacing and the "wait for input" flag
-  go too. Frames that stick out are cut to the canvas, and one that lies wholly outside becomes a
-  transparent dot that keeps its time.
-- A source that ends without its trailer, or with other bytes after the last whole frame, is taken up to
-  that frame. One that ends inside a frame, or whose frame has fewer pixels than it claims, is damaged.
+- `frames::survey` walks the file without decoding pixels: it counts the whole frames, finds the canvas
+  (the declared one, enlarged to hold the first frame, as browsers do) and applies the limits. With one
+  frame the GIF is a still and goes the way of the others.
+- `picture::animation` then decodes every frame and writes it in a new file with the same palette,
+  transparent index, delay, disposal, interlacing and loop count. `picture::lzw` reads the codes itself and
+  finds the bit where the last pixel ends: the codes are copied up to there and closed, so the pixels are
+  identical, nothing hides after them and the file never grows (encoding again makes GIFs compressed with
+  loss up to 28 % larger, and takes five times longer). Only a frame that is cut to the canvas is encoded
+  again. Comments, plain text, XMP, ICC and any other block are not written.
+- A frame that is empty or lies wholly outside the canvas becomes a transparent dot that keeps its time.
+- A source that ends early, or with other bytes after its last whole frame, is taken up to that frame, as
+  browsers show it. A frame with fewer pixels than it claims makes the file damaged.
 - The preview comes from the first frame of the rebuilt file, read back through the receiving side.
+- Known differences with browsers: the loop count is kept only when a `NETSCAPE2.0` block gives it before
+  the first frame (the chat always loops); disposal 4, which the format does not define, counts as keep; an
+  unknown extension block ends the animation.
 
-A GIF of 480 × 270 with 100 frames and 6.8 MiB is ready in 0.37 s.
+A GIF of 480 × 270 with 100 frames and 6.8 MiB is ready in 0.07 s; full HD costs about 4 ms a frame, so
+the longest recording (2000 frames) takes about 8 s.
 
 ## Receiving
 
-A received picture is hostile until decoded. `probe` accepts only what `prepare` writes: PNG of 8 bits,
-RGB or RGBA, not interlaced, baseline JPEG with three components (no progressive scans, which multiply
-the work per byte), and GIF. `decode` checks that the decoder sees the size `probe` read, gives the
-PNG decoder 4 MiB for its own buffers and never more than 4 Mi pixels of output. A truncated JPEG is
-shown as far as it goes. Nothing panics on any input: the fuzz target `codec_picture` checks it.
+A received picture is hostile until decoded, and `probe` accepts only what `prepare` writes:
 
-`Player::open` surveys the whole file first: every frame inside the canvas, at most 2000, and a trailer
-at the end. It keeps the canvas, one decoded frame and, for frames that restore what was under them, that
-part of the canvas: at most 18 MiB however long the animation is. `picture::canvas` composes as browsers
-do: a clear background, colours missing from the palette in black, and a delay of 10 ms or less shown for
-100 ms. A frame of 480 × 270 takes 1 ms.
+- PNG: 8 bits, RGB or RGBA, not interlaced, with no chunk but `IHDR`, `IDAT` and `IEND`.
+- JPEG: baseline, three components without subsampling, 8-bit tables, a header under 1 KiB without EXIF,
+  comments or restart intervals, one scan with all the components, no marker inside it, `FFD9` at the end.
+  More scans, progressive or not, multiply the work per byte (2 MiB kept an older decoder busy for ten
+  minutes), and odd layouts made it panic.
+- GIF: every frame inside the canvas, at most 2000, and a trailer at the end.
+
+`decode` also checks that the decoder sees the size `probe` read. Nothing panics on any input: the fuzz
+target `codec_picture` checks it, and `oddly_built_jpegs_never_panic` keeps the layouts that a blind fuzzer
+did not find.
+
+The player keeps the canvas, the codes of one frame and, for frames that restore what was under them, that
+part of the canvas: about 20 MiB for the largest canvas, however long the animation is. `picture::canvas`
+composes as browsers do: a clear background, colours missing from the palette in black, and a delay of
+10 ms or less shown for 100 ms. A frame of 480 × 270 takes 0.7 ms.
 
 ## Scaling
 

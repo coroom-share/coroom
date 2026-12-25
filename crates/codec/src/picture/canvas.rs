@@ -33,6 +33,11 @@ impl Canvas {
         }
     }
 
+    pub(super) fn clear(&mut self) {
+        self.rgba.fill(0);
+        self.shown = None;
+    }
+
     pub(super) fn raster(&self) -> Raster<'_> {
         Raster {
             width: self.width as u32,
@@ -42,7 +47,11 @@ impl Canvas {
         }
     }
 
-    pub(super) fn show(&mut self, frame: &gif::Frame<'_>, global: &[u8]) {
+    pub(super) fn pixels(&self) -> usize {
+        self.width * self.height
+    }
+
+    pub(super) fn show(&mut self, frame: &gif::Frame<'_>, indices: &[u8], global: &[u8]) {
         self.dispose();
         let left = usize::from(frame.left).min(self.width);
         let top = usize::from(frame.top).min(self.height);
@@ -54,12 +63,14 @@ impl Canvas {
         };
         if frame.dispose == DisposalMethod::Previous {
             self.saved.clear();
+            self.saved.reserve_exact(area.width * area.height * 4);
             for row in self.rows(area) {
                 self.saved.extend_from_slice(&self.rgba[row]);
             }
         }
         self.shown = Some((area, frame.dispose));
-        self.draw(frame, area, global);
+        let lines = indices.chunks_exact(usize::from(frame.width).max(1));
+        self.draw(area, lines, colours(frame, global));
     }
 
     fn dispose(&mut self) {
@@ -79,16 +90,12 @@ impl Canvas {
         }
     }
 
-    fn draw(&mut self, frame: &gif::Frame<'_>, area: Area, global: &[u8]) {
-        let mut colours = [[0, 0, 0, u8::MAX]; 256];
-        let (palette, _) = frame.palette.as_deref().unwrap_or(global).as_chunks::<3>();
-        for (colour, &[r, g, b]) in colours.iter_mut().zip(palette) {
-            *colour = [r, g, b, u8::MAX];
-        }
-        if let Some(clear) = frame.transparent {
-            colours[usize::from(clear)] = [0; 4];
-        }
-        let lines = frame.buffer.chunks_exact(usize::from(frame.width).max(1));
+    fn draw<'a>(
+        &mut self,
+        area: Area,
+        lines: impl Iterator<Item = &'a [u8]>,
+        colours: [[u8; 4]; 256],
+    ) {
         for (row, line) in self.rows(area).zip(lines) {
             let (pixels, _) = self.rgba[row].as_chunks_mut::<4>();
             for (pixel, &index) in pixels.iter_mut().zip(line) {
@@ -108,4 +115,16 @@ impl Canvas {
             start..start + area.width * 4
         })
     }
+}
+
+fn colours(frame: &gif::Frame<'_>, global: &[u8]) -> [[u8; 4]; 256] {
+    let mut colours = [[0, 0, 0, u8::MAX]; 256];
+    let (palette, _) = frame.palette.as_deref().unwrap_or(global).as_chunks::<3>();
+    for (colour, &[r, g, b]) in colours.iter_mut().zip(palette) {
+        *colour = [r, g, b, u8::MAX];
+    }
+    if let Some(clear) = frame.transparent {
+        colours[usize::from(clear)] = [0; 4];
+    }
+    colours
 }
