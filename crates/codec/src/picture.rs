@@ -19,6 +19,7 @@ mod sink;
 mod source;
 #[cfg(test)]
 mod tests;
+mod weight;
 
 pub use limits::SOURCE_MAX_BYTES;
 pub use player::{Frame, Player};

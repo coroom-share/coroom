@@ -107,8 +107,9 @@ fn a_wide_gamut_picture_keeps_its_colours_in_srgb() {
 #[test]
 fn a_grey_profile_sets_the_tones() {
     let levels = [(16, 20), (64, 81), (128, 146), (192, 203), (240, 243)];
-    for (level, expected) in levels {
-        for source in tagged_grey(level, &ColorProfile::new_gray_with_gamma(1.8)) {
+    let scan = levels.map(|(level, expected)| (1.8, level, expected));
+    for (gamma, level, expected) in scan.into_iter().chain([(2.3, 64, 58)]) {
+        for source in tagged_grey(level, &ColorProfile::new_gray_with_gamma(gamma)) {
             let shown = shown(&source);
             assert!(shown[0].abs_diff(expected) <= 1, "{} for {level}", shown[0]);
             assert!(shown[0] == shown[1] && shown[1] == shown[2]);

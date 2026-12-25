@@ -43,7 +43,7 @@ fn photos_go_out_as_jpeg_close_to_the_source() {
 
 #[test]
 fn a_png_wins_only_while_it_costs_little_more_than_the_jpeg() {
-    for (grain, format) in [(200, Format::Png), (320, Format::Jpeg)] {
+    for (grain, format) in [(225, Format::Png), (250, Format::Jpeg)] {
         let sample = collage(480, 270, grain);
         assert_eq!(prepare(&png(&sample)).unwrap().format, format, "{grain}");
     }

@@ -4,7 +4,7 @@ use coroom_codec::picture::{
     Format, PictureError, Player, SOURCE_MAX_BYTES, decode, prepare, prepare_rgba, probe,
 };
 
-use super::files::{chunk, jpeg, png, png_with, reframed};
+use super::files::{chunk, exif, jpeg, jpeg_with, png, png_with, reframed, segment, webp};
 use super::gifs::{Animation, comment, frame, literal};
 use super::samples::{flat, noise};
 
@@ -31,11 +31,40 @@ fn a_header_that_claims_a_huge_picture_is_refused() {
 
 #[test]
 fn a_source_that_needs_too_much_memory_is_refused() {
-    let deep = claims(12_000, 12_000, [16, 6, 0, 0, 0]);
-    assert_eq!(prepare(&deep), Err(PictureError::TooLarge));
+    let (damaged, large) = (PictureError::Corrupt, PictureError::TooLarge);
+    for (depth, colour, expected) in [
+        (8, 0, damaged),
+        (8, 2, damaged),
+        (8, 6, damaged),
+        (16, 0, damaged),
+        (8, 4, large),
+        (16, 2, large),
+        (16, 4, large),
+        (16, 6, large),
+    ] {
+        let source = claims(12_000, 12_000, [depth, colour, 0, 0, 0]);
+        assert_eq!(prepare(&source), Err(expected), "{depth} bits, {colour}");
+    }
     let small = jpeg(&flat(8, 8, [1, 2, 3, 255]));
-    let progressive = reframed(small, 0xc2, (12_000, 12_000));
-    assert_eq!(prepare(&progressive), Err(PictureError::TooLarge));
+    let progressive = reframed(small.clone(), 0xc2, (12_000, 12_000));
+    let from_a_camera = jpeg_with(progressive.clone(), &[segment(0xe1, &exif(1))]);
+    let mut in_parts = reframed(small, 0xc0, (8000, 8000));
+    let scan = in_parts.windows(2).position(|pair| pair == [0xff, 0xda]);
+    let scan = scan.unwrap();
+    in_parts.splice(scan..scan + 14, segment(0xda, &[1, 1, 0, 0, 63, 0]));
+    for source in [progressive, from_a_camera, in_parts] {
+        assert_eq!(prepare(&source), Err(PictureError::TooLarge));
+    }
+}
+
+#[test]
+fn metadata_that_claims_more_than_the_file_is_refused() {
+    let mut source = webp(&flat(8, 8, [1, 2, 3, 255]));
+    assert!(prepare(&source).is_ok());
+    let exif = source.windows(4).position(|name| name == b"EXIF");
+    let size = exif.unwrap() + 4;
+    source[size..size + 4].fill(0xf0);
+    assert_eq!(prepare(&source), Err(PictureError::Corrupt));
 }
 
 #[test]

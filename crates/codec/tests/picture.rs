@@ -15,5 +15,6 @@ mod picture {
     mod previews;
     mod received_gifs;
     mod samples;
+    mod shrinking;
     mod stills;
 }

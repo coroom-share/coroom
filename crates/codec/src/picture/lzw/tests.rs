@@ -56,6 +56,7 @@ fn cut_codes_hold_the_same_pixels_and_nothing_after_them() {
         assert!(shorter.len() <= codes.len());
         let again = unpack(&shorter, count / 2 + 1).unwrap();
         assert!(again.pixels == pixels[..count / 2 + 1] && again.cut(&shorter) == shorter);
+        assert!(unpack(&shorter, count / 2 + 2).is_none(), "a hidden pixel");
     }
 }
 

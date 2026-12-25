@@ -1,7 +1,7 @@
 use coroom_codec::picture::{Format, PictureError, prepare, probe};
 
 use super::animations::varied;
-use super::gifs::{Animation, frame, frames};
+use super::gifs::{Animation, frame, frames, literal};
 
 #[test]
 fn a_source_is_taken_up_to_its_last_whole_frame() {
@@ -47,4 +47,15 @@ fn a_gif_that_lies_about_its_size_is_refused() {
     assert_eq!(prepare(&empty), Err(PictureError::Corrupt));
     let nowhere = Animation::new(0, 0, vec![frame(1, (0, 0), (0, 0), 4)]).bytes();
     assert_eq!(prepare(&nowhere), Err(PictureError::Corrupt));
+}
+
+#[test]
+fn a_frame_larger_than_any_canvas_is_refused_unread() {
+    let huge = |width, height| {
+        let mut shown = vec![literal((0, 0), (4, 4)); 3];
+        (shown[2].width, shown[2].height) = (width, height);
+        prepare(&Animation::new(4, 4, shown).packed())
+    };
+    assert_eq!(huge(2048, 1024), Err(PictureError::Corrupt));
+    assert_eq!(huge(2048, 1025), Err(PictureError::TooLarge));
 }

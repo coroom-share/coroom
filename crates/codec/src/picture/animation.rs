@@ -4,15 +4,17 @@ use gif::{Encoder, EncodingError, Frame};
 
 use super::film::most_codes;
 use super::frames::{Outline, draw, first, open, refused, survey};
-use super::limits::{GIF_MAX_BYTES, GIF_MAX_PIXELS, MAX_SIDE, SOURCE_MAX_BYTES};
+use super::limits::{GIF_MAX_BYTES, GIF_MAX_PIXELS, MAX_SIDE};
 use super::lzw::Unpacked;
 use super::sink::{Sink, WhenFull};
 use super::{Format, Picture, PictureError, encode, preview, received, source};
 
+const STILL_BYTES_A_PIXEL: u64 = 6;
+
 pub(super) fn prepare(bytes: &[u8]) -> Result<Picture, PictureError> {
     let outline = survey(bytes)?;
     let (width, height) = (outline.width.into(), outline.height.into());
-    if outline.frames == 1 && source::is_allowed(width, height) {
+    if outline.frames == 1 && source::is_allowed(width, height, STILL_BYTES_A_PIXEL) {
         return encode::still(source::shape(first(bytes, &outline)?.raster())?);
     }
     if width * height > GIF_MAX_PIXELS || width.max(height) > MAX_SIDE {
@@ -43,7 +45,7 @@ fn rebuild(bytes: &[u8], outline: &Outline, sink: &mut Sink) -> Result<(), Pictu
         let frame = decoder.read_next_frame().map_err(refused)?;
         let frame = frame.ok_or(PictureError::Corrupt)?;
         let codes = frame.buffer.iter().copied();
-        let drawn = draw(frame, codes, SOURCE_MAX_BYTES)?;
+        let drawn = draw(frame, codes, GIF_MAX_PIXELS as usize)?;
         write(&mut encoder, frame, &drawn, outline).map_err(failed)?;
     }
     encoder.into_inner().map(|_| ()).map_err(failed)
@@ -57,18 +59,18 @@ fn write(
 ) -> Result<(), EncodingError> {
     let width = outline.width.saturating_sub(frame.left).min(frame.width);
     let height = outline.height.saturating_sub(frame.top).min(frame.height);
-    let palette = frame.palette.clone();
     if width == 0 || height == 0 {
         return encoder.write_frame(&Frame {
             delay: frame.delay,
             width: 1,
             height: 1,
             transparent: Some(0),
-            palette,
+            palette: Some(vec![0; 6]),
             buffer: Cow::Borrowed(&[0]),
             ..Frame::default()
         });
     }
+    let palette = frame.palette.clone();
     let shown = |interlaced, buffer| Frame {
         needs_user_input: false,
         interlaced,

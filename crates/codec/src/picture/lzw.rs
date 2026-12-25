@@ -4,9 +4,8 @@ const MOST_BITS: u32 = 12;
 
 pub(super) struct Unpacked {
     pub(super) pixels: Vec<u8>,
-    used: usize,
-    end: usize,
-    bits: usize,
+    before: usize,
+    last: [(usize, u32); 2],
 }
 
 struct Table {
@@ -27,17 +26,18 @@ pub(super) fn unpack(mut codes: impl Iterator<Item = u8>, count: usize) -> Optio
     let mut pixels = vec![0; count];
     let (mut bits, mut next) = (u32::from(size) + 1, end + 1);
     let mut previous = None;
-    let (mut read, mut held, mut waiting) = (0, 0u32, 0);
+    let (mut held, mut waiting) = (0u32, 0);
+    let (mut before, mut width, mut read) = (0, bits, 0);
     let mut drawn = 0;
     while drawn < count {
         while waiting < bits {
             held |= u32::from(codes.next()?) << waiting;
             waiting += 8;
-            read += 1;
         }
         let code = (held & ((1 << bits) - 1)) as usize;
         held >>= bits;
         waiting -= bits;
+        (before, width, read) = (read, bits, read + bits as usize);
         if code == clear {
             (bits, next, previous) = (u32::from(size) + 1, end + 1, None);
             continue;
@@ -58,21 +58,29 @@ pub(super) fn unpack(mut codes: impl Iterator<Item = u8>, count: usize) -> Optio
         drawn += usize::from(table.length[code]);
         previous = Some(code);
     }
+    let mut last = previous.unwrap_or(clear);
+    let room = count + usize::from(table.length[last]) - drawn;
+    while usize::from(table.length[last]) > room {
+        last = usize::from(table.prefix[last]);
+    }
     Some(Unpacked {
         pixels,
-        used: read * 8 - waiting as usize,
-        end,
-        bits: bits as usize,
+        before,
+        last: [(last, width), (end, bits)],
     })
 }
 
 impl Unpacked {
     pub(super) fn cut(&self, codes: &[u8]) -> Vec<u8> {
-        let (whole, odd) = (1 + self.used / 8, self.used % 8);
+        let (whole, mut bits) = (1 + self.before / 8, self.before as u32 % 8);
         let mut cut = codes[..whole].to_vec();
-        let kept = codes.get(whole).copied().unwrap_or_default() & ((1 << odd) - 1);
-        let tail = (usize::from(kept) | self.end << odd).to_le_bytes();
-        cut.extend(&tail[..(odd + self.bits).div_ceil(8)]);
+        let kept = codes.get(whole).copied().unwrap_or_default();
+        let mut tail = u32::from(kept) & ((1 << bits) - 1);
+        for (code, width) in self.last {
+            tail |= (code as u32) << bits;
+            bits += width;
+        }
+        cut.extend(&tail.to_le_bytes()[..bits.div_ceil(8) as usize]);
         cut
     }
 }

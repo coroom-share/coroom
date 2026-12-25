@@ -6,6 +6,8 @@ pub(super) const SOURCE_MAX_PIXELS: u64 = 144_000_000;
 
 pub(super) const SOURCE_MAX_ALLOC: u64 = 768 * 1024 * 1024;
 
+pub(super) const SOURCE_MAX_EXTRAS: u64 = 64 * 1024 * 1024;
+
 pub(super) const STILL_MAX_BYTES: usize = 2 * 1024 * 1024;
 
 pub(super) const STILL_MAX_PIXELS: u32 = 4 * 1024 * 1024;
