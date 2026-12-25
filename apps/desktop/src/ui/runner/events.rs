@@ -47,13 +47,7 @@ impl Ready {
                     } else {
                         capture_now = true;
                     }
-                } else if self.talks_with_video_off()
-                    && let Some(actions) = self.input.as_mut().and_then(|input| {
-                        input
-                            .capture
-                            .push_to_talk_key(key.physical_key, pressed, key.repeat)
-                    })
-                {
+                } else if let Some(actions) = self.talk_key(key) {
                     self.apply(actions);
                     return;
                 } else if pressed

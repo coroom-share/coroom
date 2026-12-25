@@ -71,10 +71,11 @@ each app change, if the video is no longer in front (a dialog such as the hand-o
 rail page, the video turned off) keyboard and mouse go to the UI and held keys, the cursor and the
 push-to-talk key are released on the host; from another page the gamepad pauses (still connected,
 idle). With the video off, the push-to-talk key is still handled outside the capture (no dialog on
-top and not typing). Without the gamepad thread the room says so instead of looking as if no
-gamepad were connected. Closing the window with a room open asks, as `Ctrl+Q` does. After a focus
-return Ctrl and Alt are re-read from the system without sending anything. Changing a shortcut in
-Settings takes the next key.
+top and not typing); letting it go always counts, also with a dialog that came while it was held
+(`talk_key`). Without the gamepad thread the room says so instead of looking as if no gamepad were
+connected. Closing the window with a room open asks, as `Ctrl+Q` does. After a focus return Ctrl and
+Alt are re-read from the system without sending anything. Changing a shortcut in Settings takes the
+next key.
 
 ## drawing and pacing
 

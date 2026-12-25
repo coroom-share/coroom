@@ -115,7 +115,19 @@ impl Ready {
                 .is_some_and(|guest| guest.phase == Phase::Video && !guest.video_off)
     }
 
-    pub(crate) fn talks_with_video_off(&self) -> bool {
+    pub(crate) fn talk_key(&mut self, key: &winit::event::KeyEvent) -> Option<Vec<Action>> {
+        let pressed = key.state == ElementState::Pressed;
+        let talks = self.talks_with_video_off();
+        if pressed && !talks {
+            return None;
+        }
+        let capture = &mut self.input.as_mut()?.capture;
+        capture
+            .push_to_talk_key(key.physical_key, pressed, key.repeat)
+            .filter(|actions| talks || !actions.is_empty())
+    }
+
+    fn talks_with_video_off(&self) -> bool {
         self.input.is_some()
             && self.app.screen == Screen::Guest
             && self.app.dialog.is_none()
