@@ -7,6 +7,9 @@ use coroom_session::input::gamepad::PadKey;
 
 mod common;
 
+const DECODERS: &str = r#"{"decoders": [{"name": "c2.example.avc.decoder", "mime": "video/avc",
+    "hardware": true, "max_width": 1920, "max_height": 1080, "max_fps": 60}]}"#;
+
 fn app(dir: &std::path::Path) -> Arc<App> {
     let store = SealedStore::new(dir, &[3u8; 32]).expect("store");
     assert_eq!(store.dir(), dir);
@@ -51,9 +54,7 @@ fn joining_another_room_is_not_the_end_of_the_first_one() {
     let dir = tempfile::tempdir().expect("directory");
     let store = common::signed_in_store(dir.path());
     let app = Arc::new(App::new(store, "Test phone".to_owned()));
-    let decoders = r#"{"decoders": [{"name": "c2.example.avc.decoder", "mime": "video/avc",
-        "hardware": true, "max_width": 1920, "max_height": 1080, "max_fps": 60}]}"#;
-    app.call("set_decoders", decoders);
+    app.call("set_decoders", DECODERS);
     let mut events = Vec::new();
     for code in ["K7Q2MZ", "M4P9XB"] {
         let muted = code == "M4P9XB";
@@ -85,4 +86,22 @@ fn joining_another_room_is_not_the_end_of_the_first_one() {
         .collect();
     assert!(ended.is_empty(), "{ended:?}");
     app.leave();
+}
+
+#[test]
+fn leaving_while_a_room_is_joined_leaves_it() {
+    let dir = tempfile::tempdir().expect("directory");
+    let store = common::signed_in_store(dir.path());
+    let app = Arc::new(App::new(store, "Test phone".to_owned()));
+    app.call("set_decoders", DECODERS);
+    for pause in [0, 10, 40] {
+        app.call("join", r#"{"code": "K7Q2MZ", "muted": false}"#);
+        std::thread::sleep(Duration::from_millis(pause));
+        app.leave();
+        let deadline = Instant::now() + Duration::from_millis(700);
+        while Instant::now() < deadline {
+            assert!(app.guest().is_none(), "inside with no screen");
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
 }

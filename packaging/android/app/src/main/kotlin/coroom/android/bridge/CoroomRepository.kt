@@ -86,6 +86,8 @@ class CoroomRepository(
 
     val pendingInstall: StateFlow<String?> = _pendingInstall.asStateFlow()
 
+    internal val roomMutex = Mutex()
+
     internal val imagePermits = Semaphore(2)
 
     internal val lobbyMutex = Mutex()

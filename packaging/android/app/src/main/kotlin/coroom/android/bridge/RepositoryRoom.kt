@@ -30,16 +30,18 @@ suspend fun CoroomRepository.askToJoin(user: Long) {
 
 suspend fun CoroomRepository.join(code: String, mic: Boolean, muted: Boolean) {
     dismissInvitation(code)
-    call("join") {
-        put("code", code)
-        put("server", _account.value?.server)
-        put("mic", mic)
-        put("muted", muted)
+    roomMutex.withLock {
+        call("join") {
+            put("code", code)
+            put("server", _account.value?.server)
+            put("mic", mic)
+            put("muted", muted)
+        }
     }
 }
 
 suspend fun CoroomRepository.leave() {
-    runCatching { call("leave") }
+    roomMutex.withLock { runCatching { call("leave") } }
 }
 
 suspend fun CoroomRepository.sendChat(text: String) {

@@ -19,7 +19,6 @@ impl App {
             self.updates.set_room_open(true, &self.emitter());
             *room
         };
-        self.drop_guest();
         let request = JoinRequest {
             code: join.code,
             server: join.server,
@@ -31,10 +30,14 @@ impl App {
         thread::Builder::new()
             .name("coroom-join".to_owned())
             .spawn(move || {
+                app.drop_guest();
+                if *lock(&app.room) != session {
+                    return;
+                }
                 let emit_app = Arc::clone(&app);
                 let emit: guest::Emit = Arc::new(move |event| emit_app.emit_from(session, event));
                 match Guest::join(&app.store, &app.devices, &request, Arc::clone(&emit)) {
-                    Ok(guest) => *lock(&app.guest) = Some(guest),
+                    Ok(guest) => app.enter(session, guest),
                     Err(failure) => {
                         tracing::warn!(error = %failure, "could not join the room");
                         emit(UiEvent::Ended {
@@ -47,19 +50,34 @@ impl App {
         Ok(())
     }
 
+    fn enter(&self, session: u64, guest: Arc<Guest>) {
+        let room = lock(&self.room);
+        if *room == session {
+            *lock(&self.guest) = Some(guest);
+        } else {
+            drop(room);
+            guest.leave();
+        }
+    }
+
     pub(super) fn emit_from(&self, session: u64, event: UiEvent) {
-        let motors = matches!(event, UiEvent::Rumble { .. });
-        if !motors && *lock(&self.room) != session {
+        if matches!(event, UiEvent::Rumble { .. }) {
+            return self.emit(event);
+        }
+        let mut room = lock(&self.room);
+        if *room != session {
             return;
         }
-        if matches!(event, UiEvent::Ended { .. }) {
-            self.room_closed(Some(session));
+        match event {
+            UiEvent::Ended { .. } => self.close_room(&mut room),
+            UiEvent::MoveToRoom { .. } => *room += 1,
+            _ => {}
         }
         self.emit(event);
     }
 
     pub fn leave(&self) {
-        self.room_closed(None);
+        self.close_room(&mut lock(&self.room));
         self.drop_guest();
     }
 

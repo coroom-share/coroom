@@ -65,6 +65,7 @@ internal fun RoomUiState.withHistory(messages: List<ChatMessage>): RoomUiState {
     return copy(
         chat = messages.takeLast(MAX_CHAT),
         chatCount = count,
+        unreadChat = unreadChat && messages.isNotEmpty(),
         imageProgress = emptyMap(),
         failedAfter = failedAfter.mapValues { count },
     )

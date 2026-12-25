@@ -59,6 +59,18 @@ fn an_earlier_room_only_stops_its_motors() {
     assert!(event.contains("rumble"), "{event}");
     assert_eq!(app.next_event(Duration::ZERO), None);
     assert_eq!(*lock(&app.room), 2, "the room of now stays open");
+
+    app.emit_from(
+        2,
+        UiEvent::MoveToRoom {
+            code: "M4P9XB".to_owned(),
+            host_name: "Bea".to_owned(),
+        },
+    );
+    app.emit_from(2, UiEvent::ChatCleared);
+    let event = app.next_event(Duration::ZERO).expect("the room moves");
+    assert!(event.contains("move_to_room"), "{event}");
+    assert_eq!(app.next_event(Duration::ZERO), None, "and says no more");
 }
 
 #[test]

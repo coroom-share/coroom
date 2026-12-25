@@ -121,6 +121,9 @@ internal fun RoomUiState.joining(): RoomUiState = copy(
     stats = null,
     permissions = null,
     pad = null,
+    padLostSeq = 0,
+    notice = null,
+    chatError = null,
     videoOff = false,
     keyboardVisible = false,
 ).withoutImages()

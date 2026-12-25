@@ -103,11 +103,7 @@ impl App {
         push(&self.events, event);
     }
 
-    fn room_closed(&self, session: Option<u64>) {
-        let mut room = lock(&self.room);
-        if session.is_some_and(|session| session != *room) {
-            return;
-        }
+    fn close_room(&self, room: &mut u64) {
         *room += 1;
         self.updates.set_room_open(false, &self.emitter());
     }

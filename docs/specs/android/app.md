@@ -44,16 +44,17 @@ reason is known when it is asked for again.
 
 ## Rooms
 
-- `join` enters a room on another thread (the network blocks); progress and the end arrive as
-  events. While a room is open (also while joining) the new version is not downloaded. The room
-  counter rises on join and leave, before the earlier room is closed, and events of a room that is
-  no longer the current one are dropped: its `Ended` closes neither the new room for the updater nor
-  its screen, which is what happens when the host hands the room over
-  (`tests/app.rs::joining_another_room_is_not_the_end_of_the_first_one`). Only `Rumble` always
-  passes, because a room stops the motors as it closes
-  (`app::tests::more::an_earlier_room_only_stops_its_motors`). The updater's open-room flag changes
-  under the same lock. The room is closed before the event is emitted, so whoever reads it already
-  sees it closed.
+- `join` enters a room on another thread, which first closes the one before (both block); progress
+  and the end arrive as events. A room left before it was entered is closed as soon as it opens
+  (`tests/app.rs::leaving_while_a_room_is_joined_leaves_it`). While a room is open (also while
+  joining) the new version is not downloaded. The room counter rises on join and leave, before the
+  earlier room is closed, and events of a room that is no longer the current one are dropped: its
+  `Ended` closes neither the new room for the updater nor its screen, which is what happens when the
+  host hands the room over (`tests/app.rs::joining_another_room_is_not_the_end_of_the_first_one`).
+  After `MoveToRoom` a room says nothing more. Only `Rumble` always passes, because a room stops the
+  motors as it closes (`app::tests::more::an_earlier_room_only_stops_its_motors`). The updater's
+  open-room flag changes under the same lock. The room is closed before the event is emitted, so
+  whoever reads it already sees it closed.
 - `leave` leaves the room (the new version may download again); closing only the session leaves
   the updater untouched.
 - `join` carries whether the microphone starts muted (`muted`, required): the interface keeps that

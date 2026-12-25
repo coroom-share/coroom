@@ -93,6 +93,7 @@ class RoomViewModel(
         val code = _state.value.code
         viewModelScope.launch {
             repository.lobbyStop()
+            if (left) return@launch
             try {
                 repository.join(code, micAllowed, _state.value.micMuted)
             } catch (error: BridgeException) {
