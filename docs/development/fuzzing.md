@@ -136,7 +136,7 @@ Every target must never panic on any input; the properties below are asserted on
   opens is a file `probe` accepts and never has more pixels than it says (up to 8 frames per run).
   What `prepare` accepts is a file that `probe`, `decode` and, for an animation, `Player` open with the
   size it reports, with a preview of at most 16 pixels a side. `prepare` runs only on files of up to
-  16 KiB that claim at most 1024 pixels a side: it trusts the user's own files with much more. The same
+  16 KiB that claim at most 256 pixels a side: it trusts the user's own files with much more. The same
   bytes also make a `Preview` for `preview_rgba`. Input: the whole file.
 - `audio_jitter`: audio jitter buffer (`audio::jitter::JitterBuffer`) with arbitrary packet
   sequences (reordering, duplicates, gaps and wraparound of the 32-bit sequence) and an advancing

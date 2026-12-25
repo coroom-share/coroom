@@ -795,6 +795,7 @@ dependencies = [
  "coroom-proto",
  "coroom-server",
  "coroom-transport",
+ "gif",
  "image",
  "libfuzzer-sys",
  "serde",

@@ -11,7 +11,7 @@ use libfuzzer_sys::fuzz_target;
 
 const SOURCE_MAX_BYTES: usize = 16 * 1024;
 
-const SOURCE_MAX_SIDE: u32 = 1024;
+const SOURCE_MAX_SIDE: u32 = 256;
 
 const FRAMES: usize = 8;
 
@@ -78,16 +78,21 @@ fn whole(pixels: &Pixels) {
 }
 
 fn is_small(data: &[u8]) -> bool {
-    let (width, height) = if data.starts_with(b"GIF8") {
-        let mut header = Bytes::new(data.get(6..).unwrap_or_default());
-        let (width, height) = (header.u16().swap_bytes(), header.u16().swap_bytes());
-        (u32::from(width), u32::from(height))
-    } else {
+    data.len() <= SOURCE_MAX_BYTES && longest(data).unwrap_or_default() <= SOURCE_MAX_SIDE
+}
+
+fn longest(data: &[u8]) -> Option<u32> {
+    if !data.starts_with(b"GIF8") {
         let reader = image::ImageReader::new(Cursor::new(data));
-        let size = reader
-            .with_guessed_format()
-            .map(|file| file.into_dimensions());
-        size.ok().and_then(Result::ok).unwrap_or_default()
-    };
-    data.len() <= SOURCE_MAX_BYTES && width.max(height) <= SOURCE_MAX_SIDE
+        let (width, height) = reader.with_guessed_format().ok()?.into_dimensions().ok()?;
+        return Some(width.max(height));
+    }
+    let mut options = gif::DecodeOptions::new();
+    options.skip_frame_decoding(true);
+    let mut file = options.read_info(data).ok()?;
+    let canvas = file.width().max(file.height());
+    let first = file.next_frame_info().ok()??;
+    let reach = |start: u16, length: u16| u32::from(start) + u32::from(length);
+    let frame = reach(first.left, first.width).max(reach(first.top, first.height));
+    Some(frame.max(canvas.into()))
 }

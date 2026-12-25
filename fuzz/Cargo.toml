@@ -23,6 +23,7 @@ coroom-codec = { path = "../crates/codec", default-features = false }
 coroom-audio = { path = "../crates/audio", default-features = false, features = ["bundled-opus"] }
 coroom-server = { path = "../apps/server", features = ["fuzzing"] }
 image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+gif = { version = "=0.14.2", default-features = false, features = ["raii_no_panic", "std"] }
 
 [profile.dev]
 debug = "line-tables-only"
