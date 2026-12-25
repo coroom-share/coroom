@@ -65,7 +65,7 @@ impl<M> iced_core::Widget<M, Theme, Renderer> for Dashes {
         let size = bounds.size();
         let mut drawn = tree.state.downcast_ref::<Drawn>().borrow_mut();
         if drawn.as_ref().is_none_or(|(known, _)| *known != size) {
-            let outline = dashed_outline(size.width, size.height);
+            let outline = dashed_outline(size.width.ceil(), size.height.ceil());
             *drawn = Some((size, Handle::from_memory(outline.into_bytes())));
         }
         if let Some((_, handle)) = drawn.as_ref() {
