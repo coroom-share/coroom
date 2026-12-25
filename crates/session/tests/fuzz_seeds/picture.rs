@@ -68,12 +68,19 @@ fn animation() -> Vec<u8> {
 }
 
 fn photo() -> Vec<u8> {
-    let pixel = |at: u32| {
-        let grain = at.wrapping_mul(0x9e37_79b1).rotate_left(11);
-        [grain as u8 / 4 + 90, (grain >> 8) as u8 / 4, 60, 255]
+    let mut grain = 1u32;
+    let mut noise = || {
+        grain = grain.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (grain >> 24) as u8 & 7
     };
-    let rgba: Vec<u8> = (0..32 * 24).flat_map(pixel).collect();
-    let picture = prepare_rgba(32, 24, &rgba).expect("a photo");
+    let rgba: Vec<u8> = (0..64 * 48u32)
+        .flat_map(|at| {
+            let (x, y) = ((at % 64) as u8, (at / 64) as u8);
+            let (red, green) = (40 + 2 * x + noise(), 60 + 2 * y + noise());
+            [red, green, 90 + x + y + noise(), 255]
+        })
+        .collect();
+    let picture = prepare_rgba(64, 48, &rgba).expect("a photo");
     assert_eq!(picture.format, Format::Jpeg);
     picture.bytes
 }
