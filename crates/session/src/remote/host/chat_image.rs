@@ -1,38 +1,43 @@
 use std::sync::Arc;
+use std::time::Instant;
 
-use coroom_transport::crypto::chat::open_image;
 use coroom_transport::proto::control::{ChatEntry, ChatImage};
 
 use super::ctx::HostCtx;
 use crate::GuestId;
 use crate::remote::chat::ChatState;
-use crate::remote::chat::image::{ChatImageState, ImageId, is_announced};
+use crate::remote::chat::image::{ChatImageState, ImageId, open_announced};
 use crate::remote::lock;
 
+type Accepted = (ChatEntry, Option<Arc<Vec<u8>>>);
+
 impl HostCtx {
-    pub(super) fn take_upload(&self, guest: GuestId, entry: &ChatEntry) -> Result<(), String> {
-        let Some(image) = &entry.image else {
-            return Ok(());
+    pub(super) async fn take_upload(
+        &self,
+        guest: GuestId,
+        member: [u8; 32],
+        entry: ChatEntry,
+    ) -> Result<Accepted, String> {
+        let now = Instant::now();
+        let upload = entry
+            .image
+            .as_ref()
+            .and_then(|image| lock(&self.core.images.vault).claim(guest.0, image.id, now));
+        lock(&self.core.chat).count_from_guest(guest.0, member, &entry, now)?;
+        let Some(image) = entry.image.clone() else {
+            return Ok((entry, None));
         };
-        let mut vault = lock(&self.core.images.vault);
-        let sealed = vault
-            .claim(guest.0, image.id)
-            .ok_or_else(|| "its image never arrived".to_owned())?;
-        if sealed.len() != image.sealed_len as usize {
-            return Err("its image is not the size it says".to_owned());
+        let sealed = upload.ok_or_else(|| "its image never arrived".to_owned())?;
+        let arrived = Arc::clone(&sealed);
+        let check = move || open_announced(&image, &arrived).map(drop);
+        match tokio::task::spawn_blocking(check).await {
+            Ok(Ok(())) => Ok((entry, Some(sealed))),
+            Ok(Err(mismatch)) => Err(mismatch.to_string()),
+            Err(_) => Err("its image could not be checked".to_owned()),
         }
-        let plain = open_image(&image.key, &image.id, &sealed)
-            .map_err(|_| "its image does not open with its key".to_owned())?;
-        if !is_announced(image, &plain) {
-            return Err("its image is not the picture it says".to_owned());
-        }
-        let dropped = vault.keep(image.id, image.key, sealed);
-        drop(vault);
-        self.images_dropped(dropped);
-        Ok(())
     }
 
-    pub(super) fn keep_own_image(&self, image: &ChatImage, sealed: &Arc<Vec<u8>>) {
+    pub(super) fn keep_image(&self, image: &ChatImage, sealed: &Arc<Vec<u8>>) {
         let dropped = lock(&self.core.images.vault).keep(image.id, image.key, Arc::clone(sealed));
         self.images_dropped(dropped);
     }

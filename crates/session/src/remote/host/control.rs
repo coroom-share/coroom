@@ -88,7 +88,7 @@ pub(super) async fn control_reader(
                 ctx.voice_state(guest, speaking && allowed);
             }
             Some(ControlMessage::ProbeResult { .. }) => on_probe_result(&ctx, guest, &sender),
-            Some(ControlMessage::Chat(sealed)) => ctx.chat_from_guest(guest, &sealed),
+            Some(ControlMessage::Chat(sealed)) => ctx.chat_from_guest(guest, &sealed).await,
             Some(ControlMessage::VideoPaused { paused }) => ctx.set_video_paused(guest, paused),
             Some(ControlMessage::HandoffReply { code }) => {
                 let code = code.filter(|code| is_valid_room_code(code));

@@ -82,8 +82,9 @@ first. Nothing goes to disk or to the server; system notices (joins, leaves, per
 travel through the chat.
 
 A message may carry one picture: a still one (JPEG or PNG, up to 2 MiB and 4 Mi pixels) or an
-animated GIF (up to 8 MiB). The application prepares it before sending: scaled down to the limits,
-written again without metadata, with a tiny preview that travels in the message. The picture never
+animated GIF (up to 8 MiB and 2 Mi pixels). The application prepares it before sending: a still
+one is scaled down to the limits and an animation over them is refused; both are written again
+without metadata, with a tiny preview that travels in the message. The picture never
 goes on the control stream. Whoever sends it seals it with a key of its own and uploads it to the
 host on a stream of its own (`coroom_proto::blob`); the key travels inside the sealed message, so
 the host stores and the relay forwards bytes that only room members open. The host keeps the

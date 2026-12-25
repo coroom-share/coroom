@@ -1,5 +1,6 @@
 mod guest;
 mod host;
+mod own;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -19,7 +20,7 @@ pub(crate) struct ChatState {
     pub(super) pending: VecDeque<(ChatKind, SealedChat)>,
     own_guests: BTreeSet<u32>,
     pub(super) own_images: ImageRate,
-    guest_images: BTreeMap<u32, ImageRate>,
+    member_images: BTreeMap<[u8; 32], ImageRate>,
     seen_images: BTreeMap<ImageId, ChatImage>,
     seen_order: VecDeque<ImageId>,
 }
@@ -51,15 +52,18 @@ impl ChatState {
         })
     }
 
-    fn remember(&mut self, image: &ChatImage) {
-        if self.seen_images.insert(image.id, image.clone()).is_none() {
-            self.seen_order.push_back(image.id);
+    fn remember(&mut self, image: &ChatImage) -> bool {
+        if let Some(known) = self.seen_images.get(&image.id) {
+            return known == image;
         }
+        self.seen_images.insert(image.id, image.clone());
+        self.seen_order.push_back(image.id);
         while self.seen_order.len() > SEEN_IMAGES_MAX {
             if let Some(oldest) = self.seen_order.pop_front() {
                 self.seen_images.remove(&oldest);
             }
         }
+        true
     }
 
     fn forget_images(&mut self) {

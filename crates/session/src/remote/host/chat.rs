@@ -1,7 +1,5 @@
-use std::sync::atomic::Ordering;
-use std::time::Instant;
-
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use coroom_transport::proto::control::{ChatEntry, ChatImage, SealedChat};
 use coroom_transport::quic::ControlSender;
@@ -46,7 +44,7 @@ impl HostCtx {
         let leaf = self.core.host_leaf.load(Ordering::Acquire);
         let mut chat = lock(&self.core.chat);
         if let Some((image, sealed)) = &image {
-            self.keep_own_image(image, sealed);
+            self.keep_image(image, sealed);
         }
         let entry = ChatEntry {
             guest: 0,
@@ -70,34 +68,38 @@ impl HostCtx {
         }
     }
 
-    pub(super) fn chat_from_guest(&self, guest: GuestId, sealed: &SealedChat) {
-        let Some((leaf, name)) = lock(&self.core.guests)
+    pub(super) async fn chat_from_guest(&self, guest: GuestId, sealed: &SealedChat) {
+        let Some((leaf, name, member)) = lock(&self.core.guests)
             .get(&guest)
-            .map(|status| (status.leaf, status.name.clone()))
+            .map(|status| (status.leaf, status.name.clone(), status.public_key))
         else {
             return;
         };
+        let opened = lock(&self.core.chat).open_from_guest(guest.0, leaf, &name, sealed);
+        let accepted = match opened {
+            Ok(entry) => self.take_upload(guest, member, entry).await,
+            Err(reason) => Err(reason),
+        };
+        if let Err(reason) = accepted.and_then(|(entry, upload)| self.post_guest(entry, upload)) {
+            debug!(guest = guest.0, %reason, "chat message discarded");
+            self.core.emit(SessionEvent::ChatRejected {
+                reason: format!("the one from {name} (guest {}): {reason}", guest.0),
+            });
+        }
+    }
+
+    fn post_guest(&self, entry: ChatEntry, upload: Option<Arc<Vec<u8>>>) -> Result<(), String> {
         let own_leaf = self.core.host_leaf.load(Ordering::Acquire);
         let mut chat = lock(&self.core.chat);
-        let posted = chat
-            .accept_from_guest(guest.0, leaf, &name, sealed, Instant::now())
-            .and_then(|entry| self.take_upload(guest, &entry).map(|()| entry))
-            .and_then(|entry| chat.post(entry, own_leaf));
-        match posted {
-            Ok((message, entry)) => {
-                self.broadcast(&message);
-                self.core
-                    .emit(SessionEvent::ChatMessage(chat_line(entry.clone(), false)));
-                self.image_posted(&chat, &entry);
-            }
-            Err(reason) => {
-                drop(chat);
-                debug!(guest = guest.0, %reason, "chat message discarded");
-                self.core.emit(SessionEvent::ChatRejected {
-                    reason: format!("the one from {name} (guest {}): {reason}", guest.0),
-                });
-            }
+        if let (Some(image), Some(sealed)) = (&entry.image, &upload) {
+            self.keep_image(image, sealed);
         }
+        let (message, entry) = chat.post(entry, own_leaf)?;
+        self.broadcast(&message);
+        self.core
+            .emit(SessionEvent::ChatMessage(chat_line(entry.clone(), false)));
+        self.image_posted(&chat, &entry);
+        Ok(())
     }
 
     pub(super) fn chat_clear(&self) {

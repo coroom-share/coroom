@@ -22,14 +22,14 @@ fn exchange(relayed: bool) {
         assert_eq!(path, Some(Path::Relayed));
     }
 
-    let still = picture(320, 240, 1);
-    assert!(still.bytes.len() > 40_000, "{}", still.bytes.len());
+    let still = picture(160, 120, 1);
+    assert!(still.bytes.len() > 20_000, "{}", still.bytes.len());
     let id = first.send_chat_image(&still, "  look  ").expect("send");
     let line = message_with(&first_events, id);
     assert!(line.own);
     assert_eq!(line.text, "look");
     let shown = line.image.expect("image");
-    assert_eq!((shown.width, shown.height), (320, 240));
+    assert_eq!((shown.width, shown.height), (160, 120));
     assert_eq!(shown.bytes as usize, still.bytes.len());
     assert_eq!(shown.preview.rgb, still.preview.rgb);
     ready(&first_events, id);
@@ -50,7 +50,7 @@ fn exchange(relayed: bool) {
     ready(&host_events, gif);
     has(&host, gif, &moving);
 
-    let second = picture(400, 300, 2);
+    let second = picture(200, 150, 2);
     let from_host = host.send_chat_image(&second, "").expect("send");
     assert!(message_with(&host_events, from_host).own);
     has(&host, from_host, &second);

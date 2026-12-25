@@ -3,7 +3,7 @@ use std::time::Duration;
 
 use coroom_transport::proto::control::CHAT_TEXT_MAX_CHARS;
 
-use super::image::{CHAT_IMAGE_RATE, CHAT_IMAGE_RATE_WINDOW};
+use super::image::{CHAT_IMAGE_RATE, CHAT_IMAGE_RATE_BYTES, CHAT_IMAGE_RATE_WINDOW};
 use super::{CHAT_RATE_MESSAGES, CHAT_RATE_WINDOW};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -76,7 +76,8 @@ impl fmt::Display for ChatError {
             ChatError::TooManyImages { wait_secs } => write!(
                 f,
                 "Too many images: wait {wait_secs} s before sending another (at most \
-                 {CHAT_IMAGE_RATE} every {} s).",
+                 {CHAT_IMAGE_RATE} and {} MiB every {} s).",
+                CHAT_IMAGE_RATE_BYTES >> 20,
                 CHAT_IMAGE_RATE_WINDOW.as_secs()
             ),
             ChatError::Failed(why) => write!(f, "Could not send the message: {why}."),

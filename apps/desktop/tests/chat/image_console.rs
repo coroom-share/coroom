@@ -70,17 +70,27 @@ fn c_the_console_sends_saves_and_cancels_images() {
     assert!(unknown.contains("there is no picture"), "{unknown}");
 
     let large = dir.path().join("large");
-    std::fs::write(&large, picture(640, 480, 10).bytes).expect("write");
-    let send = join_command(&format!("image \"{}\"", large.display()));
-    let said = apply_picture(&first, send.clone()).expect("send");
-    let cancelled = said
-        .trim_start_matches("Sending picture ")
-        .trim_end_matches('…');
-    apply_picture(&first, join_command(&format!("cancel-image {cancelled}"))).expect("cancel");
-    let cancelled: ChatImageId = cancelled.parse().expect("identifier");
+    std::fs::write(&large, picture(160, 120, 10).bytes).expect("write");
+    let small = dir.path().join("small");
+    std::fs::write(&small, picture(64, 48, 11).bytes).expect("write");
+    let send = |path: &std::path::Path| {
+        let send = join_command(&format!("image \"{}\"", path.display()));
+        let said = apply_picture(&first, send).expect("send");
+        let id = said.trim_start_matches("Sending picture ");
+        id.trim_end_matches('…').to_owned()
+    };
+    let (ahead, behind) = (send(&large), send(&small));
+    let cancel = join_command(&format!("cancel-image {behind}"));
+    let said = apply_picture(&first, cancel.clone()).expect("it waits behind another");
+    assert!(said.contains("is not sent any more"), "{said}");
+    let cancelled: ChatImageId = behind.parse().expect("identifier");
     assert_eq!(first.chat_image_state(cancelled), None);
-    std::fs::write(&large, picture(64, 48, 11).bytes).expect("write");
-    let said = apply_picture(&first, send).expect("send");
+    let twice = apply_picture(&first, cancel).expect_err("nothing left to cancel");
+    assert!(twice.contains("no picture"), "{twice}");
+    let posted = join_command(&format!("cancel-image {hex}"));
+    let posted = apply_picture(&first, posted).expect_err("it is in the chat");
+    assert!(posted.contains("is in the chat"), "{posted}");
+    let after = send(&small);
     let mut arrived = Vec::new();
     wait_event(
         &host_events,
@@ -89,14 +99,19 @@ fn c_the_console_sends_saves_and_cancels_images() {
             let SessionEvent::ChatMessage(line) = event else {
                 return None;
             };
-            let id = line.image.map(|image| image.id);
-            arrived.push(id);
-            id.is_some_and(|id| said.contains(&id.to_string()))
-                .then_some(())
+            if line.own {
+                return None;
+            }
+            let id = line.image.map(|image| image.id.to_string());
+            arrived.extend(id.clone());
+            (id == Some(after.clone())).then_some(())
         },
     );
-    assert!(!arrived.contains(&Some(cancelled)), "{arrived:?}");
+    assert_eq!(arrived, [ahead, after], "the cancelled one never left");
     assert_eq!(host.chat_image_state(cancelled), None);
+    let late = join_command(&format!("cancel-image {}", arrived[0]));
+    let late = apply_picture(&first, late).expect_err("it was sent");
+    assert!(late.contains("is in the chat"), "{late}");
 
     first.close();
     host.close();

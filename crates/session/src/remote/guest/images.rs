@@ -2,7 +2,6 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use coroom_transport::PeerConnection;
-use coroom_transport::crypto::chat::open_image;
 use coroom_transport::proto::blob::{BlobRefusal, BlobReply, BlobRequest};
 use coroom_transport::proto::control::CHAT_TAG_LEN;
 use coroom_transport::quic::{read_blob, read_blob_frame, write_blob_frame};
@@ -10,7 +9,7 @@ use tracing::debug;
 
 use super::super::chat::image::{
     CHAT_IMAGE_PROGRESS_PERIOD, CHAT_IMAGE_STALL, ChatImageFailure, ChatImageId, ChatImageState,
-    ImageId, is_announced,
+    ImageId, open_announced,
 };
 use super::super::{Core, SessionEvent, lock};
 
@@ -24,19 +23,51 @@ fn broken(err: impl ToString) -> Missed {
     Missed::Broken(err.to_string())
 }
 
+struct Fetching<'a> {
+    core: &'a Core,
+    id: ImageId,
+}
+
+impl Drop for Fetching<'_> {
+    fn drop(&mut self) {
+        if lock(&self.core.images.shelf).interrupted(self.id) {
+            self.core.images.wake.notify_one();
+        }
+    }
+}
+
+async fn unwanted(core: &Core, id: ImageId) {
+    loop {
+        let changed = core.images.stale.notified();
+        if !lock(&core.images.shelf).wants(&id) {
+            return;
+        }
+        changed.await;
+    }
+}
+
 pub(super) async fn fetch_images(core: Arc<Core>, connection: PeerConnection) {
     loop {
         let next = lock(&core.images.shelf).next();
         let Some(id) = next else {
-            core.images.wake.notified().await;
+            let closed = tokio::select! {
+                () = core.images.wake.notified() => false,
+                _ = connection.closed() => true,
+            };
+            if closed {
+                return;
+            }
             continue;
         };
-        let fetched = fetch(&core, &connection, id).await;
+        let _fetching = Fetching { core: &core, id };
+        let fetched = tokio::select! {
+            fetched = fetch(&core, &connection, id) => fetched,
+            () = unwanted(&core, id) => continue,
+        };
         let changes = match fetched {
             Ok(plain) => lock(&core.images.shelf).fetched(id, plain),
             Err(Missed::Broken(reason)) if connection.is_closed() => {
                 debug!(image = %ChatImageId(id), %reason, "chat image left for the next connection");
-                lock(&core.images.shelf).interrupted();
                 return;
             }
             Err(missed) => {
@@ -68,7 +99,7 @@ async fn fetch(core: &Core, connection: &PeerConnection, id: ImageId) -> Result<
     let total = image.sealed_len.saturating_sub(CHAT_TAG_LEN as u32);
     progress(core, id, 0, total);
     let (mut send, mut recv) = connection.open_blob().await.map_err(broken)?;
-    write_blob_frame(&mut send, &BlobRequest::Get { id })
+    write_blob_frame(&mut send, &BlobRequest::Get { id }, CHAT_IMAGE_STALL)
         .await
         .map_err(broken)?;
     let _ = send.finish();
@@ -97,9 +128,6 @@ async fn fetch(core: &Core, connection: &PeerConnection, id: ImageId) -> Result<
     )
     .await
     .map_err(broken)?;
-    let plain = open_image(&image.key, &id, &sealed).map_err(|_| Missed::Invalid)?;
-    if !is_announced(&image, &plain) {
-        return Err(Missed::Invalid);
-    }
-    Ok(plain)
+    let opened = tokio::task::spawn_blocking(move || open_announced(&image, &sealed)).await;
+    opened.map_err(broken)?.map_err(|_| Missed::Invalid)
 }

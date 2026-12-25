@@ -61,9 +61,17 @@ pub(super) struct StreamRoutes {
     pub(super) blob: mpsc::Sender<BiStream>,
 }
 
+async fn hand(conn: &quinn::Connection, route: &mpsc::Sender<BiStream>, stream: BiStream) {
+    tokio::select! {
+        _ = route.send(stream) => {}
+        _ = conn.closed() => {}
+    }
+}
+
 pub(super) async fn route_streams(conn: quinn::Connection, routes: StreamRoutes) {
     while let Ok((send, mut recv)) = conn.accept_bi().await {
         let routes = routes.clone();
+        let conn = conn.clone();
         tokio::spawn(async move {
             let mut kind = [0u8; 1];
             let read = tokio::time::timeout(HELLO_TIMEOUT, recv.read_exact(&mut kind)).await;
@@ -71,12 +79,8 @@ pub(super) async fn route_streams(conn: quinn::Connection, routes: StreamRoutes)
                 return;
             }
             match kind[0] {
-                STREAM_CONTROL => {
-                    let _ = routes.control.send((send, recv)).await;
-                }
-                STREAM_INPUT => {
-                    let _ = routes.input.send((send, recv)).await;
-                }
+                STREAM_CONTROL => hand(&conn, &routes.control, (send, recv)).await,
+                STREAM_INPUT => hand(&conn, &routes.input, (send, recv)).await,
                 STREAM_BLOB => {
                     if let Err(refused) = routes.blob.try_send((send, recv)) {
                         debug!("blob stream refused: nobody is taking them");

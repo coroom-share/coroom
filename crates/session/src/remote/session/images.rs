@@ -2,10 +2,12 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use coroom_codec::picture::Picture;
-use coroom_transport::crypto::chat::seal_image;
+use coroom_transport::crypto::chat::{open_image, seal_image};
 
 use super::{RemoteSession, not_running};
-use crate::remote::chat::image::{ChatImageId, ChatImageState, check_picture, wire_image};
+use crate::remote::chat::image::{
+    ChatImageId, ChatImageState, Outgoing, check_picture, wire_image,
+};
 use crate::remote::chat::{self, ChatError};
 use crate::remote::guest::{Upload, upload_image};
 use crate::remote::{Command, SessionEvent, lock};
@@ -42,12 +44,16 @@ impl RemoteSession {
                 return Err(opening());
             }
             chat.can_send(now).map_err(SessionError::Chat)?;
-            chat.own_image_rate(now, picture.bytes.len())
-                .map_err(SessionError::Chat)?;
-            chat.own_rate(now, true).map_err(SessionError::Chat)?;
         }
         let sealed = seal_image(&picture.bytes).map_err(failed)?;
         let id = sealed.id;
+        {
+            let now = Instant::now();
+            let mut chat = lock(&self.core.chat);
+            chat.own_image_rate(now, sealed.sealed.len())
+                .map_err(SessionError::Chat)?;
+            chat.own_rate(now, true).map_err(SessionError::Chat)?;
+        }
         let command = Command::ChatImage {
             text,
             image: wire_image(picture, id, *sealed.key),
@@ -75,15 +81,14 @@ impl RemoteSession {
             .ring
             .own_leaf()
             .ok_or(SessionError::Chat(ChatError::NoKeys))?;
-        {
-            let now = Instant::now();
-            let mut chat = lock(&self.core.chat);
-            chat.can_send(now).map_err(SessionError::Chat)?;
-            chat.own_image_rate(now, picture.bytes.len())
-                .map_err(SessionError::Chat)?;
-        }
+        lock(&self.core.chat)
+            .can_send(Instant::now())
+            .map_err(SessionError::Chat)?;
         let sealed = seal_image(&picture.bytes).map_err(failed)?;
         let id = sealed.id;
+        lock(&self.core.chat)
+            .hold_own_image(Instant::now(), id, sealed.sealed.len())
+            .map_err(SessionError::Chat)?;
         let upload = Upload {
             connection,
             control,
@@ -95,33 +100,47 @@ impl RemoteSession {
         };
         let state = lock(&self.core.images.shelf).sending(id, Arc::new(picture.bytes.clone()));
         let mut uploads = lock(&self.core.images.uploads);
-        let turn = self.core.images.turns.take(id);
-        let task = runtime.spawn(upload_image(Arc::clone(&self.core), upload, turn));
-        uploads.insert(id, task.abort_handle());
-        drop(uploads);
         self.core.emit(SessionEvent::ChatImage {
             id: ChatImageId(id),
             state,
         });
+        let turn = self.core.images.turns.take(id);
+        let task = runtime.spawn(upload_image(Arc::clone(&self.core), upload, turn));
+        let task = task.abort_handle();
+        uploads.insert(id, Outgoing { task, left: false });
         Ok(ChatImageId(id))
     }
 
-    pub fn cancel_chat_image(&self, id: ChatImageId) {
-        if let Some(task) = lock(&self.core.images.uploads).remove(&id.0) {
-            task.abort();
+    pub fn cancel_chat_image(&self, id: ChatImageId) -> bool {
+        {
+            let mut uploads = lock(&self.core.images.uploads);
+            if uploads.get(&id.0).is_some_and(|upload| upload.left) {
+                return false;
+            }
+            if let Some(upload) = uploads.remove(&id.0) {
+                upload.task.abort();
+            }
         }
-        lock(&self.core.images.shelf).drop_outgoing(id.0, false);
+        lock(&self.core.chat).settle_own_image(Instant::now(), &id.0, false);
+        lock(&self.core.images.shelf).forget_own(id.0)
     }
 
-    pub fn fetch_chat_image(&self, id: ChatImageId) {
-        if self.core.role == Role::Guest && lock(&self.core.images.shelf).request(id.0) {
+    pub fn fetch_chat_image(&self, id: ChatImageId) -> bool {
+        let asked = self.core.role == Role::Guest && lock(&self.core.images.shelf).request(id.0);
+        if asked {
             self.core.images.wake.notify_one();
         }
+        asked
     }
 
     pub fn chat_image(&self, id: ChatImageId) -> Option<Arc<Vec<u8>>> {
         match self.core.role {
-            Role::Host => lock(&self.core.images.vault).open(&id.0).map(Arc::new),
+            Role::Host => {
+                let stored = lock(&self.core.images.vault).locked(&id.0)?;
+                open_image(&stored.key, &id.0, &stored.sealed)
+                    .ok()
+                    .map(Arc::new)
+            }
             Role::Guest => lock(&self.core.images.shelf).get(&id.0),
         }
     }

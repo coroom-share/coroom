@@ -4,6 +4,7 @@ use coroom_testkit::timing_assert;
 use coroom_transport::lossy::LossyConfig;
 
 use crate::common::{self, TestServer};
+use crate::session::During;
 use crate::{FPS, session};
 
 #[derive(Debug, Clone, Copy)]
@@ -26,6 +27,11 @@ fn bounds(profile: &str) -> Bounds {
             max_gap: ms(400),
             max_av_p95_ms: 60.0,
         },
+        "tight" | "tight-pictures" => Bounds {
+            min_fps: 27.0,
+            max_gap: ms(1200),
+            max_av_p95_ms: 100.0,
+        },
         _ => Bounds {
             min_fps: 25.5,
             max_gap: ms(650),
@@ -37,12 +43,15 @@ fn bounds(profile: &str) -> Bounds {
 #[derive(Debug, Clone)]
 pub struct Row {
     profile: String,
-    fps: f64,
+    pub fps: f64,
     link_loss: f64,
     receiver_loss: f64,
-    target_kbps: u32,
+    pub target_kbps: u32,
     gap: Duration,
     av_p95_ms: f64,
+    pub encoded_kbps: f64,
+    pub latency_p50_ms: f64,
+    pub latency_p95_ms: f64,
 }
 
 impl Row {
@@ -70,8 +79,9 @@ fn measure(
     profile: &str,
     seconds: u64,
     proxy: Option<LossyConfig>,
+    during: During<'_>,
 ) -> (Row, u64, u64) {
-    let (summary, fps, gap, link_loss) = session::run(server, profile, seconds, proxy);
+    let (summary, fps, gap, link_loss) = session::run(server, profile, seconds, proxy, during);
     println!("--- {profile} ---\n{summary}");
     let link = summary.link.clone().expect("link summary");
     let av = summary
@@ -89,6 +99,9 @@ fn measure(
         target_kbps: link.target_kbps,
         gap,
         av_p95_ms: av.p95_ms,
+        encoded_kbps: summary.bitrate_kbps,
+        latency_p50_ms: summary.total.p50_us as f64 / 1000.0,
+        latency_p95_ms: summary.total.p95_us as f64 / 1000.0,
     };
     (row, presented, frames)
 }
@@ -143,14 +156,15 @@ pub fn measure_checked(
     seconds: u64,
     proxy: Option<LossyConfig>,
     expected_loss: Option<f64>,
+    during: During<'_>,
 ) -> Row {
-    let (row, presented, frames) = measure(server, profile, seconds, proxy);
+    let (row, presented, frames) = measure(server, profile, seconds, proxy, during);
     println!("{}", row.markdown());
     let row = match check(&row, expected_loss, presented, frames) {
         Ok(()) => row,
         Err(first) => {
             println!("{first}: repeating the `{profile}` session once");
-            let (row, presented, frames) = measure(server, profile, seconds, proxy);
+            let (row, presented, frames) = measure(server, profile, seconds, proxy, during);
             println!("{}", row.markdown());
             if let Err(second) = check(&row, expected_loss, presented, frames) {
                 panic!("{profile}: out of bounds twice: {first}; {second}");

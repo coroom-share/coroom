@@ -2,34 +2,40 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
-use coroom_transport::crypto::chat::open_image;
-use coroom_transport::proto::blob::BlobRefusal;
+use coroom_transport::proto::blob::{BLOB_MAX_LEN, BlobRefusal};
 use zeroize::Zeroizing;
 
 use super::{CHAT_IMAGE_HOST_STORE, CHAT_IMAGE_UPLOAD_EXPIRY, CHAT_IMAGE_UPLOADS_WAITING, ImageId};
 
-struct Stored {
+#[derive(Clone)]
+pub(crate) struct Stored {
+    pub(crate) sealed: Arc<Vec<u8>>,
+    pub(crate) key: Zeroizing<[u8; 32]>,
+}
+
+struct Held {
     sealed: Arc<Vec<u8>>,
-    key: Zeroizing<[u8; 32]>,
+    at: Instant,
 }
 
 #[derive(Default)]
 pub(crate) struct Vault {
     arriving: BTreeSet<(u32, ImageId)>,
-    waiting: BTreeMap<(u32, ImageId), (Arc<Vec<u8>>, Instant)>,
+    waiting: BTreeMap<(u32, ImageId), Held>,
     stored: BTreeMap<ImageId, Stored>,
     order: VecDeque<ImageId>,
+    used: BTreeSet<ImageId>,
     bytes: usize,
 }
 
 impl Vault {
-    fn expire(&mut self, now: Instant) {
+    pub(crate) fn expire(&mut self, now: Instant) {
         self.waiting
-            .retain(|_, (_, at)| *at + CHAT_IMAGE_UPLOAD_EXPIRY > now);
+            .retain(|_, held| held.at + CHAT_IMAGE_UPLOAD_EXPIRY > now);
     }
 
     fn taken(&self, id: &ImageId) -> bool {
-        self.stored.contains_key(id)
+        self.used.contains(id)
             || self.arriving.iter().any(|(_, other)| other == id)
             || self.waiting.keys().any(|(_, other)| other == id)
     }
@@ -38,17 +44,27 @@ impl Vault {
         &mut self,
         guest: u32,
         id: ImageId,
+        len: u32,
         now: Instant,
     ) -> Result<(), BlobRefusal> {
+        if !(1..=BLOB_MAX_LEN).contains(&len) {
+            return Err(BlobRefusal::TooLarge);
+        }
         self.expire(now);
         if self.taken(&id) {
             return Err(BlobRefusal::Duplicate);
         }
-        let own = |key: &&(u32, ImageId)| key.0 == guest;
-        let uploads =
-            self.arriving.iter().filter(own).count() + self.waiting.keys().filter(own).count();
-        if uploads >= CHAT_IMAGE_UPLOADS_WAITING {
+        let arriving = self.arriving.iter().filter(|key| key.0 == guest).count();
+        if arriving >= CHAT_IMAGE_UPLOADS_WAITING {
             return Err(BlobRefusal::Full);
+        }
+        let waiting = self.waiting.iter().filter(|(key, _)| key.0 == guest);
+        let waiting: Vec<(Instant, (u32, ImageId))> =
+            waiting.map(|(key, held)| (held.at, *key)).collect();
+        if arriving + waiting.len() >= CHAT_IMAGE_UPLOADS_WAITING
+            && let Some((_, oldest)) = waiting.iter().min()
+        {
+            self.waiting.remove(oldest);
         }
         self.arriving.insert((guest, id));
         Ok(())
@@ -59,13 +75,15 @@ impl Vault {
     }
 
     pub(crate) fn hold(&mut self, guest: u32, id: ImageId, sealed: Arc<Vec<u8>>, now: Instant) {
+        self.expire(now);
         if self.arriving.remove(&(guest, id)) {
-            self.waiting.insert((guest, id), (sealed, now));
+            self.waiting.insert((guest, id), Held { sealed, at: now });
         }
     }
 
-    pub(crate) fn claim(&mut self, guest: u32, id: ImageId) -> Option<Arc<Vec<u8>>> {
-        self.waiting.remove(&(guest, id)).map(|(sealed, _)| sealed)
+    pub(crate) fn claim(&mut self, guest: u32, id: ImageId, now: Instant) -> Option<Arc<Vec<u8>>> {
+        self.expire(now);
+        self.waiting.remove(&(guest, id)).map(|held| held.sealed)
     }
 
     pub(crate) fn keep(
@@ -75,7 +93,7 @@ impl Vault {
         sealed: Arc<Vec<u8>>,
     ) -> Vec<ImageId> {
         let mut dropped = Vec::new();
-        if self.stored.contains_key(&id) {
+        if !self.used.insert(id) {
             return dropped;
         }
         self.bytes += sealed.len();
@@ -110,9 +128,8 @@ impl Vault {
         self.stored.get(id).map(|stored| Arc::clone(&stored.sealed))
     }
 
-    pub(crate) fn open(&self, id: &ImageId) -> Option<Vec<u8>> {
-        let stored = self.stored.get(id)?;
-        open_image(&stored.key, id, &stored.sealed).ok()
+    pub(crate) fn locked(&self, id: &ImageId) -> Option<Stored> {
+        self.stored.get(id).cloned()
     }
 
     pub(crate) fn keep_only(&mut self, ids: &BTreeSet<ImageId>) -> Vec<ImageId> {

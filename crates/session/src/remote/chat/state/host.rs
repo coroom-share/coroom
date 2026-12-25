@@ -22,6 +22,7 @@ impl ChatState {
             .map_err(ChatError::too_fast)
     }
 
+    #[cfg(test)]
     pub(crate) fn accept_from_guest(
         &mut self,
         guest: u32,
@@ -29,6 +30,18 @@ impl ChatState {
         name: &str,
         sealed: &SealedChat,
         now: Instant,
+    ) -> Result<ChatEntry, String> {
+        let entry = self.open_from_guest(guest, leaf, name, sealed)?;
+        self.count_from_guest(guest, [guest as u8; 32], &entry, now)?;
+        Ok(entry)
+    }
+
+    pub(crate) fn open_from_guest(
+        &mut self,
+        guest: u32,
+        leaf: u32,
+        name: &str,
+        sealed: &SealedChat,
     ) -> Result<ChatEntry, String> {
         if sealed.sender_leaf != leaf {
             return Err(format!(
@@ -63,6 +76,23 @@ impl ChatState {
         {
             return Err("its image is out of limits".to_owned());
         }
+        Ok(ChatEntry {
+            guest,
+            leaf,
+            name: truncate_name(name),
+            text,
+            at_unix_ms: 0,
+            image: entry.image,
+        })
+    }
+
+    pub(crate) fn count_from_guest(
+        &mut self,
+        guest: u32,
+        member: [u8; 32],
+        entry: &ChatEntry,
+        now: Instant,
+    ) -> Result<(), String> {
         self.guest_rates
             .entry(guest)
             .or_default()
@@ -73,21 +103,15 @@ impl ChatState {
                     CHAT_RATE_WINDOW.as_secs()
                 )
             })?;
-        if let Some(image) = &entry.image {
-            self.guest_images
-                .entry(guest)
-                .or_default()
-                .try_record(now, image.sealed_len as usize)
-                .map_err(|_| "the sender is sending too many images".to_owned())?;
-        }
-        Ok(ChatEntry {
-            guest,
-            leaf,
-            name: truncate_name(name),
-            text,
-            at_unix_ms: 0,
-            image: entry.image,
-        })
+        let Some(image) = &entry.image else {
+            return Ok(());
+        };
+        self.member_images.retain(|_, rate| !rate.is_idle(now));
+        self.member_images
+            .entry(member)
+            .or_default()
+            .try_record(now, image.sealed_len as usize)
+            .map_err(|_| "the sender is sending too many images".to_owned())
     }
 
     pub(crate) fn post(
@@ -120,7 +144,6 @@ impl ChatState {
 
     pub(crate) fn forget_guest(&mut self, guest: u32) {
         self.guest_rates.remove(&guest);
-        self.guest_images.remove(&guest);
     }
 
     pub(crate) fn image_ids(&self) -> BTreeSet<ImageId> {

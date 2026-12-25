@@ -117,11 +117,14 @@ fn presentation(ledger: &LatencyLedger) -> (f64, Duration) {
     (fps, gap)
 }
 
+pub type During<'a> = &'a dyn Fn(&RemoteSession, &RemoteSession);
+
 pub fn run(
     server: &TestServer,
     profile: &str,
     seconds: u64,
     proxy: Option<LossyConfig>,
+    during: During<'_>,
 ) -> (LatencySummary, f64, Duration, f64) {
     let mut host_config = server.config();
     let mut guest_config = server.config();
@@ -143,6 +146,7 @@ pub fn run(
     let mut host = host(host_config);
     let code = room_code(&host);
     let mut guest = guest(guest_config, &code, u64::from(FPS) * seconds);
+    during(&host, &guest);
     let finished = guest.wait(Duration::from_secs(seconds * 4 + 30));
     assert!(
         finished,

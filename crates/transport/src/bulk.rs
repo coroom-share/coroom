@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-pub const BULK_START_KBPS: u32 = 2_000;
+pub const BULK_START_KBPS: u32 = 1_000;
 
-pub const BULK_FLOOR_KBPS: u32 = 500;
+pub const BULK_FLOOR_KBPS: u32 = 100;
 
 pub const BULK_CEILING_KBPS: u32 = 20_000;
 
@@ -12,11 +12,15 @@ pub const BULK_GROWTH: f64 = 1.25;
 
 pub const BULK_BACKOFF: f64 = 0.6;
 
-pub const BULK_RTT_MARGIN: Duration = Duration::from_millis(20);
+pub const BULK_RTT_MARGIN: Duration = Duration::from_millis(10);
 
 pub const BULK_BASE_WINDOW: Duration = Duration::from_secs(5);
 
 pub const BULK_BURST: Duration = Duration::from_millis(20);
+
+pub const BULK_IDLE: Duration = Duration::from_secs(1);
+
+pub const BULK_BUSY_SHARE: f64 = 0.5;
 
 pub const BULK_MIN_CHUNK: usize = 1200;
 
@@ -32,8 +36,10 @@ pub struct BulkPacer {
     ceiling_kbps: u32,
     credit: f64,
     refilled: Instant,
+    granted: usize,
     stepped: Option<Instant>,
     lost: Option<u64>,
+    pressed: bool,
     base: [Option<Duration>; 2],
     base_rotated: Instant,
 }
@@ -45,8 +51,10 @@ impl BulkPacer {
             ceiling_kbps: BULK_CEILING_KBPS,
             credit: 0.0,
             refilled: now,
+            granted: 0,
             stepped: None,
             lost: None,
+            pressed: false,
             base: [None; 2],
             base_rotated: now,
         }
@@ -67,6 +75,10 @@ impl BulkPacer {
     pub fn set_ceiling_kbps(&mut self, kbps: u32) {
         self.ceiling_kbps = kbps.max(1);
         self.clamp();
+    }
+
+    pub fn set_pressed(&mut self, pressed: bool) {
+        self.pressed = pressed;
     }
 
     fn clamp(&mut self) {
@@ -95,24 +107,41 @@ impl BulkPacer {
         self.base[0] = Some(self.base[0].map_or(rtt, |base| base.min(rtt)));
     }
 
+    fn rest(&mut self) {
+        self.rate_kbps = self.rate_kbps.min(f64::from(BULK_START_KBPS));
+        self.clamp();
+        self.granted = 0;
+        self.stepped = None;
+        self.lost = None;
+    }
+
     pub fn observe(&mut self, now: Instant, sample: PathSample) {
         self.track_base(now, sample.rtt);
-        if self
-            .stepped
-            .is_some_and(|at| now.saturating_duration_since(at) < BULK_STEP)
-        {
+        if now.saturating_duration_since(self.refilled) >= BULK_IDLE {
+            self.rest();
+        }
+        let Some(stepped) = self.stepped else {
+            self.stepped = Some(now);
+            self.lost = Some(sample.lost_packets);
+            return;
+        };
+        let elapsed = now.saturating_duration_since(stepped);
+        if elapsed < BULK_STEP {
             return;
         }
         self.stepped = Some(now);
         let lost = self.lost.is_some_and(|seen| sample.lost_packets > seen);
         self.lost = Some(sample.lost_packets);
         let base = self.base_rtt().unwrap_or(sample.rtt);
-        let delayed = sample.rtt > base + BULK_RTT_MARGIN.max(base / 4);
-        self.rate_kbps *= if lost || delayed {
-            BULK_BACKOFF
-        } else {
-            BULK_GROWTH
-        };
+        let delayed = sample.rtt > base + BULK_RTT_MARGIN;
+        let allowed = self.bytes_per_second() * elapsed.as_secs_f64();
+        let busy = self.granted as f64 >= allowed * BULK_BUSY_SHARE;
+        self.granted = 0;
+        if lost || delayed || self.pressed {
+            self.rate_kbps *= BULK_BACKOFF;
+        } else if busy {
+            self.rate_kbps *= BULK_GROWTH;
+        }
         self.clamp();
     }
 
@@ -130,6 +159,7 @@ impl BulkPacer {
         }
         let granted = wanted.min(self.credit as usize);
         self.credit -= granted as f64;
+        self.granted += granted;
         granted
     }
 

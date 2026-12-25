@@ -77,7 +77,11 @@ impl fmt::Display for LoadError {
 impl std::error::Error for LoadError {}
 
 fn read_file(path: &Path) -> Result<Vec<u8>, LoadError> {
-    let unreadable = |err: std::io::Error| LoadError::Unreadable(err.to_string());
+    let shown = path.display();
+    let unreadable = |err: std::io::Error| LoadError::Unreadable(format!("{shown}: {err}"));
+    if !std::fs::metadata(path).map_err(unreadable)?.is_file() {
+        return Err(LoadError::Unreadable(format!("{shown} is not a file")));
+    }
     let mut bytes = Vec::new();
     File::open(path)
         .map_err(unreadable)?

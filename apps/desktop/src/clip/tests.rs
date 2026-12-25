@@ -17,11 +17,16 @@ fn what_is_offered_becomes_a_picture_or_says_why_not() {
     let read = load(Offered::File(file)).expect("file");
     assert_eq!((read.width, read.height), (8, 6));
 
-    let missing = load(Offered::File(dir.path().join("nothing here")));
+    let nothing = dir.path().join("nothing here");
+    let missing = load(Offered::File(nothing.clone())).expect_err("missing");
+    let said = missing.to_string();
+    assert!(matches!(missing, LoadError::Unreadable(_)), "{missing:?}");
     assert!(
-        matches!(missing, Err(LoadError::Unreadable(_))),
-        "{missing:?}"
+        said.contains("nothing here"),
+        "the path that was tried: {said}"
     );
+    let folder = load(Offered::File(dir.path().to_owned())).expect_err("a folder");
+    assert!(folder.to_string().ends_with("is not a file"), "{folder}");
     let text = dir.path().join("notes.png");
     std::fs::write(&text, "not a picture").expect("write");
     assert_eq!(
@@ -29,9 +34,11 @@ fn what_is_offered_becomes_a_picture_or_says_why_not() {
         Err(LoadError::Picture(PictureError::Unsupported))
     );
     let huge = dir.path().join("huge.png");
-    File::create(&huge)
-        .and_then(|file| file.set_len(SOURCE_MAX_BYTES as u64 + 1024))
-        .expect("a file over the limit");
+    let file = File::create(&huge).expect("create");
+    if file.set_len(1 << 40).is_err() {
+        file.set_len(SOURCE_MAX_BYTES as u64 + 1024)
+            .expect("a file over the limit");
+    }
     let refused = load(Offered::File(huge));
     assert_eq!(refused, Err(LoadError::Picture(PictureError::TooLarge)));
     let said = refused.expect_err("refused").to_string();

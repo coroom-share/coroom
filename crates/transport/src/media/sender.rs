@@ -142,6 +142,14 @@ impl MediaSender {
         )
     }
 
+    pub fn queue_delay(&self, now: Instant) -> Duration {
+        self.state.lock().map_or(Duration::ZERO, |state| {
+            state
+                .limiting()
+                .map_or(Duration::ZERO, |source| source.rate.queue_delay_at(now))
+        })
+    }
+
     pub fn rate(&self) -> Option<RateController> {
         let state = self.state.lock().ok()?;
         Some(state.limiting().map_or_else(

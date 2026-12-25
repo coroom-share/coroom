@@ -23,14 +23,12 @@ impl PeerConnection {
     }
 
     pub async fn accept_blob(&self) -> Result<BiStream, TransportError> {
-        let (send, recv) = self
-            .inner
-            .blob
-            .lock()
-            .await
-            .recv()
-            .await
-            .ok_or(TransportError::Closed)?;
+        let mut streams = self.inner.blob.lock().await;
+        let stream = tokio::select! {
+            stream = streams.recv() => stream,
+            _ = self.inner.conn.closed() => None,
+        };
+        let (send, recv) = stream.ok_or(TransportError::Closed)?;
         let _ = send.set_priority(BLOB_PRIORITY);
         Ok((send, recv))
     }
@@ -51,8 +49,12 @@ impl PeerConnection {
 pub async fn write_blob_frame<T: Serialize>(
     send: &mut quinn::SendStream,
     message: &T,
+    stall: Duration,
 ) -> Result<(), TransportError> {
-    send.write_all(&codec::encode(message)?).await?;
+    let frame = codec::encode(message)?;
+    tokio::time::timeout(stall, send.write_all(&frame))
+        .await
+        .map_err(|_| TransportError::Timeout("blob"))??;
     Ok(())
 }
 
@@ -71,6 +73,7 @@ pub async fn write_paced(
     send: &mut quinn::SendStream,
     data: &[u8],
     pacer: &Mutex<BulkPacer>,
+    stall: Duration,
     mut progress: impl FnMut(usize),
 ) -> Result<(), TransportError> {
     let mut sent = 0;
@@ -86,7 +89,9 @@ pub async fn write_paced(
             tokio::time::sleep(delay).await;
             continue;
         }
-        send.write_all(&data[sent..sent + granted]).await?;
+        tokio::time::timeout(stall, send.write_all(&data[sent..sent + granted]))
+            .await
+            .map_err(|_| TransportError::Timeout("blob"))??;
         sent += granted;
         progress(sent);
     }
@@ -109,5 +114,6 @@ pub async fn read_blob(
         data.extend_from_slice(&chunk[..want]);
         progress(data.len());
     }
+    data.shrink_to_fit();
     Ok(data)
 }

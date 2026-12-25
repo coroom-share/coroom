@@ -17,54 +17,6 @@ fn queue(shelf: &mut Shelf) -> Vec<ImageId> {
 }
 
 #[test]
-fn an_own_image_is_ready_when_its_message_comes_back() {
-    let mut shelf = Shelf::default();
-    let plain = Arc::new(vec![7u8; 5000]);
-    let state = shelf.sending(id(1), Arc::clone(&plain));
-    assert_eq!(
-        state,
-        ChatImageState::Sending {
-            sent: 0,
-            total: 5000
-        }
-    );
-    assert_eq!(shelf.state(&id(1)), Some(state));
-    assert_eq!(
-        shelf.get(&id(1)),
-        Some(Arc::clone(&plain)),
-        "shown while it goes"
-    );
-    assert_eq!(
-        shelf.sent(id(1), 9000),
-        Some(ChatImageState::Sending {
-            sent: 5000,
-            total: 5000
-        })
-    );
-    assert_eq!(shelf.sent(id(2), 10), None);
-    assert!(shelf.is_outgoing(&id(1)));
-    assert_eq!(shelf.learn(id(1)), vec![(id(1), READY)]);
-    assert!(!shelf.is_outgoing(&id(1)));
-    assert_eq!(shelf.next(), None, "nothing to download");
-    assert_eq!(shelf.state(&id(1)), Some(READY));
-    assert_eq!(shelf.get(&id(1)), Some(plain));
-}
-
-#[test]
-fn an_upload_that_fails_says_so_and_a_cancelled_one_disappears() {
-    let mut shelf = Shelf::default();
-    shelf.sending(id(1), Arc::new(vec![0; 10]));
-    shelf.sending(id(2), Arc::new(vec![0; 10]));
-    let failed = ChatImageState::Failed(ChatImageFailure::Send);
-    assert_eq!(shelf.drop_outgoing(id(1), true), Some(failed));
-    assert_eq!(shelf.state(&id(1)), Some(failed));
-    assert_eq!(shelf.get(&id(1)), None);
-    assert_eq!(shelf.drop_outgoing(id(2), false), None);
-    assert_eq!(shelf.state(&id(2)), None);
-    assert_eq!(shelf.drop_outgoing(id(2), true), None, "already gone");
-}
-
-#[test]
 fn images_of_others_come_one_at_a_time_in_order() {
     let mut shelf = Shelf::default();
     assert!(shelf.learn(id(1)).is_empty());
@@ -142,13 +94,35 @@ fn an_interrupted_download_goes_back_to_the_front() {
     shelf.learn(id(2));
     assert_eq!(shelf.next(), Some(id(1)));
     shelf.fetching(id(1), 50, 100);
-    shelf.interrupted();
+    assert!(!shelf.interrupted(id(2)), "not the one on its way");
+    assert!(shelf.interrupted(id(1)));
     assert_eq!(shelf.state(&id(1)), Some(ChatImageState::Waiting));
     assert_eq!(shelf.next(), Some(id(1)));
-    shelf.interrupted();
-    shelf.interrupted();
+    assert!(shelf.interrupted(id(1)));
+    assert!(!shelf.interrupted(id(1)), "only once");
     assert_eq!(shelf.next(), Some(id(1)));
-    assert_eq!(shelf.next(), Some(id(2)));
+    assert!(shelf.wants(&id(1)));
+    shelf.clear();
+    assert!(!shelf.wants(&id(1)));
+    assert!(!shelf.interrupted(id(1)), "nobody wants it any more");
+    assert_eq!(shelf.next(), None);
+}
+
+#[test]
+fn a_full_store_lets_go_of_the_oldest_message_whatever_came_first() {
+    let mut shelf = Shelf::default();
+    let third = CHAT_IMAGE_STORE / 3;
+    shelf.learn_history(&[id(1), id(2), id(3)]);
+    for n in [3, 2, 1] {
+        assert_eq!(shelf.next(), Some(id(n)), "the newest comes first");
+        assert_eq!(shelf.fetched(id(n), vec![0; third]), vec![(id(n), READY)]);
+    }
+    shelf.learn(id(4));
+    assert_eq!(shelf.next(), Some(id(4)));
+    let changes = shelf.fetched(id(4), vec![0; third]);
+    let waiting = ChatImageState::Waiting;
+    assert_eq!(changes, vec![(id(4), READY), (id(1), waiting)]);
+    assert!(shelf.get(&id(3)).is_some() && shelf.get(&id(1)).is_none());
 }
 
 #[test]

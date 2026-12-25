@@ -78,6 +78,8 @@ with the most loss.
   `set_repair_ratio(r)` (clamped 0–1; normally computed from `Feedback`), `repair_ratio()`.
 - `target_kbps()`: min of reporting receivers (initial while none reports).
 - `rate()`: copy of the limiting receiver's rate controller (estimate, queue, loss).
+- `queue_delay(now)`: the queue that receiver's controller measures (`RateController::queue_delay_at`,
+  which fades with the age of the measure; zero while none reports). Chat pictures yield to it.
 - `path_loss()`: highest loss (`RateController::loss`, 0..1) among the receivers that reported;
   `None` while none has (the host sizes game audio copies with it).
 - `source_target_kbps(id)`: that receiver's target if it reported.

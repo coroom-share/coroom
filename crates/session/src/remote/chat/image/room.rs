@@ -13,8 +13,14 @@ pub(crate) struct Images {
     pub(crate) vault: Mutex<Vault>,
     pub(crate) wake: Notify,
     pub(crate) echoed: Notify,
+    pub(crate) stale: Notify,
     pub(crate) turns: Arc<Turns>,
-    pub(crate) uploads: Mutex<BTreeMap<ImageId, AbortHandle>>,
+    pub(crate) uploads: Mutex<BTreeMap<ImageId, Outgoing>>,
+}
+
+pub(crate) struct Outgoing {
+    pub(crate) task: AbortHandle,
+    pub(crate) left: bool,
 }
 
 impl Core {
@@ -44,11 +50,15 @@ impl Core {
         };
         self.image_states(changes);
         self.images.echoed.notify_waiters();
+        if history {
+            self.images.stale.notify_waiters();
+        }
         self.images.wake.notify_one();
     }
 
     pub(crate) fn forget_images(&self) {
         lock(&self.images.shelf).clear();
         lock(&self.images.vault).clear();
+        self.images.stale.notify_waiters();
     }
 }

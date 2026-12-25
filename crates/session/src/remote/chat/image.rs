@@ -1,3 +1,4 @@
+mod arrival;
 mod display;
 mod pace;
 mod rate;
@@ -14,10 +15,15 @@ use coroom_codec::picture::{Format, Picture, probe};
 use coroom_transport::proto::control::{CHAT_IMAGE_ID_LEN, CHAT_TAG_LEN, ChatImage};
 use coroom_transport::proto::hex;
 
+pub(crate) use arrival::open_announced;
 pub use coroom_transport::proto::control::ChatImageFormat;
-pub use pace::{CHAT_IMAGE_RELAY_FLOOR_KBPS, image_ceiling_kbps, image_upload_ceiling_kbps};
+pub(crate) use pace::room_video;
+pub use pace::{
+    CHAT_IMAGE_RELAY_FLOOR_KBPS, CHAT_IMAGE_YIELD_QUEUE, image_ceiling_kbps,
+    image_upload_ceiling_kbps,
+};
 pub(crate) use rate::ImageRate;
-pub(crate) use room::Images;
+pub(crate) use room::{Images, Outgoing};
 pub(crate) use shelf::Shelf;
 pub(crate) use turn::{Turn, Turns};
 pub(crate) use vault::Vault;
@@ -46,9 +52,9 @@ pub const CHAT_IMAGE_STALL: Duration = Duration::from_secs(20);
 
 pub const CHAT_IMAGE_PROGRESS_PERIOD: Duration = Duration::from_millis(100);
 
-pub const CHAT_IMAGE_UPLOAD_DEADLINE: Duration = Duration::from_secs(600);
+pub const CHAT_IMAGE_UPLOAD_DEADLINE: Duration = Duration::from_secs(900);
 
-pub const CHAT_IMAGE_PACE_PERIOD: Duration = Duration::from_millis(500);
+pub const CHAT_IMAGE_PACE_PERIOD: Duration = Duration::from_millis(100);
 
 pub(crate) type ImageId = [u8; CHAT_IMAGE_ID_LEN];
 

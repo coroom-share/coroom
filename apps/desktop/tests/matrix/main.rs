@@ -2,6 +2,7 @@
 mod common;
 mod measure;
 mod netem;
+mod pictures;
 mod session;
 
 use std::sync::{Mutex, MutexGuard};
@@ -42,7 +43,7 @@ fn lossy_matrix() {
         .map(|profile| {
             let config = LossyConfig::profile(profile).expect("profile");
             let loss = Some(config.loss * 100.0);
-            measure_checked(&server, profile, seconds, Some(config), loss)
+            measure_checked(&server, profile, seconds, Some(config), loss, &|_, _| {})
         })
         .collect();
     print_table(
@@ -70,12 +71,43 @@ fn netem_matrix() {
             eprintln!("the kernel has no sch_netem: netem_matrix skipped");
             return;
         }
-        rows.push(measure_checked(&server, profile, seconds, None, None));
+        rows.push(measure_checked(
+            &server,
+            profile,
+            seconds,
+            None,
+            None,
+            &|_, _| {},
+        ));
     }
     print_table(
         &format!("Matrix with tc netem ({seconds} s per profile)"),
         &rows,
     );
+    drop(server);
+}
+
+#[test]
+fn pictures_do_not_disturb_a_tight_link() {
+    let _serial = serial();
+    common::load_factor();
+    let server = TestServer::start();
+    let seconds = 20;
+    let link = Some(pictures::tight());
+    let quiet = measure_checked(&server, "tight", seconds, link, None, &|_, _| {});
+    let busy = measure_checked(
+        &server,
+        "tight-pictures",
+        seconds,
+        link,
+        None,
+        &|host, guest| pictures::exchange(host, guest, u64::from(FPS) * seconds * 6 / 10),
+    );
+    print_table(
+        &format!("A tight link without and with pictures ({seconds} s each)"),
+        &[quiet.clone(), busy.clone()],
+    );
+    pictures::compare(&quiet, &busy);
     drop(server);
 }
 

@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use coroom_transport::bulk::BulkPacer;
-use coroom_transport::proto::blob::{BLOB_MAX_LEN, BlobId, BlobRefusal, BlobReply, BlobRequest};
+use coroom_transport::proto::blob::{BlobId, BlobRefusal, BlobReply, BlobRequest};
 use coroom_transport::quic::{read_blob, read_blob_frame, write_blob_frame, write_paced};
 use coroom_transport::{Path, PeerConnection, RecvStream, SendStream, TransportError};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
@@ -13,7 +13,7 @@ use super::links::VideoState;
 use crate::GuestId;
 use crate::remote::chat::image::{
     CHAT_IMAGE_PACE_PERIOD, CHAT_IMAGE_STALL, CHAT_IMAGE_STREAMS, CHAT_IMAGE_UPLOAD_DEADLINE,
-    image_ceiling_kbps,
+    CHAT_IMAGE_YIELD_QUEUE, image_ceiling_kbps, room_video,
 };
 use crate::remote::lock;
 
@@ -49,8 +49,12 @@ pub(super) fn blob_reader(ctx: &Arc<HostCtx>, guest: GuestId, connection: PeerCo
     });
 }
 
+async fn reply(send: &mut SendStream, reply: &BlobReply) -> Result<(), TransportError> {
+    write_blob_frame(send, reply, CHAT_IMAGE_STALL).await
+}
+
 async fn refuse(send: &mut SendStream, refusal: BlobRefusal) -> Result<(), TransportError> {
-    write_blob_frame(send, &BlobReply::Refused(refusal)).await?;
+    reply(send, &BlobReply::Refused(refusal)).await?;
     let _ = send.finish();
     Ok(())
 }
@@ -82,11 +86,7 @@ impl Peer {
         recv: &mut RecvStream,
     ) -> Result<(), TransportError> {
         let vault = &self.ctx.core.images.vault;
-        let admitted = if (1..=BLOB_MAX_LEN).contains(&len) {
-            lock(vault).admit(self.guest.0, id, Instant::now())
-        } else {
-            Err(BlobRefusal::TooLarge)
-        };
+        let admitted = lock(vault).admit(self.guest.0, id, len, Instant::now());
         if let Err(refusal) = admitted {
             return refuse(send, refusal).await;
         }
@@ -100,7 +100,7 @@ impl Peer {
         match body {
             Ok(sealed) => {
                 lock(vault).hold(self.guest.0, id, Arc::new(sealed), Instant::now());
-                write_blob_frame(send, &BlobReply::Stored).await?;
+                reply(send, &BlobReply::Stored).await?;
                 let _ = send.finish();
                 Ok(())
             }
@@ -119,27 +119,36 @@ impl Peer {
         let found = BlobReply::Found {
             len: sealed.len() as u32,
         };
-        write_blob_frame(send, &found).await?;
+        reply(send, &found).await?;
         self.set_ceiling();
         let mut paced = Instant::now();
-        write_paced(&self.connection, send, &sealed, &self.pacer, |_| {
+        let pace = |_| {
             if paced.elapsed() >= CHAT_IMAGE_PACE_PERIOD {
                 paced = Instant::now();
                 self.set_ceiling();
             }
-        })
-        .await?;
+        };
+        let (to, pacer) = (&self.connection, &self.pacer);
+        write_paced(to, send, &sealed, pacer, CHAT_IMAGE_STALL, pace).await?;
         let _ = send.finish();
         Ok(())
     }
 
     fn set_ceiling(&self) {
-        let video = lock(&self.ctx.links)
-            .guests
-            .get(&self.guest)
-            .filter(|link| link.video != VideoState::Paused && self.ctx.core.shared.sharing())
-            .map_or(0, |link| link.sender.target_kbps());
+        let now = Instant::now();
+        let mut watching = Vec::new();
+        if self.ctx.core.shared.sharing() {
+            for (guest, link) in &lock(&self.ctx.links).guests {
+                if link.video != VideoState::Paused {
+                    let (video, queue) = (link.sender.target_kbps(), link.sender.queue_delay(now));
+                    watching.push((*guest == self.guest, video, queue));
+                }
+            }
+        }
+        let (video, queue) = room_video(&watching);
         let relay = (self.connection.path() == Path::Relayed).then(|| self.ctx.relay_cap_kbps());
-        lock(&self.pacer).set_ceiling_kbps(image_ceiling_kbps(video, relay));
+        let mut pacer = lock(&self.pacer);
+        pacer.set_ceiling_kbps(image_ceiling_kbps(video, relay));
+        pacer.set_pressed(queue >= CHAT_IMAGE_YIELD_QUEUE);
     }
 }

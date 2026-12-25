@@ -20,6 +20,7 @@ Peer-to-peer QUIC: one `Endpoint` per process, one `PeerConnection` per peer.
   `STREAM_INPUT = 0x02`, `STREAM_BLOB = 0x03`, see `docs/specs/transport/bulk.md`). The guest always opens control (`open_control`), the host accepts it
   (`accept_control`); both exchange `Hello` and then length-framed `ControlMessage`s. Through the
   relay it works the same: the relay opens one control stream per guest on the host connection.
+  A stream nobody takes waits to be handed over only while its connection lives.
 - Per-track datagrams: one task per connection reads every datagram and splits by header track:
   input (`coroom_proto::input`, track `Input`) to `read_input_datagram`, audio (`Audio`, `Voice`) to
   `read_audio_datagram`, control (`Control`) to `read_control_datagram`, the rest (video) to

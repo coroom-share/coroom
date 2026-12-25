@@ -24,7 +24,7 @@ async fn serve_one(host: PeerConnection, stored: Arc<Mutex<Vec<u8>>>) {
             let mut body = vec![0u8; len as usize];
             recv.read_exact(&mut body).await.expect("body");
             *stored.lock().expect("lock") = body;
-            write_blob_frame(&mut send, &BlobReply::Stored)
+            write_blob_frame(&mut send, &BlobReply::Stored, TIMEOUT)
                 .await
                 .expect("reply");
         }
@@ -33,15 +33,21 @@ async fn serve_one(host: PeerConnection, stored: Arc<Mutex<Vec<u8>>>) {
             let found = BlobReply::Found {
                 len: body.len() as u32,
             };
-            write_blob_frame(&mut send, &found).await.expect("reply");
-            write_paced(&host, &mut send, &body, &pacer, |_| {})
+            write_blob_frame(&mut send, &found, TIMEOUT)
+                .await
+                .expect("reply");
+            write_paced(&host, &mut send, &body, &pacer, TIMEOUT, |_| {})
                 .await
                 .expect("body");
         }
         BlobRequest::Get { .. } => {
-            write_blob_frame(&mut send, &BlobReply::Refused(BlobRefusal::Unknown))
-                .await
-                .expect("reply");
+            write_blob_frame(
+                &mut send,
+                &BlobReply::Refused(BlobRefusal::Unknown),
+                TIMEOUT,
+            )
+            .await
+            .expect("reply");
         }
     }
     let _ = send.finish();
@@ -63,9 +69,11 @@ async fn a_blob_goes_up_and_comes_back_on_its_own_streams() {
         id: [7; 16],
         len: data.len() as u32,
     };
-    write_blob_frame(&mut send, &put).await.expect("request");
+    write_blob_frame(&mut send, &put, TIMEOUT)
+        .await
+        .expect("request");
     let mut steps = Vec::new();
-    write_paced(&guest_conn, &mut send, &data, &pacer, |sent| {
+    write_paced(&guest_conn, &mut send, &data, &pacer, TIMEOUT, |sent| {
         steps.push(sent)
     })
     .await
@@ -84,7 +92,7 @@ async fn a_blob_goes_up_and_comes_back_on_its_own_streams() {
     for (id, expected) in [([7; 16], Some(&data)), ([8; 16], None)] {
         let serving = tokio::spawn(serve_one(host_conn.clone(), Arc::clone(&stored)));
         let (mut send, mut recv) = guest_conn.open_blob().await.expect("stream");
-        write_blob_frame(&mut send, &BlobRequest::Get { id })
+        write_blob_frame(&mut send, &BlobRequest::Get { id }, TIMEOUT)
             .await
             .expect("request");
         let reply = tokio::time::timeout(TIMEOUT, read_blob_frame::<BlobReply>(&mut recv))
@@ -128,7 +136,7 @@ async fn a_paced_write_keeps_to_its_ceiling() {
     let data = payload(50_000);
     let (mut send, _recv) = guest_conn.open_blob().await.expect("stream");
     let started = Instant::now();
-    write_paced(&guest_conn, &mut send, &data, &pacer, |_| {})
+    write_paced(&guest_conn, &mut send, &data, &pacer, TIMEOUT, |_| {})
         .await
         .expect("write");
     let took = started.elapsed();
@@ -144,29 +152,25 @@ async fn a_paced_write_keeps_to_its_ceiling() {
 async fn blob_streams_nobody_takes_are_refused_instead_of_piling_up() {
     let (_host, _host_conn, _guest, guest_conn) =
         connected_pair(EndpointOptions::default(), None).await;
-    let mut waiting = Vec::new();
+    let mut waiting = tokio::task::JoinSet::new();
+    let mut held = Vec::new();
     for _ in 0..12 {
         let (mut send, mut recv) = guest_conn.open_blob().await.expect("stream");
-        write_blob_frame(&mut send, &BlobRequest::Get { id: [1; 16] })
+        write_blob_frame(&mut send, &BlobRequest::Get { id: [1; 16] }, TIMEOUT)
             .await
             .expect("request");
-        waiting.push(tokio::spawn(async move {
-            let _send = send;
-            tokio::time::timeout(
-                Duration::from_secs(3),
-                read_blob_frame::<BlobReply>(&mut recv),
-            )
+        held.push(send);
+        waiting.spawn(async move { read_blob_frame::<BlobReply>(&mut recv).await });
+    }
+    for _ in 0..4 {
+        let refused = tokio::time::timeout(TIMEOUT, waiting.join_next())
             .await
-        }));
+            .expect("four streams are refused")
+            .expect("a stream")
+            .expect("task");
+        assert!(refused.is_err(), "nobody answers, yet {refused:?}");
     }
-    let mut refused = 0;
-    let mut held = 0;
-    for task in waiting {
-        match task.await.expect("task") {
-            Ok(Err(_)) => refused += 1,
-            Err(_) => held += 1,
-            Ok(Ok(reply)) => panic!("nobody answers, yet {reply:?}"),
-        }
-    }
-    assert_eq!((held, refused), (8, 4));
+    let more = tokio::time::timeout(Duration::from_millis(300), waiting.join_next()).await;
+    assert!(more.is_err(), "the other eight wait to be taken: {more:?}");
+    assert_eq!(waiting.len(), 8);
 }

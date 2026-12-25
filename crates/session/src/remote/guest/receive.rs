@@ -93,7 +93,6 @@ pub(super) async fn receive(
     quality_task.abort();
     datagram_task.abort();
     images_task.abort();
-    lock(&core.images.shelf).interrupted();
     if let Some(task) = &audio_task {
         task.stop();
     }

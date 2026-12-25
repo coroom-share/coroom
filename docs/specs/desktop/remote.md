@@ -31,8 +31,9 @@ comments: documentation lives in this spec.
   (`JoinCommand`), `clear-chat` in the host's; messages print as `[21:05] Name: text` in local time
   (`chat_line`). Pictures, in both consoles (`PictureCommand`): `image PATH [TEXT]` sends a file
   (a path with spaces goes in double quotes), `save-image ID PATH` writes a picture of the chat to
-  a new file and `cancel-image ID` stops one being sent. A message with a picture prints it as
-  `[image PNG 1280x720 88 KB <id>]`, and each change of a picture as `Chat image <id>: <state>.`
+  a new file and `cancel-image ID` stops one whose message has not left. A message with a picture
+  prints it as `[image PNG 1280x720 88 KB <id>]`, and each change of a picture as
+  `Chat image <id>: <state>.`
 
 ## network (`net`)
 
@@ -87,8 +88,10 @@ Network; `None` = the system's) and, in development only, media without SFrame.
   reads one (`Ok(None)` when the line is another command); the identifier is the 32 hexadecimal
   digits of the chat line. `apply_picture` applies it and returns what to print: `Send` reads and
   prepares the file (`clip::load`) and queues it; `Save` writes the picture as it travelled and
-  never over an existing file, and when the picture has not arrived yet it asks for it and says to
-  repeat the command; `Cancel` stops an upload.
+  never over an existing file; when the picture has not arrived it asks for it (or says it is on
+  its way) and to repeat the command, and for an own one that was not sent, to send the file
+  again; `Cancel` stops an upload and says so, or says why not (unknown, its message already left,
+  or it is in the chat, as every picture of the host is from the start).
 - `auto_allow_guest`: `--auto-allow` grants `guest` what was asked (the first free slot for `pad`).
   `stdin_lines` reads standard input on a blocking thread (it ends when the input closes).
 - `run_host_console`: handles commands and `--auto-allow` until `quit`, until the session ends or,

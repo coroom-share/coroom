@@ -14,18 +14,20 @@ guest measures:
 - **fps** presented (presented frames over the time between the first and last presentation);
 - **loss**: on the link (proxy or netem) and as seen by the receiver (`loss_percent`);
 - **bitrate** reached (`target_kbps` of the rate control at the end);
-- largest **gap** between two presentations;
-- **|A−V|** p95 of game audio against video.
+- largest **gap** between two presentations, and **|A−V|** p95 of game audio against video.
 
 Tests:
 
 - `lossy_matrix` (always): the in-process `UdpLossy` proxy between guest and host, profiles
   `good`, `medium` and `bad`, 5 s each. The host advertises only the proxy, the guest nothing.
 - `netem_matrix` (`#[ignore]`): real `tc netem` on `lo` (`sudo -n tools/netem.sh profile …`), all
-  five profiles (`lan`, `good`, `medium`, `bad`, `bottleneck`), 30 s each. Skipped without `tc` or
-  passwordless `sudo`, or when the kernel lacks `sch_netem`; the Linux CI runs it in its own step.
-  A guard clears netem on exit, also when the test fails.
+  five profiles (`lan`, `good`, `medium`, `bad`, `bottleneck`), 30 s each. Skipped without `tc`,
+  passwordless `sudo` or `sch_netem` (the Linux CI runs it apart). A guard always clears netem.
 - `the_load_factor_is_measured`: the calibration factor from `common::load_factor` lies in 1–3.
+- `pictures_do_not_disturb_a_tight_link`: the same 20 s session twice on a 1,200 kbit/s link, alone
+  (`tight`) and with 256×256 noise pictures going both ways (`tight-pictures`). Functional: one
+  exchange ends while video plays. Timing: at most 1 fps and 10 ms of median latency worse, video
+  target at 70 % or more. Own bounds, 27 fps, 1.2 s (an intra frame takes that there) and 100 ms.
 
 Profile names are shared data with `tools/netem.sh` and `LossyConfig::profile`: they stay as is.
 
@@ -51,13 +53,11 @@ Profile names are shared data with `tools/netem.sh` and `LossyConfig::profile`: 
   the audio buffer raises its target by the jitter p95 plus one frame (`audio::jitter`), so twice
   the one-way jitter is added: 50 ms in `good` (± 3 ms), 60 ms in `medium` (± 10 ms) and 100 ms in
   `bad` (± 20 ms, with margin for losses hidden by PLC).
-- **link loss**: the profile's loss with a statistical margin (±50 % or ±0.5 points), to check the
-  test is the one it claims to be.
+- **link loss**: the profile's loss within ±50 % or ±0.5 points: the test is the one it claims.
 
-Presenting every frame and the link loss are functional: on failure the session is repeated once
-(link loss is statistical and a short session can fall outside the margin) and two failures in a
-row fail the test. fps, gap and |A−V| depend on machine load and use `timing_assert!` (they warn
-without failing); gap and |A−V| bounds are scaled by `common::load_factor`.
+Presenting every frame and the link loss are functional: a failed session is repeated once (a
+short one can fall outside the loss margin) and two in a row fail the test. fps, gap and |A−V|
+depend on machine load: `timing_assert!`, with gap and |A−V| scaled by `common::load_factor`.
 
 ## `pacing`: pacing with measured headroom
 

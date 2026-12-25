@@ -1,7 +1,7 @@
 use std::fs::OpenOptions;
 use std::io::Write;
 
-use coroom_session::remote::{ChatImageId, ChatImageState};
+use coroom_session::remote::{ChatImageFailure, ChatImageId, ChatImageState};
 
 use super::*;
 use crate::clip::{self, Offered};
@@ -73,19 +73,41 @@ pub(crate) fn picture_command(line: &str) -> Result<Option<PictureCommand>, Stri
     Ok(Some(command))
 }
 
+fn missing(session: &RemoteSession, id: ChatImageId) -> String {
+    match session.chat_image_state(id) {
+        None => format!("there is no picture {id} in the chat"),
+        Some(ChatImageState::Gone) => format!("picture {id} is no longer available"),
+        Some(ChatImageState::Failed(ChatImageFailure::Send)) => {
+            format!("picture {id} was not sent: send its file again with `image`")
+        }
+        Some(state) => {
+            let asked = session.fetch_chat_image(id);
+            let doing = if asked {
+                "asked for it"
+            } else {
+                "it is on its way"
+            };
+            format!("picture {id} is not here yet ({state}): {doing}, repeat the command later")
+        }
+    }
+}
+
+fn cancel(session: &RemoteSession, id: ChatImageId) -> Result<String, String> {
+    if session.cancel_chat_image(id) {
+        return Ok(format!("Picture {id} is not sent any more."));
+    }
+    Err(match session.chat_image_state(id) {
+        None => format!("no picture {id} is being sent"),
+        Some(ChatImageState::Sending { .. }) => {
+            format!("the message of picture {id} already left: it cannot be taken back")
+        }
+        Some(_) => format!("picture {id} is in the chat: only one still being sent is cancelled"),
+    })
+}
+
 fn save(session: &RemoteSession, id: ChatImageId, path: &Path) -> Result<String, String> {
     let Some(bytes) = session.chat_image(id) else {
-        return Err(match session.chat_image_state(id) {
-            None => format!("there is no picture {id} in the chat"),
-            Some(ChatImageState::Gone) => format!("picture {id} is no longer available"),
-            Some(state) => {
-                session.fetch_chat_image(id);
-                format!(
-                    "picture {id} is not here yet ({state}): asked for it, repeat the command \
-                     when it is ready"
-                )
-            }
-        });
+        return Err(missing(session, id));
     };
     let shown = path.display();
     let cannot = |err: std::io::Error| format!("cannot write {shown}: {err}");
@@ -112,9 +134,6 @@ pub fn apply_picture(session: &RemoteSession, command: PictureCommand) -> Result
             Ok(format!("Sending picture {id}…"))
         }
         PictureCommand::Save { id, path } => save(session, id, &path),
-        PictureCommand::Cancel(id) => {
-            session.cancel_chat_image(id);
-            Ok(format!("Picture {id} is not sent any more."))
-        }
+        PictureCommand::Cancel(id) => cancel(session, id),
     }
 }

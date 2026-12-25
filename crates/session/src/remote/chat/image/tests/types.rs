@@ -1,4 +1,4 @@
-use coroom_codec::picture::{Format, Picture, prepare, prepare_rgba};
+use coroom_codec::picture::{Format, prepare};
 use coroom_transport::proto::control::{
     CHAT_ANIMATION_MAX_BYTES, CHAT_IMAGE_MAX_BYTES, CHAT_TAG_LEN, ChatImageFormat,
 };
@@ -7,14 +7,8 @@ use super::super::{
     ChatImageFailure, ChatImageId, ChatImageState, ChatPicture, ChatPreview, check_picture,
     is_announced, picture_of, wire_image,
 };
+use super::sample;
 use crate::remote::ChatError;
-
-fn sample() -> Picture {
-    let rgba: Vec<u8> = (0..64u32 * 48)
-        .flat_map(|i| [(i % 64 * 4) as u8, (i / 64 * 5) as u8, 90, 255])
-        .collect();
-    prepare_rgba(64, 48, &rgba).expect("picture")
-}
 
 #[test]
 fn an_identifier_reads_back_from_its_text() {

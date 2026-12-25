@@ -15,7 +15,7 @@ the UI thread.
 | `Pixels` | Decoded RGBA8 picture (`width`, `height`, `rgba`, no padding, straight alpha). |
 | `PictureError` | `Unsupported` (not a format Coroom takes), `TooLarge` (over a limit), `Corrupt` (damaged, or pixels that do not match their size), `Encode` (the encoder failed). |
 | `prepare(source)` | File or clipboard bytes → `Picture`. Takes PNG, JPEG, WebP and GIF, recognised by content, never by name. Animated PNG and WebP give their first frame. |
-| `SOURCE_MAX_BYTES` | The largest source `prepare` takes (40 MiB): whoever reads a file for it stops reading there. |
+| `SOURCE_MAX_BYTES` | The largest source `prepare` takes (40 MiB): whoever reads a file for it reads one byte more at most, enough to know it is too large. |
 | `prepare_rgba(width, height, rgba)` | The same for raw clipboard pixels (straight alpha, no padding). |
 | `probe(bytes)` | Container and size of a received picture, from its header only. |
 | `decode(bytes, max_side)` | Received picture → `Pixels`, scaled down (never up) when `max_side` is smaller. An animation gives its first frame. |

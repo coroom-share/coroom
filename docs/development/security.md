@@ -82,9 +82,13 @@ application itself writes is accepted, and decoding runs with fixed memory and p
 picture travels sealed with a key of its own (AES-256-GCM, fresh per picture, associated data bound
 to its identifier) that exists only inside sealed chat messages: the relay sees size and timing,
 and the host, a room member, is the only one that stores it, sealed and in memory, while its
-message is among the last 50. A guest holds at most two unclaimed uploads and three transfers at
-once; a member who leaves keeps the pictures it already had, like the text. Dropped or pasted
-links are never fetched.
+message is among the last 50. An identifier names one picture for as long as the room lives: the
+host never takes a second upload under an identifier that was posted, and a guest never lets a
+later message change what an identifier means, so no member can put a picture under somebody
+else's message. A guest holds at most two unclaimed uploads and three transfers at once, its
+allowance follows its identity key (leaving and joining again does not renew it), and what the
+host sends it is paced below the video of the whole room; a member who leaves keeps the pictures
+it already had, like the text. Dropped or pasted links are never fetched.
 
 **User-installed certificates on Android.** The Android app trusts CA certificates that the user
 installs on the phone, also in release builds, on purpose: servers are self-hosted and often signed

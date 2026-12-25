@@ -70,7 +70,7 @@ pub(super) async fn establish(
         link.control = Some(reply.clone());
         let relay = (established.path == Path::Relayed).then_some(link.relay_max_kbps);
         let mut pacer = BulkPacer::new(Instant::now());
-        pacer.set_ceiling_kbps(image_upload_ceiling_kbps(relay));
+        pacer.set_ceiling_kbps(image_upload_ceiling_kbps(0, relay));
         link.bulk = Some(Arc::new(Mutex::new(pacer)));
         if core.video_paused.load(Ordering::Acquire) {
             let _ = reply.send(&ControlMessage::VideoPaused { paused: true });
